@@ -8,9 +8,12 @@ Read this **before writing interactive behaviour into a slice** — a carousel, 
 dialog, a disclosure, a focus trap, a reduced-motion check. Not as a rule, as a
 list: the failure it exists to stop is never disagreement, it is not knowing.
 
-Reuse is not always the answer — a component whose markup fights the design is
-a reason to lift its LOGIC, not to reach for it whole. But that is a decision to
-make after reading the module, not instead of reading it.
+Reuse is not always possible here: this site has a matching harness, and its
+geometry gate diffs slice DOM against transcribed reference markup — a component
+that owns its own markup often cannot be dropped in. That is an argument against
+reusing the **component** and never against reading it: the logic is usually
+liftable when the markup is not. Declining one gets a line in
+`matching/LEDGER.md` naming the module and why.
 
 The **surface** column is the module's real prop/export names, extracted from the
 source. It is the fastest way to recognise what a thing does.
@@ -62,6 +65,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`seo.ts`](../src/lib/seo.ts) | `SITE_NAME`, `SITE_LOCALE`, `DEFAULT_DESCRIPTION`, `DEFAULT_OG_IMAGE`, `OG_IMAGE_WIDTH`, `OG_IMAGE_HEIGHT`, `NOINDEX_PREFIXES`, `isNoindexPath`, `isNoindexPage`, `NOINDEX_ENFORCED`, `composeTitle`, `jsonLdScript`, `PRERENDER_PLACEHOLDER_ORIGIN`, `siteOrigin`, `canonicalUrl`, `resolveOgImage`, `organizationJsonLd` | 29 | Site-wide SEO configuration + helpers. PER-SITE: `/new-site` sets SITE_NAME, SITE_LOCALE and DEFAULT_OG_IMAGE (and sites with a social presence fill in organizationJsonLd in the layout) |
 | [`reply-copy.ts`](../src/lib/server/reply-copy.ts) | `replyCopyFor` | — |  |
 | [`site-config.ts`](../src/lib/site-config.ts) | `loadSiteConfig`, `footerColumns` | 4 | Site chrome (navigation + footer) from a checked-in JSON stub. The starter ships it empty, so a fresh site renders the logo-only Nav + placeholder Footer; a site fills it in, or swaps this module for a Prismic `settings`-document loader behind the same exports |
+| [`site-pages.js`](../src/lib/site-pages.js) | `lang`, `documents` | 3 | The page assemblies for this site — the SINGLE source of truth for both consumers: a Prismic Migration API script, which publishes them (start from the starter's scripts/import/migrate.example.ts — no `reddoor-maint` command does this; the seed is per-site work), and src/routes/dev/match/[uid], the local matching surface. Because both read from here, any fix made to pass a gate is a fix to what ships |
 | [`viewport.svelte.ts`](../src/lib/stores/viewport.svelte.ts) | `viewport` | — |  |
 | [`transitions.ts`](../src/lib/transitions.ts) | `prefersReducedMotion`, `reducedMotion`, `fade`, `fly`, `slide` | 17 |  |
 | [`turnstile.ts`](../src/lib/turnstile.ts) | `loadTurnstile` | — | Cloudflare Turnstile explicit-render helper |
@@ -73,4 +77,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-55 modules, 401 tests behind them.
+56 modules, 404 tests behind them.

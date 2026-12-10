@@ -60,6 +60,8 @@ matching/*.json
 # ...except the page table itself, which is the harness's configuration and the
 # one thing a fresh clone cannot reconstruct.
 !matching/harness.json
+# The Blux reference (capture and PoC export): kept so it outlives the Blux account.
+!matching/spec/
 matching/*.png
 
 # end reddoor-maint match-harness

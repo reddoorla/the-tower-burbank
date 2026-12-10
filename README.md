@@ -1,6 +1,6 @@
-# <Site name>
+# The Tower
 
-The website for **<Client>**, built and maintained by [Reddoor Creative](https://reddoorla.com).
+The website for **The Tower** in Burbank (Worthe Real Estate Group), built and maintained by [Reddoor Creative](https://reddoorla.com). It replaces the Blux-built site at thetowerburbank.com.
 
 - **Stack:** SvelteKit + Svelte 5, Tailwind CSS 4, Prismic (Type Builder + the `prismic` CLI), Netlify.
 - **Content:** edited in Prismic; every publish redeploys the site.
