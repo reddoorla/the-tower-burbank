@@ -195,14 +195,9 @@ const config = {
       "style-src": ["self", "unsafe-inline", "https://fonts.googleapis.com"],
       // tiles.openfreemap.org: the burbank_map slice's MapLibre style, its
       // vector tiles, glyphs and sprites (docs/band-set.md "Swapping the
-      // map's tile style"). blob: is MapLibre's sprite and worker plumbing.
-      "img-src": [
-        "self",
-        "data:",
-        "blob:",
-        "https://*.prismic.io",
-        "https://tiles.openfreemap.org",
-      ],
+      // map's tile style"). No blob: anywhere: the worker is a same-origin
+      // file (setWorkerUrl in BurbankMap/index.svelte).
+      "img-src": ["self", "data:", "https://*.prismic.io", "https://tiles.openfreemap.org"],
       // Prismic hosts non-image media (e.g. .mp4 assets) on
       // <repo>.cdn.prismic.io — first-party content, same origin family as
       // images.prismic.io already allowed under img-src.
@@ -215,9 +210,10 @@ const config = {
         "https://challenges.cloudflare.com",
       ],
       "connect-src": ["self", "https://*.prismic.io", "https://tiles.openfreemap.org"],
-      // MapLibre GL runs its tile parser in a Web Worker built from a blob: URL.
-      "worker-src": ["self", "blob:"],
-      "child-src": ["self", "blob:"],
+      // MapLibre GL runs its tile parser in a Web Worker, loaded from the
+      // same-origin file the slice points it at with setWorkerUrl.
+      "worker-src": ["self"],
+      "child-src": ["self"],
       "font-src": ["self", "data:", "https://fonts.gstatic.com"],
       "base-uri": ["self"],
       "form-action": ["self"],

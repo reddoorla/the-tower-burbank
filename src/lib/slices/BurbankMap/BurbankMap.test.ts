@@ -4,7 +4,14 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import BurbankMap from "./index.svelte";
 import mocks from "./mocks.json";
-import { ALL_LAYERS, MAP_TABS, PORTFOLIO_BOUNDS } from "./map-config";
+import {
+  ALL_LAYERS,
+  MAP_TABS,
+  PORTFOLIO_BOUNDS,
+  highlightPaint,
+  layersFor,
+  type MapTabId,
+} from "./map-config";
 
 afterEach(() => cleanup());
 
@@ -70,5 +77,47 @@ describe("the Burbank map's layers", () => {
       expect(lng >= w && lng <= e && lat >= s && lat <= n, f.properties.name).toBe(true);
     }
     expect(portfolio.map((f) => f.properties.name)).toContain("The Tower");
+  });
+});
+
+describe("the map's tab visibility", () => {
+  it("each tab shows exactly its own layers, in the live legend's wiring", () => {
+    expect(layersFor("portfolio")).toEqual(["the-burbank-portfolio"]);
+    expect(layersFor("studios")).toEqual(["studios", "office-tenants"]);
+    expect(layersFor("dining")).toEqual(["food-and-drink", "retail", "entertainment"]);
+    expect(layersFor("hotels")).toEqual(["hotels", "services"]);
+  });
+
+  it("every map layer belongs to exactly one tab, so no tab hides a layer another shows", () => {
+    const owners = ALL_LAYERS.map((layer) =>
+      MAP_TABS.filter((t) => (layersFor(t.id as MapTabId) as string[]).includes(layer)),
+    );
+    for (const [i, tabs] of owners.entries()) {
+      expect(tabs, ALL_LAYERS[i]).toHaveLength(1);
+    }
+  });
+});
+
+// Evaluates the one `case` shape highlightPaint returns, for a feature named
+// `name`: the operator in the condition decides whether it is the highlight.
+function paintFor(expr: unknown, name: string) {
+  const [, [op, , target], yes, no] = expr as [string, [string, unknown, string], unknown, unknown];
+  const isHighlight = op === "==" ? target === name : target !== name;
+  return isHighlight ? yes : no;
+}
+
+describe("the map's highlight paint", () => {
+  const pin = "#1e3b51";
+  const own = "#c8a24a";
+  const paint = highlightPaint("The Tower", pin, own);
+
+  it("draws the highlighted placemark larger, in the secondary colour", () => {
+    expect(paintFor(paint["circle-radius"], "The Tower")).toBe(10);
+    expect(paintFor(paint["circle-color"], "The Tower")).toBe(own);
+  });
+
+  it("draws every other placemark at the base size, in the primary colour", () => {
+    expect(paintFor(paint["circle-radius"], "Pinnacle I")).toBe(6);
+    expect(paintFor(paint["circle-color"], "Pinnacle I")).toBe(pin);
   });
 });

@@ -1,3 +1,5 @@
+import type { ExpressionSpecification } from "maplibre-gl";
+
 // The Burbank Portfolio map, shared by the six TBP Burbank sites.
 //
 // Tiles: OpenFreeMap's "positron" style (light grey, close to the live
@@ -28,6 +30,25 @@ export type MapTabId = (typeof MAP_TABS)[number]["id"];
 
 /** Every layer any tab draws. */
 export const ALL_LAYERS = [...new Set(MAP_TABS.flatMap((t) => t.layers))];
+
+/** The layers a tab shows, and only those: every other layer is hidden. */
+export function layersFor(tab: MapTabId): string[] {
+  return [...(MAP_TABS.find((t) => t.id === tab)?.layers ?? [])];
+}
+
+/** The paint of a layer's placemarks. The one named `highlight` (the slice's
+ *  highlight field) is drawn larger and in the secondary colour; every other
+ *  placemark is the primary colour at the base radius. */
+export function highlightPaint(
+  highlight: string,
+  pin: string,
+  own: string,
+): { "circle-radius": ExpressionSpecification; "circle-color": ExpressionSpecification } {
+  return {
+    "circle-radius": ["case", ["==", ["get", "name"], highlight], 10, 6],
+    "circle-color": ["case", ["==", ["get", "name"], highlight], own, pin],
+  };
+}
 
 /** The view that frames the portfolio: the bounds of its nine placemarks
  *  (static/maps/burbank/the-burbank-portfolio.geojson), padded at fit time. */

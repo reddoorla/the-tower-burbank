@@ -1,5 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  // MapLibre's worker is a separate file. Vite does not follow the import that
+  // loads it, so without this the production build asks for a chunk that was
+  // never emitted and the map draws nothing (blocker, review round 1).
+  import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
   import ContentBand from "$lib/components/ContentBand.svelte";
   import { PrismicLink } from "@prismicio/svelte";
   import { isFilled, type LinkField, type RichTextField } from "@prismicio/client";
@@ -9,6 +13,8 @@
     MAP_STYLE_URL,
     MAP_TABS,
     PORTFOLIO_BOUNDS,
+    highlightPaint,
+    layersFor,
     type MapTabId,
   } from "./map-config";
 
@@ -41,7 +47,7 @@
   /** Show only the active tab's layers. Safe before the map exists. */
   function applyTab() {
     if (!map) return;
-    const shown = new Set<string>(MAP_TABS.find((t) => t.id === active)?.layers ?? []);
+    const shown = new Set<string>(layersFor(active));
     for (const layer of ALL_LAYERS) {
       if (map.getLayer(layer)) {
         map.setLayoutProperty(layer, "visibility", shown.has(layer) ? "visible" : "none");
@@ -57,8 +63,9 @@
   onMount(() => {
     if (!container || typeof IntersectionObserver === "undefined") return;
     let cancelled = false;
-    // Load MapLibre (about 250 KB gzipped) only when the map nears the
-    // viewport: it is near the end of the page, so first paint never waits on it.
+    // Load MapLibre (about 305 KB gzipped: 304,839 bytes, the emitted chunk)
+    // only when the map nears the viewport: it is near the end of the page, so
+    // first paint never waits on it.
     const io = new IntersectionObserver(
       async (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
@@ -68,6 +75,7 @@
           import("maplibre-gl/dist/maplibre-gl.css"),
         ]);
         if (cancelled || !container) return;
+        maplibregl.setWorkerUrl(maplibreWorkerUrl);
         const css = getComputedStyle(container);
         const pin = css.getPropertyValue("--color-primary").trim();
         const own = css.getPropertyValue("--color-secondary").trim();
@@ -91,18 +99,7 @@
               type: "circle",
               source: layer,
               paint: {
-                "circle-radius": [
-                  "case",
-                  ["==", ["get", "name"], slice.primary.highlight ?? ""],
-                  10,
-                  6,
-                ],
-                "circle-color": [
-                  "case",
-                  ["==", ["get", "name"], slice.primary.highlight ?? ""],
-                  own,
-                  pin,
-                ],
+                ...highlightPaint(slice.primary.highlight ?? "", pin, own),
                 "circle-stroke-width": 2,
                 "circle-stroke-color": ring,
               },
@@ -185,7 +182,7 @@
           {#if isFilled.link(property.link)}
             <PrismicLink
               field={property.link}
-              class="text-[18px] leading-[28px] font-normal text-secondary underline"
+              class="inline-block min-h-6 text-[18px] leading-[28px] font-normal text-secondary underline"
             >
               Visit Website<span class="sr-only">: {property.name}</span>
             </PrismicLink>
