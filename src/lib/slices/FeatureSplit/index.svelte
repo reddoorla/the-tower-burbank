@@ -5,7 +5,6 @@
   import ContentBand from "$lib/components/ContentBand.svelte";
   import { animateIn } from "$lib/actions/animateIn";
 
-  // Inline prop type: the generated Content types do not know this slice yet.
   type Props = {
     slice: {
       slice_type: string;
@@ -91,7 +90,7 @@
     {/if}
     {#if hasHeading}
       <h2
-        class="font-light {xlarge
+        class="font-light wrap-anywhere {xlarge
           ? 'text-[40px] leading-[60px] md:text-[min(70px,calc((50vw_-_120px)/5.85))] md:leading-[100px]'
           : 'text-[36px] leading-[48px] md:text-[min(60px,calc((50vw_-_120px)/5.85))] md:leading-[80px]'}"
       >

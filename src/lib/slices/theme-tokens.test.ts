@@ -1,6 +1,7 @@
 import { describe, expect, it, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import type { Component } from "svelte";
+import { compile } from "svelte/compiler";
 
 /**
  * Every band takes its colour from the theme (`src/app.css` @theme and the
@@ -257,6 +258,73 @@ export function styleLiterals(): string[] {
 
 afterEach(() => cleanup());
 
+const sources = import.meta.glob<string>("./*/index.svelte", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const models = import.meta.glob<{
+  variations: { primary: Record<string, { type: string; config: { options?: string[] } }> }[];
+}>("./*/model.json", { eager: true });
+
+/**
+ * The colour literals in the CSS a component compiles to. Svelte compiles the
+ * component's <style> blocks into `css.code`; reading that is reading computed
+ * output, not the source text, and it is the only place a component's own
+ * stylesheet is visible under vitest (the render injects no <style>).
+ */
+export function compiledCssLiterals(source: string, filename: string): string[] {
+  const css = compile(source, { filename, generate: "client" }).css?.code ?? "";
+  return css
+    .split(/[{};]/)
+    .filter(
+      (rule) => HEX_OR_FUNCTION.test(rule) || NAMED_TOKEN.test(rule) || PALETTE_UTILITY.test(rule),
+    )
+    .map((rule) => rule.trim());
+}
+
+/** Each select option, applied to one mock in turn. */
+function selectVariants(
+  dir: string,
+  label: string,
+  base: Record<string, unknown>,
+): [string, Record<string, unknown>][] {
+  const fields = (models[`./${dir}/model.json`]?.variations ?? []).flatMap((v) =>
+    Object.entries(v.primary),
+  );
+  return fields
+    .filter(([, field]) => field.type === "Select")
+    .flatMap(([name, field]) =>
+      (field.config.options ?? []).map((option): [string, Record<string, unknown>] => [
+        `${label} ${name}=${option}`,
+        { ...base, primary: { ...(base.primary as object), [name]: option } },
+      ]),
+    );
+}
+
+/**
+ * Every render a site can produce from one slice: each mock, each select
+ * option on it, and a "filled" mock where every Text field carries a value, so
+ * the optional branches (a heading, a rule) render, with each option on that too.
+ */
+function renderVariants(dir: string, mock: Record<string, unknown>, index: number) {
+  const label = `mock ${index} (${String(mock.variation)})`;
+  const primary = { ...(mock.primary as Record<string, unknown>) };
+  const fields = (models[`./${dir}/model.json`]?.variations ?? []).flatMap((v) =>
+    Object.entries(v.primary),
+  );
+  for (const [name, field] of fields) {
+    if (field.type === "Text" && !primary[name]) primary[name] = "Sample text";
+  }
+  const filled = { ...mock, primary };
+  return [
+    [label, mock],
+    ...selectVariants(dir, label, mock),
+    [`${label} filled`, filled],
+    ...selectVariants(dir, `${label} filled`, filled),
+  ] as [string, Record<string, unknown>][];
+}
+
 describe("bands read colour only from the theme", () => {
   const dirs = Object.keys(slices).map((p) => p.split("/")[1]);
 
@@ -270,15 +338,27 @@ describe("bands read colour only from the theme", () => {
     // band set's mocks are API-shaped, so these are the ones checked.
     const list = (mocks[`./${dir}/mocks.json`]?.default ?? []).filter((m) => !("__TYPE__" in m));
     for (const [i, mock] of list.entries()) {
-      it(`${dir} mock ${i} (${String(mock.variation)})`, () => {
-        const { container } = render(slices[`./${dir}/index.svelte`].default, {
-          props: { slice: { slice_type: dir, items: [], ...mock } },
+      for (const [name, variant] of renderVariants(dir, mock, i)) {
+        it(`${dir} ${name}`, () => {
+          const { container } = render(slices[`./${dir}/index.svelte`].default, {
+            props: { slice: { slice_type: dir, items: [], ...variant } },
+          });
+          expect(colourLiterals(container)).toEqual([]);
+          expect(styleLiterals()).toEqual([]);
         });
-        expect(colourLiterals(container)).toEqual([]);
-        expect(styleLiterals()).toEqual([]);
-      });
+      }
     }
+    it(`${dir} compiles to a stylesheet with no colour literal`, () => {
+      expect(compiledCssLiterals(sources[`./${dir}/index.svelte`]!, `${dir}/index.svelte`)).toEqual(
+        [],
+      );
+    });
   }
+
+  it("the compiled-CSS check sees a literal in a component's <style> (known-bad input)", () => {
+    const bad = `<p>x</p><style>p { color: #123456; }</style>`;
+    expect(compiledCssLiterals(bad, "bad.svelte")).toHaveLength(1);
+  });
 
   it("the check itself sees a literal (known-bad input)", () => {
     const el = document.createElement("div");

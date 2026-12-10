@@ -7,20 +7,22 @@ import type { Component } from "svelte";
 /**
  * White text on a band ground must meet WCAG AA (4.5:1) on every point of the
  * ground. FeatureSplit and QuoteBand set white text on their gradients, so
- * their grounds are the `-ink` utilities in src/app.css: slate running to
- * `--color-stone-deep`, the light end darkened so white clears AA.
+ * their grounds are the `-ink` utilities in src/app.css.
  *
  * This reads the @theme tokens and the band utilities from src/app.css (the
- * brief allows parsing tokens to compute contrast), renders every FeatureSplit
- * and QuoteBand mock, and checks that each ground the render gives white text
- * is one of the `-ink` grounds, and that white clears 4.5:1 against each stop
- * and every sampled point between them. A render that takes a stone ground
- * fails here, as does a utility whose light end was left at a stone.
+ * brief allows parsing tokens to compute contrast), then renders every
+ * FeatureSplit and QuoteBand mock with every option of its `ground` select
+ * (the editor can pick any of them, not only the mocked one). For each render
+ * it walks up from every white-text element to the nearest `band-*` ground,
+ * and requires at least one ground per render and none missing; each ground
+ * found must be a gradient whose white text clears 4.5:1 on its stops and on
+ * every sampled point between them.
  */
 
 const css = readFileSync(resolve(process.cwd(), "src/app.css"), "utf-8");
 
 const AA_NORMAL = 4.5;
+const HEX = /^#[0-9a-f]{6}$/i;
 
 /** Every `--color-*` token in the @theme block that is a plain colour. */
 function themeTokens(source: string): Map<string, string> {
@@ -28,7 +30,7 @@ function themeTokens(source: string): Map<string, string> {
   const tokens = new Map<string, string>();
   for (const [, name, value] of theme.matchAll(/--color-([\w-]+)\s*:\s*([^;]+);/g)) {
     const v = value.trim();
-    if (/^#[0-9a-f]{6}$/i.test(v)) tokens.set(name, v);
+    if (HEX.test(v)) tokens.set(name, v);
     else if (v === "white") tokens.set(name, "#ffffff");
     else if (v === "black") tokens.set(name, "#000000");
   }
@@ -80,8 +82,10 @@ function worstWhiteRatio(stops: string[]): number {
 
 const tokens = themeTokens(css);
 
-/** The grounds that carry white text in FeatureSplit and QuoteBand. */
-const INK_GROUNDS = ["band-diagonal-ink", "band-diagonal-2-ink", "band-quote-ink"];
+/** Every `-ink` ground utility the stylesheet defines (white text may sit on these). */
+const INK_GROUNDS = [...css.matchAll(/@utility\s+(band-[\w-]+)\s*\{/g)]
+  .map(([, name]) => name!)
+  .filter((name) => name.endsWith("-ink"));
 
 const slices = import.meta.glob<{ default: Component }>("./{FeatureSplit,QuoteBand}/index.svelte", {
   eager: true,
@@ -90,25 +94,55 @@ const mocks = import.meta.glob<{ default: Record<string, unknown>[] }>(
   "./{FeatureSplit,QuoteBand}/mocks.json",
   { eager: true },
 );
+const models = import.meta.glob<{
+  variations: { primary: Record<string, { type: string; config: { options?: string[] } }> }[];
+}>("./{FeatureSplit,QuoteBand}/model.json", { eager: true });
 
 afterEach(() => cleanup());
 
-/** The band-* utilities on every element the render gives white text. */
-function whiteTextGrounds(root: Element): string[] {
-  return [root, ...root.querySelectorAll("*")]
-    .filter((el) => el.classList.contains("text-white"))
-    .flatMap((el) => [...el.classList].filter((c) => c.startsWith("band-")));
+/** The `band-*` utility nearest to an element, on it or an ancestor. */
+function groundOf(el: Element): string | null {
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    const band = [...e.classList].find((c) => c.startsWith("band-"));
+    if (band) return band;
+  }
+  return null;
+}
+
+/**
+ * Every white-text element's ground. An element with white text and no band
+ * ground above it is an orphan: nothing checks its contrast.
+ */
+function whiteTextGrounds(root: Element): { grounds: string[]; orphans: string[] } {
+  const grounds: string[] = [];
+  const orphans: string[] = [];
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    if (!el.classList.contains("text-white")) continue;
+    const ground = groundOf(el);
+    if (ground) grounds.push(ground);
+    else orphans.push(el.tagName.toLowerCase());
+  }
+  return { grounds, orphans };
 }
 
 describe("white text grounds clear AA on every point", () => {
   it("the parser reads the theme and a gradient (known-good input)", () => {
-    expect(tokens.get("stone-deep")).toBe("#767470");
-    expect(gradientStops(css, "band-diagonal", tokens)).toEqual(["#52667e", "#afada8"]);
+    expect(tokens.get("stone-deep")).toMatch(HEX);
+    expect(tokens.get("slate")).toMatch(HEX);
+    expect(tokens.get("stone")).toMatch(HEX);
+    expect(gradientStops(css, "band-diagonal", tokens)).toEqual([
+      tokens.get("slate"),
+      tokens.get("stone"),
+    ]);
   });
 
   it("the check itself fails the stone ground (known-bad input)", () => {
     const stoneStops = gradientStops(css, "band-diagonal", tokens);
     expect(worstWhiteRatio(stoneStops)).toBeLessThan(AA_NORMAL);
+  });
+
+  it("finds the -ink grounds the stylesheet defines", () => {
+    expect(INK_GROUNDS.length).toBeGreaterThanOrEqual(3);
   });
 
   for (const ground of INK_GROUNDS) {
@@ -123,23 +157,55 @@ describe("white text grounds clear AA on every point", () => {
   }
 });
 
-describe("FeatureSplit and QuoteBand render white text only on -ink grounds", () => {
+describe("the ground walk finds what it claims (known-good and known-bad inputs)", () => {
+  it("reaches a band ground on an ancestor of the white text", () => {
+    const el = document.createElement("section");
+    el.className = "band-quote-ink";
+    el.innerHTML = `<div><p class="text-white">x</p></div>`;
+    expect(whiteTextGrounds(el)).toEqual({ grounds: ["band-quote-ink"], orphans: [] });
+  });
+
+  it("reports white text with no band ground above it", () => {
+    const el = document.createElement("div");
+    el.innerHTML = `<p class="text-white">x</p>`;
+    expect(whiteTextGrounds(el).orphans).toHaveLength(1);
+  });
+});
+
+describe("FeatureSplit and QuoteBand, every ground option, clear AA", () => {
   for (const [path, mockList] of Object.entries(mocks)) {
     const dir = path.split("/")[1]!;
     const slicePath = `./${dir}/index.svelte`;
+    // The `ground` select's options: the grounds the editor can pick.
+    const options =
+      models[`./${dir}/model.json`]?.variations
+        .flatMap((v) => Object.entries(v.primary))
+        .filter(([name, field]) => name === "ground" && field.type === "Select")
+        .flatMap(([, field]) => field.config.options ?? []) ?? [];
     const list = mockList.default.filter((m) => !("__TYPE__" in m));
+    it(`${dir} has ground options to check`, () => {
+      expect(options.length).toBeGreaterThan(0);
+    });
     for (const [i, mock] of list.entries()) {
-      it(`${dir} mock ${i} (${String(mock.variation)})`, () => {
-        const { container } = render(slices[slicePath]!.default, {
-          props: { slice: { slice_type: dir, items: [], ...mock } },
+      for (const ground of options) {
+        it(`${dir} mock ${i} (${String(mock.variation)}) with ground ${ground}`, () => {
+          const slice = {
+            slice_type: dir,
+            items: [],
+            ...mock,
+            primary: { ...(mock.primary as object), ground },
+          };
+          const { container } = render(slices[slicePath]!.default, { props: { slice } });
+          const { grounds, orphans } = whiteTextGrounds(container);
+          expect(grounds.length, "white text reaches a band ground").toBeGreaterThan(0);
+          expect(orphans, "white text with no band ground above it").toEqual([]);
+          for (const found of new Set(grounds)) {
+            const stops = gradientStops(css, found, tokens);
+            expect(stops.length, `${found} is a gradient`).toBeGreaterThanOrEqual(2);
+            expect(worstWhiteRatio(stops), found).toBeGreaterThanOrEqual(AA_NORMAL);
+          }
         });
-        const grounds = whiteTextGrounds(container);
-        for (const ground of grounds) {
-          expect(INK_GROUNDS, `${dir} renders white text on ${ground}`).toContain(ground);
-          const stops = gradientStops(css, ground, tokens);
-          expect(worstWhiteRatio(stops), ground).toBeGreaterThanOrEqual(AA_NORMAL);
-        }
-      });
+      }
     }
   }
 });

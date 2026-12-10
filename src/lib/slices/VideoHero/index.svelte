@@ -6,7 +6,6 @@
   import ContentBand from "$lib/components/ContentBand.svelte";
   import { reducedMotion } from "$lib/transitions";
 
-  // Inline prop type: the generated Content types do not know this slice yet.
   type Props = {
     slice: {
       slice_type: string;
@@ -113,9 +112,9 @@
     </div>
   </ContentBand>
 {:else}
-  <!-- A muted, looping, inline video with its poster. The video is decorative
-       unless the hero carries a heading; with a heading the heading is the
-       content and the video stays visual only. -->
+  <!-- A muted, looping, inline video with its poster. The video is always
+       decorative (aria-hidden): the heading, when there is one, is the content,
+       and the Play/Pause button names the motion control. -->
   <ContentBand
     sliceType={slice.slice_type}
     variation={slice.variation}
@@ -133,7 +132,7 @@
           loop
           playsinline
           preload="metadata"
-          aria-hidden={hasHeading ? undefined : "true"}
+          aria-hidden="true"
           class="absolute inset-0 h-full w-full object-cover"
           onplay={() => (playing = true)}
           onpause={() => (playing = false)}
@@ -149,13 +148,16 @@
         />
       {/if}
       {#if hasHeading}
-        <div class="absolute inset-0 bg-scrim/20" aria-hidden="true"></div>
+        <div
+          class="absolute inset-0 bg-linear-to-t from-ink/70 via-scrim/20 to-scrim/20"
+          aria-hidden="true"
+        ></div>
       {/if}
     {/snippet}
     {#if hasHeading}
       <svelte:element
         this={headingTag}
-        class="relative z-10 px-4 pb-10 text-[44px] leading-[60px] font-light md:px-[60px] md:pb-[60px]"
+        class="relative z-10 px-4 pb-10 text-[44px] leading-[60px] font-light wrap-anywhere md:px-[60px] md:pb-[60px]"
       >
         {p.heading}
       </svelte:element>
@@ -163,7 +165,7 @@
     {#if videoUrl}
       <button
         type="button"
-        class="absolute top-4 right-4 z-10 border border-white px-3 py-1 text-[14px] leading-[24px] tracking-[1.5px] text-white uppercase md:top-[30px] md:right-[30px]"
+        class="absolute top-4 right-4 z-10 border border-white bg-ink/60 px-3 py-1 text-[14px] leading-[24px] tracking-[1.5px] text-white uppercase focus-visible:shadow-[0_0_0_4px_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white md:top-[30px] md:right-[30px]"
         aria-label={playing ? "Pause background video" : "Play background video"}
         onclick={toggle}
       >

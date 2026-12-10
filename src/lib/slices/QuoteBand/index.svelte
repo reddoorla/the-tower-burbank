@@ -1,7 +1,6 @@
 <script lang="ts">
   import ContentBand from "$lib/components/ContentBand.svelte";
 
-  // Inline prop type: the generated Content types do not know this slice yet.
   type Props = {
     slice: {
       slice_type: string;
@@ -40,7 +39,7 @@
   >
     <blockquote class="mx-auto max-w-[920px]" data-ground={ground}>
       <p
-        class="font-light text-[36px] leading-[60px] tracking-[1px] md:text-[44px] md:leading-[60px]"
+        class="font-light text-[36px] leading-[60px] tracking-[1px] wrap-anywhere md:text-[44px] md:leading-[60px]"
       >
         {p.quote}
       </p>
