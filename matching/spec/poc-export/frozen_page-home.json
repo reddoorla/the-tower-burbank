@@ -1,0 +1,3672 @@
+{
+  "meta": {
+    "id": "amfPkRIAACkAVUGL",
+    "title": "home",
+    "locale": "en-us",
+    "custom_type_id": "frozen_page",
+    "uid": "home",
+    "alternate_languages": [],
+    "versions": [
+      { "version_id": "amfPkRIAACkAVUGM", "status": "published", "uid": "home", "tags": [] }
+    ]
+  },
+  "version": { "id": "amfPkRIAACkAVUGM", "status": "published" },
+  "content": {
+    "title": { "__TYPE__": "FieldContent", "type": "Text", "value": "The Tower - The Tower" },
+    "meta_title": { "__TYPE__": "FieldContent", "type": "Text", "value": "The Tower" },
+    "meta_description": { "__TYPE__": "FieldContent", "type": "Text", "value": "" },
+    "slots": {
+      "__TYPE__": "GroupContentType",
+      "value": [
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "94cf6b14-3044-45f3-8818-36b5a3ce4723",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "h-rPA3lzHbH4pDNb",
+                  "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                  "width": 1709,
+                  "height": 203
+                },
+                "width": 1709,
+                "height": 203,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                "credits": null,
+                "alt": "logo.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "27ad9bf7-7569-4e90-acda-fad7bd979de3",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "h-rPA3lzHbH4pDNb",
+                  "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                  "width": 1709,
+                  "height": 203
+                },
+                "width": 1709,
+                "height": 203,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                "credits": null,
+                "alt": "logo.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e8259ea9-70d9-468d-91d3-fc9de2a3a4da",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "btpfJE4piv3fFuTL",
+                  "url": "https://images.prismic.io/the-tower-burbank/btpfJE4piv3fFuTL_0b71e457-9fda-4eac-a728-d1ac7c74d309.jpg?auto=format,compress",
+                  "width": 1280,
+                  "height": 1920
+                },
+                "width": 1280,
+                "height": 1920,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/btpfJE4piv3fFuTL_0b71e457-9fda-4eac-a728-d1ac7c74d309.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "tower-web-2.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "d9aea8c4-5cce-4e87-a1fe-f4447200e449",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "ZBBq57a4_YDbArTA",
+                  "url": "https://images.prismic.io/the-tower-burbank/ZBBq57a4_YDbArTA_54ecd8d5-0c8d-4fd4-8826-ceb3a8c52792.jpg?auto=format,compress",
+                  "width": 1280,
+                  "height": 1920
+                },
+                "width": 1280,
+                "height": 1920,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/ZBBq57a4_YDbArTA_54ecd8d5-0c8d-4fd4-8826-ceb3a8c52792.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "tower-web-4.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "07fef3fa-adb4-4e14-a3b8-3ba9fe1e0101",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s0.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "CI2pupTOvlkVsGGp",
+                  "url": "https://images.prismic.io/the-tower-burbank/CI2pupTOvlkVsGGp_9a8bd2ff-376f-4421-8a50-58939953da97.png?auto=format,compress",
+                  "width": 168,
+                  "height": 37
+                },
+                "width": 168,
+                "height": 37,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/CI2pupTOvlkVsGGp_9a8bd2ff-376f-4421-8a50-58939953da97.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-white.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5106f3bb-8c43-4b1a-a383-b371c3e41018",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s1.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "h-rPA3lzHbH4pDNb",
+                  "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                  "width": 1709,
+                  "height": 203
+                },
+                "width": 1709,
+                "height": 203,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                "credits": null,
+                "alt": "logo.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "27cf668e-7ee0-43e2-b0db-71d4765ce8fd",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "OGFkhAIjRafs6djW",
+                  "url": "https://images.prismic.io/the-tower-burbank/OGFkhAIjRafs6djW_a83f06e5-2299-44e3-8115-bae4a19bc629.jpg?auto=format,compress",
+                  "width": 1920,
+                  "height": 1281
+                },
+                "width": 1920,
+                "height": 1281,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/OGFkhAIjRafs6djW_a83f06e5-2299-44e3-8115-bae4a19bc629.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "_13A1601-Edit-web.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "cddcc0c1-7fd0-40ee-b63d-459f59e4becd",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "eXi9xML6NxOFCq2B",
+                  "url": "https://images.prismic.io/the-tower-burbank/eXi9xML6NxOFCq2B_11c5ff49-17f1-4bbc-a60e-47cb7f3dd8f7.png?auto=format,compress",
+                  "width": 435,
+                  "height": 434
+                },
+                "width": 435,
+                "height": 434,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/eXi9xML6NxOFCq2B_11c5ff49-17f1-4bbc-a60e-47cb7f3dd8f7.png?auto=format,compress",
+                "credits": null,
+                "alt": "amenities-gym.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "69629aca-7360-419f-80d5-0eac753844f2",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "R-4CNLVGUYd-516t",
+                  "url": "https://images.prismic.io/the-tower-burbank/R-4CNLVGUYd-516t_e5aedea2-3c7f-41fe-b010-bd8360782e33.png?auto=format,compress",
+                  "width": 435,
+                  "height": 434
+                },
+                "width": 435,
+                "height": 434,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/R-4CNLVGUYd-516t_e5aedea2-3c7f-41fe-b010-bd8360782e33.png?auto=format,compress",
+                "credits": null,
+                "alt": "amenities-coffee.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "dd5da5f2-aaab-4f7f-a0ee-0be7e4745115",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "W0WvCXUUlEhRZxtX",
+                  "url": "https://images.prismic.io/the-tower-burbank/W0WvCXUUlEhRZxtX_d2091c5d-9dae-42e6-a0c7-f4fc84ece573.png?auto=format,compress",
+                  "width": 435,
+                  "height": 434
+                },
+                "width": 435,
+                "height": 434,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/W0WvCXUUlEhRZxtX_d2091c5d-9dae-42e6-a0c7-f4fc84ece573.png?auto=format,compress",
+                "credits": null,
+                "alt": "amenities-recreation.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "b7265a58-c249-4e53-923c-6e49d4c48832",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "D3_xYQkZdoUMG7Oc",
+                  "url": "https://images.prismic.io/the-tower-burbank/D3_xYQkZdoUMG7Oc_b1de3d93-6fc9-47a1-8b1a-8e12bcbc029c.png?auto=format,compress",
+                  "width": 435,
+                  "height": 434
+                },
+                "width": 435,
+                "height": 434,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/D3_xYQkZdoUMG7Oc_b1de3d93-6fc9-47a1-8b1a-8e12bcbc029c.png?auto=format,compress",
+                "credits": null,
+                "alt": "amenities-valet.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5bf0f62d-b8bc-41d9-aebd-a037434a6a96",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "qxOAd8MRI5gKHnKr",
+                  "url": "https://images.prismic.io/the-tower-burbank/qxOAd8MRI5gKHnKr_70f39fe8-99b2-45c2-822a-94ad038ab279.png?auto=format,compress",
+                  "width": 435,
+                  "height": 434
+                },
+                "width": 435,
+                "height": 434,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/qxOAd8MRI5gKHnKr_70f39fe8-99b2-45c2-822a-94ad038ab279.png?auto=format,compress",
+                "credits": null,
+                "alt": "amenities-EV.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "710f1ffa-3050-4962-8b7a-f86e9ac718bd",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "wT3pCIEjOIwEOV-c",
+                  "url": "https://images.prismic.io/the-tower-burbank/wT3pCIEjOIwEOV-c_58d53ac4-c37e-4d6f-9e95-0d75ecfb01ae.jpg?auto=format,compress",
+                  "width": 1920,
+                  "height": 1280
+                },
+                "width": 1920,
+                "height": 1280,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/wT3pCIEjOIwEOV-c_58d53ac4-c37e-4d6f-9e95-0d75ecfb01ae.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "tower-web-1.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "f340a987-f786-4bf9-9942-0667ed78ad9e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7fdbe6d8-c747-4907-b07b-79f5c1f43110",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "lSZR5mdSwIaiQL6t",
+                  "url": "https://images.prismic.io/the-tower-burbank/lSZR5mdSwIaiQL6t_f2c7f8e0-28cf-4b2b-9a3c-0cf916808565.jpg?auto=format,compress",
+                  "width": 920,
+                  "height": 614
+                },
+                "width": 920,
+                "height": 614,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/lSZR5mdSwIaiQL6t_f2c7f8e0-28cf-4b2b-9a3c-0cf916808565.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "_CWF7965-1.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7ba0e9c7-c3f6-4aa5-bf10-3fd272c2b47e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "45cecd8d-0f21-48b3-8724-b108aebbd7ab",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i9" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "CyOpcG5EB9bnlCqn",
+                  "url": "https://images.prismic.io/the-tower-burbank/CyOpcG5EB9bnlCqn_60064498-e3be-4eba-9df2-60c62935751e.jpg?auto=format,compress",
+                  "width": 1920,
+                  "height": 1282
+                },
+                "width": 1920,
+                "height": 1282,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/CyOpcG5EB9bnlCqn_60064498-e3be-4eba-9df2-60c62935751e.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "tower-web-8.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "635c7b41-45a1-44f4-ae6a-ea25680cda09",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.i10" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "c2a9fc3f-5984-4a75-bfe1-36369c8fd92c",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s3.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "jLf7Ap3X-kaf0Psx",
+                  "url": "https://images.prismic.io/the-tower-burbank/jLf7Ap3X-kaf0Psx_11f9e0a1-f22b-4237-857d-a71993a659d8.jpg?auto=format,compress",
+                  "width": 1282,
+                  "height": 1920
+                },
+                "width": 1282,
+                "height": 1920,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/jLf7Ap3X-kaf0Psx_11f9e0a1-f22b-4237-857d-a71993a659d8.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "tower-web-6.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e362a3ac-b38a-4e10-bce0-5040fcafcdfa",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "9b0fb5ea-3df7-477f-ac60-1dda1e69d610",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.i1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "T81SC7IL3PQcy3hi",
+                  "url": "https://images.prismic.io/the-tower-burbank/T81SC7IL3PQcy3hi_a5789808-55d3-4aec-bdaa-9220abe93265.png?auto=format,compress",
+                  "width": 341,
+                  "height": 423
+                },
+                "width": 341,
+                "height": 423,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/T81SC7IL3PQcy3hi_a5789808-55d3-4aec-bdaa-9220abe93265.png?auto=format,compress",
+                "credits": null,
+                "alt": "outline.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "02f09dfd-a2b0-4e42-b915-b05c4c012063",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.i2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "SRAkpVdZ7ZQ3lNw7",
+                  "url": "https://images.prismic.io/the-tower-burbank/SRAkpVdZ7ZQ3lNw7_deb9a7d6-5da3-4789-bb82-91c6e2d5e7a0.png?auto=format,compress",
+                  "width": 341,
+                  "height": 423
+                },
+                "width": 341,
+                "height": 423,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/SRAkpVdZ7ZQ3lNw7_deb9a7d6-5da3-4789-bb82-91c6e2d5e7a0.png?auto=format,compress",
+                "credits": null,
+                "alt": "floors.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "75fc5ca5-995c-4621-ab69-5516ea8ea3e7",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.i3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "aePdnULur3vl7Jnd",
+                  "url": "https://images.prismic.io/the-tower-burbank/aePdnULur3vl7Jnd_f3492871-73dd-4f6a-be57-81b57d369ab8.png?auto=format,compress",
+                  "width": 341,
+                  "height": 423
+                },
+                "width": 341,
+                "height": 423,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/aePdnULur3vl7Jnd_f3492871-73dd-4f6a-be57-81b57d369ab8.png?auto=format,compress",
+                "credits": null,
+                "alt": "square footage.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "775d05dd-2e3e-467a-a0fa-49409f231ae2",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.i4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "zV77dCP4DU-N9ir7",
+                  "url": "https://images.prismic.io/the-tower-burbank/zV77dCP4DU-N9ir7_9d9c88d3-4d3e-4b71-aacc-c545baaca8bb.png?auto=format,compress",
+                  "width": 314,
+                  "height": 314
+                },
+                "width": 314,
+                "height": 314,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/zV77dCP4DU-N9ir7_9d9c88d3-4d3e-4b71-aacc-c545baaca8bb.png?auto=format,compress",
+                "credits": null,
+                "alt": "leed gold.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7106ace6-9efd-40c5-b1db-5450509c2d12",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.i5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "CXZFUD3EZl4YSM05",
+                  "url": "https://images.prismic.io/the-tower-burbank/CXZFUD3EZl4YSM05_503ecf5b-aedf-4788-a3cd-8a04d70e124e.png?auto=format,compress",
+                  "width": 1952,
+                  "height": 3026
+                },
+                "width": 1952,
+                "height": 3026,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/CXZFUD3EZl4YSM05_503ecf5b-aedf-4788-a3cd-8a04d70e124e.png?auto=format,compress",
+                "credits": null,
+                "alt": "Tower-alt.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "77fb7010-3106-4f0f-b744-9c0515ad26d9",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.i6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "DwrMu8393kL7fqS8",
+                  "url": "https://images.prismic.io/the-tower-burbank/DwrMu8393kL7fqS8_8a13d429-7d69-4b22-badf-3397e04c3747.png?auto=format,compress",
+                  "width": 1645,
+                  "height": 561
+                },
+                "width": 1645,
+                "height": 561,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/DwrMu8393kL7fqS8_8a13d429-7d69-4b22-badf-3397e04c3747.png?auto=format,compress",
+                "credits": null,
+                "alt": "Tower-Info.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "1a683a55-9cbf-4878-8463-3a0ec8c393e8",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s5.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "CI2pupTOvlkVsGGp",
+                  "url": "https://images.prismic.io/the-tower-burbank/CI2pupTOvlkVsGGp_9a8bd2ff-376f-4421-8a50-58939953da97.png?auto=format,compress",
+                  "width": 168,
+                  "height": 37
+                },
+                "width": 168,
+                "height": 37,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/CI2pupTOvlkVsGGp_9a8bd2ff-376f-4421-8a50-58939953da97.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-white.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7a73ddb9-58ae-4a85-836c-a9843f7d3564",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "gBv_-y_pziNJX133",
+                  "url": "https://images.prismic.io/the-tower-burbank/gBv_-y_pziNJX133_b640649d-05cf-40c1-9edc-f3fc9d427c76.png?auto=format,compress",
+                  "width": 996,
+                  "height": 61
+                },
+                "width": 996,
+                "height": 61,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/gBv_-y_pziNJX133_b640649d-05cf-40c1-9edc-f3fc9d427c76.png?auto=format,compress",
+                "credits": null,
+                "alt": "TBP-Logo-Outline.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "2c793672-6fcd-42e4-a1f3-171250eb8b7c",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7c4ca583-b9ff-4ea2-b3eb-a6dac61d7274",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "1kRkENvH4myUxzhe",
+                  "url": "https://images.prismic.io/the-tower-burbank/1kRkENvH4myUxzhe_cfc17af2-ff1f-40a4-a5bf-4123cd5f355c.png?auto=format,compress",
+                  "width": 223,
+                  "height": 58
+                },
+                "width": 223,
+                "height": 58,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/1kRkENvH4myUxzhe_cfc17af2-ff1f-40a4-a5bf-4123cd5f355c.png?auto=format,compress",
+                "credits": null,
+                "alt": "worthe.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "783ac5f8-3b0f-4f6a-ae38-de2cd6ee202e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "rn0f9PI4nyWN8Yen",
+                  "url": "https://images.prismic.io/the-tower-burbank/rn0f9PI4nyWN8Yen_966adedb-0315-4afd-b070-8c89f8792267.png?auto=format,compress",
+                  "width": 283,
+                  "height": 112
+                },
+                "width": 283,
+                "height": 112,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/rn0f9PI4nyWN8Yen_966adedb-0315-4afd-b070-8c89f8792267.png?auto=format,compress",
+                "credits": null,
+                "alt": "Blackstone.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "98c95ebe-d938-4c19-ac89-0338d6fda933",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "198b244e-7ff5-4ebd-b10b-91f19e34c2a7",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "wG1c8f2EoEPZS5FT",
+                  "url": "https://images.prismic.io/the-tower-burbank/wG1c8f2EoEPZS5FT_1b813e48-72a6-4b86-b270-9703389f493b.jpg?auto=format,compress",
+                  "width": 1078,
+                  "height": 811
+                },
+                "width": 1078,
+                "height": 811,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/wG1c8f2EoEPZS5FT_1b813e48-72a6-4b86-b270-9703389f493b.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "TBP_Studio_img_Getty_200417679-web.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "971501a9-bca8-4144-b535-6c29a21cab26",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "eacb12bc-8d2c-40c7-a647-b40986ec4d71",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "auucfOHJdNc-Aa28",
+                  "url": "https://images.prismic.io/the-tower-burbank/auucfOHJdNc-Aa28_fe158433-701e-4188-96d8-30adb77afa95.jpg?auto=format,compress",
+                  "width": 5774,
+                  "height": 3249
+                },
+                "width": 5774,
+                "height": 3249,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/auucfOHJdNc-Aa28_fe158433-701e-4188-96d8-30adb77afa95.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "eva-darron-oCdVtGFeDC0-unsplash.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "137fe169-7616-43d0-a119-607ea7abb9f3",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "15c2d97c-cb7a-4cf3-8ff2-1a43266e7567",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i9" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "_WTVyKQrWLR31eAQ",
+                  "url": "https://images.prismic.io/the-tower-burbank/_WTVyKQrWLR31eAQ_e835c477-e407-49a3-abab-a5f7f89a0030.jpg?auto=format,compress",
+                  "width": 1080,
+                  "height": 720
+                },
+                "width": 1080,
+                "height": 720,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+                "url": "https://images.prismic.io/the-tower-burbank/_WTVyKQrWLR31eAQ_e835c477-e407-49a3-abab-a5f7f89a0030.jpg?auto=format,compress",
+                "credits": null,
+                "alt": "TBP_Burbank_women_coffee-web.jpg",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "8ceeb130-bb64-45c7-ba81-94dee536e0c3",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i10" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "02de350b-107d-46a5-9ab2-e2540a5243f1",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s7.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "YmeQBUeHeTfNKr-6",
+                  "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                  "width": 137,
+                  "height": 26
+                },
+                "width": 137,
+                "height": 26,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/YmeQBUeHeTfNKr-6_1a069c16-b6f2-48a7-9c9d-233438d8187c.png?auto=format,compress",
+                "credits": null,
+                "alt": "line-black.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "627f085c-f3ca-40ae-9796-b2038e36b533",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "BknMa1f_UItfIixJ",
+                  "url": "https://images.prismic.io/the-tower-burbank/BknMa1f_UItfIixJ_f7610bf0-7a0b-4acb-92cc-62e70aa1cbd6.png?auto=format,compress",
+                  "width": 1701,
+                  "height": 403
+                },
+                "width": 1701,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/BknMa1f_UItfIixJ_f7610bf0-7a0b-4acb-92cc-62e70aa1cbd6.png?auto=format%2Ccompress&rect=0%2C0%2C1701%2C403&w=1701&h=403",
+                "credits": null,
+                "alt": "tenant-1.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "6e6936e8-4542-43cf-88d0-23cd428a44be",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "luN6oN5KHNZRLVI2",
+                  "url": "https://images.prismic.io/the-tower-burbank/luN6oN5KHNZRLVI2_9394dbac-0e53-4bbc-86f8-e785ac6dac2f.png?auto=format,compress",
+                  "width": 1701,
+                  "height": 403
+                },
+                "width": 1701,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/luN6oN5KHNZRLVI2_9394dbac-0e53-4bbc-86f8-e785ac6dac2f.png?auto=format%2Ccompress&rect=0%2C0%2C1701%2C403&w=1701&h=403",
+                "credits": null,
+                "alt": "tenant-2.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "da4f340f-05b3-4e97-ad96-abdbd2db0595",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "EqVYi0XOaLhpO_zp",
+                  "url": "https://images.prismic.io/the-tower-burbank/EqVYi0XOaLhpO_zp_6e0eb465-5aec-4e21-bb76-49c27290cb67.png?auto=format,compress",
+                  "width": 851,
+                  "height": 202
+                },
+                "width": 851,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/EqVYi0XOaLhpO_zp_6e0eb465-5aec-4e21-bb76-49c27290cb67.png?auto=format,compress",
+                "credits": null,
+                "alt": "tenant-3.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "92c7d666-54bf-499b-9f78-5e52aa2c1c00",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "p_6znH-7Cr7N55l1",
+                  "url": "https://images.prismic.io/the-tower-burbank/p_6znH-7Cr7N55l1_58eda9d7-896e-46db-8163-5d23344e197b.png?auto=format,compress",
+                  "width": 1701,
+                  "height": 403
+                },
+                "width": 1701,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/p_6znH-7Cr7N55l1_58eda9d7-896e-46db-8163-5d23344e197b.png?auto=format%2Ccompress&rect=0%2C0%2C1701%2C403&w=1701&h=403",
+                "credits": null,
+                "alt": "tenant-4.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e268d370-93c3-4eb0-ad73-016451469472",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "lGu6MlXvXRp6d_N4",
+                  "url": "https://images.prismic.io/the-tower-burbank/lGu6MlXvXRp6d_N4_7aff4235-fca2-40ef-957b-420ae346a2fe.png?auto=format,compress",
+                  "width": 852,
+                  "height": 202
+                },
+                "width": 852,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/lGu6MlXvXRp6d_N4_7aff4235-fca2-40ef-957b-420ae346a2fe.png?auto=format,compress",
+                "credits": null,
+                "alt": "tenant-5.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "9ccb16ae-3b75-4603-a384-3f9d7a6eb5e2",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "RcCdKYKdwxAT2jch",
+                  "url": "https://images.prismic.io/the-tower-burbank/RcCdKYKdwxAT2jch_936d9516-daea-4385-83c0-391b7452c1e0.png?auto=format,compress",
+                  "width": 1702,
+                  "height": 403
+                },
+                "width": 1702,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/RcCdKYKdwxAT2jch_936d9516-daea-4385-83c0-391b7452c1e0.png?auto=format%2Ccompress&rect=0%2C0%2C1702%2C403&w=1702&h=403",
+                "credits": null,
+                "alt": "tenant-6.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5f3bd216-1810-455b-b87c-de81cb594430",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "Ah3w6gLTfSKj-dho",
+                  "url": "https://images.prismic.io/the-tower-burbank/Ah3w6gLTfSKj-dho_6dffb189-d166-45b6-a0e4-f12846b9d9ca.png?auto=format,compress",
+                  "width": 1702,
+                  "height": 403
+                },
+                "width": 1702,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/Ah3w6gLTfSKj-dho_6dffb189-d166-45b6-a0e4-f12846b9d9ca.png?auto=format%2Ccompress&rect=0%2C0%2C1702%2C403&w=1702&h=403",
+                "credits": null,
+                "alt": "tenant-7.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "4c4df61f-e6c1-4f53-a966-5b2834e14895",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "UmmO908SxRFv0ofk",
+                  "url": "https://images.prismic.io/the-tower-burbank/UmmO908SxRFv0ofk_b2e2f6ab-7a5a-4098-bb04-18f71ef2cb2b.png?auto=format,compress",
+                  "width": 851,
+                  "height": 202
+                },
+                "width": 851,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/UmmO908SxRFv0ofk_b2e2f6ab-7a5a-4098-bb04-18f71ef2cb2b.png?auto=format,compress",
+                "credits": null,
+                "alt": "Dining-1.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "97d56903-c229-4c23-9416-3720aa373ae4",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "7Cj7-ofBJ6rr7I87",
+                  "url": "https://images.prismic.io/the-tower-burbank/7Cj7-ofBJ6rr7I87_02a86425-716f-48f6-8bdf-2ae7db92c9e8.png?auto=format,compress",
+                  "width": 1702,
+                  "height": 403
+                },
+                "width": 1702,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/7Cj7-ofBJ6rr7I87_02a86425-716f-48f6-8bdf-2ae7db92c9e8.png?auto=format%2Ccompress&rect=0%2C0%2C1702%2C403&w=1702&h=403",
+                "credits": null,
+                "alt": "Dining-2.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7c15afe6-5b2f-47fe-96aa-89e5b8b64822",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i9" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "UCT6JL91Ev9Hzvct",
+                  "url": "https://images.prismic.io/the-tower-burbank/UCT6JL91Ev9Hzvct_78d05537-d417-49b8-a3fd-ddeadf7a6de3.png?auto=format,compress",
+                  "width": 851,
+                  "height": 202
+                },
+                "width": 851,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/UCT6JL91Ev9Hzvct_78d05537-d417-49b8-a3fd-ddeadf7a6de3.png?auto=format,compress",
+                "credits": null,
+                "alt": "Dining-3.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "d91d27f6-784d-43c1-975e-2eb08d7db46f",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i10" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "e5xyulOScb87M6lg",
+                  "url": "https://images.prismic.io/the-tower-burbank/e5xyulOScb87M6lg_1d0e71fb-f44a-42a0-9370-b41688391add.png?auto=format,compress",
+                  "width": 852,
+                  "height": 202
+                },
+                "width": 852,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/e5xyulOScb87M6lg_1d0e71fb-f44a-42a0-9370-b41688391add.png?auto=format,compress",
+                "credits": null,
+                "alt": "Dining-4.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "b88ef39a-1cf0-4f1d-b207-3dda9d79049a",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i11" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "1c_gF-R0FDJmqLMd",
+                  "url": "https://images.prismic.io/the-tower-burbank/1c_gF-R0FDJmqLMd_4a2023fc-bbbe-44a1-a358-cd3bd38538b0.png?auto=format,compress",
+                  "width": 851,
+                  "height": 202
+                },
+                "width": 851,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/1c_gF-R0FDJmqLMd_4a2023fc-bbbe-44a1-a358-cd3bd38538b0.png?auto=format,compress",
+                "credits": null,
+                "alt": "Dining-5.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "8d3c0a69-9933-4769-b9c0-b401b8426937",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i12" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "0Mt8EzrRVgfkK0Zt",
+                  "url": "https://images.prismic.io/the-tower-burbank/0Mt8EzrRVgfkK0Zt_35d76fac-3bbb-44c8-a50a-f3022011d43a.png?auto=format,compress",
+                  "width": 852,
+                  "height": 202
+                },
+                "width": 852,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/0Mt8EzrRVgfkK0Zt_35d76fac-3bbb-44c8-a50a-f3022011d43a.png?auto=format,compress",
+                "credits": null,
+                "alt": "Dining-6.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "620cab1e-8739-4890-9891-21f183f0136b",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i13" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "5RRA_-MxUqH8bFuG",
+                  "url": "https://images.prismic.io/the-tower-burbank/5RRA_-MxUqH8bFuG_63baeb6f-23b3-46d4-9776-cadc993ab416.png?auto=format,compress",
+                  "width": 1701,
+                  "height": 403
+                },
+                "width": 1701,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/5RRA_-MxUqH8bFuG_63baeb6f-23b3-46d4-9776-cadc993ab416.png?auto=format%2Ccompress&rect=0%2C0%2C1701%2C403&w=1701&h=403",
+                "credits": null,
+                "alt": "Dining-7.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "6689cf82-2a17-4c7e-bac8-6a3d0e3f1c94",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i14" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "uqIt3fMPFz55UyJE",
+                  "url": "https://images.prismic.io/the-tower-burbank/uqIt3fMPFz55UyJE_36096476-af60-4a37-b9d1-66eccd420ac4.png?auto=format,compress",
+                  "width": 1702,
+                  "height": 403
+                },
+                "width": 1702,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/uqIt3fMPFz55UyJE_36096476-af60-4a37-b9d1-66eccd420ac4.png?auto=format%2Ccompress&rect=0%2C0%2C1702%2C403&w=1702&h=403",
+                "credits": null,
+                "alt": "Dining-8.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "12399715-2c60-4eb7-8d58-ec527c6c8235",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i15" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "680Pnlw0iYTUXqLA",
+                  "url": "https://images.prismic.io/the-tower-burbank/680Pnlw0iYTUXqLA_2452b207-c6ad-476c-a0b0-0d4257ec9856.png?auto=format,compress",
+                  "width": 851,
+                  "height": 202
+                },
+                "width": 851,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/680Pnlw0iYTUXqLA_2452b207-c6ad-476c-a0b0-0d4257ec9856.png?auto=format,compress",
+                "credits": null,
+                "alt": "service-1.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "795b3d6b-bfea-4062-8f3a-3a8672e5036f",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i16" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "v-my9Y02jY_gMT-3",
+                  "url": "https://images.prismic.io/the-tower-burbank/v-my9Y02jY_gMT-3_1d1dd41c-0826-4e98-a3e0-c6cda1488bc2.png?auto=format,compress",
+                  "width": 1702,
+                  "height": 403
+                },
+                "width": 1702,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/v-my9Y02jY_gMT-3_1d1dd41c-0826-4e98-a3e0-c6cda1488bc2.png?auto=format%2Ccompress&rect=0%2C0%2C1702%2C403&w=1702&h=403",
+                "credits": null,
+                "alt": "service-2.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "b42e76bb-a6f5-44a3-a8b2-076f305e76ec",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i17" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "UbRxWwZwmg2bn4Q4",
+                  "url": "https://images.prismic.io/the-tower-burbank/UbRxWwZwmg2bn4Q4_0d80831b-0877-4100-9489-6947e07b37c4.png?auto=format,compress",
+                  "width": 851,
+                  "height": 202
+                },
+                "width": 851,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/UbRxWwZwmg2bn4Q4_0d80831b-0877-4100-9489-6947e07b37c4.png?auto=format,compress",
+                "credits": null,
+                "alt": "service-3.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "59f3d1e9-2f40-4a03-b79e-f4dba3c757b4",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i18" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "9x-L5kre7FCZAwNO",
+                  "url": "https://images.prismic.io/the-tower-burbank/9x-L5kre7FCZAwNO_0baac63f-4827-4df5-91cd-165e330d9e8f.png?auto=format,compress",
+                  "width": 1702,
+                  "height": 403
+                },
+                "width": 1702,
+                "height": 403,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/9x-L5kre7FCZAwNO_0baac63f-4827-4df5-91cd-165e330d9e8f.png?auto=format%2Ccompress&rect=0%2C0%2C1702%2C403&w=1702&h=403",
+                "credits": null,
+                "alt": "service-4.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "48dcfa8a-68b8-452d-933e-62e892009eb1",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.i19" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "pCet23sSBxDjaNaK",
+                  "url": "https://images.prismic.io/the-tower-burbank/pCet23sSBxDjaNaK_157cf22c-3410-4c48-8210-7102122c6846.png?auto=format,compress",
+                  "width": 851,
+                  "height": 202
+                },
+                "width": 851,
+                "height": 202,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/pCet23sSBxDjaNaK_157cf22c-3410-4c48-8210-7102122c6846.png?auto=format,compress",
+                "credits": null,
+                "alt": "service-5.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "81116a23-8835-48ff-ae9d-79f184886f7c",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "h-rPA3lzHbH4pDNb",
+                  "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                  "width": 1709,
+                  "height": 203
+                },
+                "width": 1709,
+                "height": 203,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/h-rPA3lzHbH4pDNb_7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png?auto=format,compress",
+                "credits": null,
+                "alt": "logo.png",
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e722865a-c2eb-4e01-bf7f-d31680de78d4",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "qbfuwaFtwPOMTdbE",
+                  "url": "https://images.prismic.io/the-tower-burbank/qbfuwaFtwPOMTdbE_bf56be7d-863c-4f44-8247-6d92ea7762a9.png?auto=format,compress",
+                  "width": 40,
+                  "height": 7
+                },
+                "width": 40,
+                "height": 7,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/qbfuwaFtwPOMTdbE_bf56be7d-863c-4f44-8247-6d92ea7762a9.png?auto=format,compress",
+                "credits": null,
+                "alt": null,
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "96c00131-ffbc-4cd4-a1a8-9fc266d2045e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "tO5t00kL1n97NZ_5",
+                  "url": "https://images.prismic.io/the-tower-burbank/tO5t00kL1n97NZ_5_f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png?auto=format,compress",
+                  "width": 1183,
+                  "height": 72
+                },
+                "width": 1183,
+                "height": 72,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/tO5t00kL1n97NZ_5_f4d5a5fe-fd7a-49f2-a4d9-4d5eceb6c3b9.png?auto=format,compress",
+                "credits": null,
+                "alt": null,
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "b99c32a5-0b74-44e1-803b-43c70e4a454f",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "poG12njmmfL3wR2Q",
+                  "url": "https://images.prismic.io/the-tower-burbank/poG12njmmfL3wR2Q_472fa090-969b-4024-bba8-53c4ec4ae43e.png?auto=format,compress",
+                  "width": 100,
+                  "height": 100
+                },
+                "width": 100,
+                "height": 100,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/poG12njmmfL3wR2Q_472fa090-969b-4024-bba8-53c4ec4ae43e.png?auto=format,compress",
+                "credits": null,
+                "alt": null,
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "0be3a44b-3d2e-4ff0-a46d-ed514b928b73",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i9" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "poG12njmmfL3wR2Q",
+                  "url": "https://images.prismic.io/the-tower-burbank/poG12njmmfL3wR2Q_472fa090-969b-4024-bba8-53c4ec4ae43e.png?auto=format,compress",
+                  "width": 100,
+                  "height": 100
+                },
+                "width": 100,
+                "height": 100,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/poG12njmmfL3wR2Q_472fa090-969b-4024-bba8-53c4ec4ae43e.png?auto=format,compress",
+                "credits": null,
+                "alt": null,
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7732a9e4-f5c3-4d4c-b6e2-f89ea874e22c",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.i10" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "image",
+              {
+                "origin": {
+                  "id": "poG12njmmfL3wR2Q",
+                  "url": "https://images.prismic.io/the-tower-burbank/poG12njmmfL3wR2Q_472fa090-969b-4024-bba8-53c4ec4ae43e.png?auto=format,compress",
+                  "width": 100,
+                  "height": 100
+                },
+                "width": 100,
+                "height": 100,
+                "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "transparent" },
+                "url": "https://images.prismic.io/the-tower-burbank/poG12njmmfL3wR2Q_472fa090-969b-4024-bba8-53c4ec4ae43e.png?auto=format,compress",
+                "credits": null,
+                "alt": null,
+                "thumbnails": {},
+                "__TYPE__": "ImageContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "db740d1b-65b7-4d8b-968c-cb7e5e59e8aa",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.i11" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "image" }],
+            [
+              "media_url",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "https://the-tower-burbank.cdn.prismic.io/the-tower-burbank/l2D7E9FY_EzTELMG_1ad16022-dd5f-468c-98b0-4fe7950d1ef5.mp4"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "99bdc3d0-1aed-4075-8c7c-aa30109fb725",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "bab8e47b-5ba1-4bf3-9487-465df57b1575",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Vision", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "2324d15a-7362-4b73-921b-c1bd5b5a3ab4",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Amenities", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "91bdfe64-34f5-4508-bd32-ab475cc2190d",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "d6121173-e5ef-4c01-b820-f381e6826724",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Contact Us", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "859ad158-e628-481e-881b-ba1a4ded6312",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s0.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "the tower", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "4b39703c-84b9-423a-805d-65802950a5a0",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s0.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Stand above the rest", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "b2069c5f-01f1-4abb-9a17-a894104f9978",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s1.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "The Tower is an iconic asset, offering panoramic views in every direction, unrivaled visibility and notable distinction.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "38d50ab2-3f61-4b27-9e50-bff985bee554",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s1.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Located in the heart of the media capital of the world, The Tower is in close proximity to the three largest major studios in the world.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e05bec20-f84e-4747-bb23-5d745e8dcacc",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s1.t2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "ede13cba-cf8c-4f56-a71d-a59b241012d2",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Creative.", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "cf320989-7c4f-439d-aefb-ff0f3c767bb3",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Modern.", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "55141544-4851-4163-94b1-8db036860f90",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Innovative", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "488a04f0-8cd3-4976-8127-d18c8c275663",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "On-site Gym", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e8073627-7181-42e0-a240-7fe314aaa0f3",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Coffee bar", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "50c8a1c6-bd7b-4a59-8c4f-57312f8e423e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "recreation", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "695f29ac-c0d1-4c70-8be7-3dba24075fff",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "valet service", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "44718208-6ac0-4224-9d6d-519eca8aceed",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "EV Charging", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "785186aa-f11b-4690-a4b4-a0a76497285e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Renew and recover with exclusive access to a state-of-the-art FIT Health Club with full-service locker rooms in a spa-like atmosphere. Balance your work with private training or group classes like yoga, Pilates and spin.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "a5e9c5bc-2f83-4cd0-ab14-6f46301f931e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t9" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Energize your morning with delectable offerings from Olive & Thyme downstairs, or choose from dozens of restaurants and retail steps away on Riverside Drive, around the Media District and into Toluca Lake.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7d5d7e8c-b04c-4a5f-b237-2356f161facb",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s2.t10" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Think outside your office walls to get in the game, recharge your creativity and enjoy friendly competition with coworkers.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "024403c9-3092-4713-80d3-73f2a133255e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s3.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "bold", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "691de3af-b81c-49fd-9efc-958a8c690507",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s3.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "and", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "8a69696d-d651-4e93-aa43-601e5013d83f",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s3.t2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "beautiful", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e4132553-7663-4e36-b060-ed0ae7080711",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "A One-of-a-Kind Opportunity", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "0dc00788-ecb8-4bc6-88b9-c76d7f340267",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Signage Opportunity", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e1673900-a935-4ebb-b741-24ba8e9b8ec3",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.t2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "32 floors of panoramic views", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "6147533b-9cd2-43cb-a5d4-922a9bd0008d",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.t3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "490,000 SF OF SOPHISTICATED,", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "2518ebfe-de12-4821-994a-34a6a3898651",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.t4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "MODERN WORKPLACE", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "105fc4fd-30d9-4d5c-92c7-8863fab652d5",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s4.t5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "LEED GOLD CERTIFIED", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "6e1d917b-f838-4be4-9aeb-1df8e72f4c0e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s5.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Be part of the community among the biggest names in entertainment.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "ada231fb-5c56-4762-a4ee-786291111d69",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "a property within", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "43f1737d-aaca-459d-9381-7d3a5f5bc851",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "A collection of 13 buildings offering premier office space among the biggest names in entertainment. Explore 3,200,000 SF of endless possibilities.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "2bbbd563-fd53-40d9-8044-9a6561281656",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "presented by", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "ec1db493-1655-42d9-bc77-9de4f224735f",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "local amenities", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "737a294d-276c-4692-9507-9dab2fd867b9",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "A city full of possibilities", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "de8ad41c-08a8-4f73-944a-b9aead484cec",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Burbank offers a wide range of opportunities from its network of world-renowned studios, accessible airport, and recreational activities.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e4624968-a5a4-47c2-8fd0-728323cb7d03",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Be part of the community among the biggest names in entertainment.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "9669ccb7-fdff-4aa4-b75b-a9216d30b4af",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Fly, surf, ski, all within an hour away. Plus every business partner is around the corner.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5a2f21a3-ee41-479d-b87e-4c6fe4d40ddd",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s6.t8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": {
+                      "text": "Day or night, Burbank delights with vibrant energy and one-of-a-kind character.",
+                      "spans": []
+                    },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "fdd72833-15e7-4114-90ad-71343bb464c6",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s7.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "EVERYTHING WITHIN REACH", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7b21e245-baeb-4474-9ef0-22f08168ada0",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "The Burbank Portfolio", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "8ea8d19b-2e37-429f-9c8e-8b5b49e4d0e9",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t1" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Studio And Offices", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "9f33ede5-f306-4fa6-8483-658987d3f15f",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t2" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Retail And Dining", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "123439c7-9215-4ae8-9f31-4da55dd5c08d",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t3" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Hotel And Services", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "12765227-010b-453b-8453-2e2224a261d7",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t4" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "The Pointe", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "8fd3145d-cc99-41b0-8f7e-a27a495a40dd",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "2900 West Alameda Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e4da4062-7529-4c7e-b4ad-a70056b42475",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank, CA 91505", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e7c9706c-a18a-44f9-a463-6bd5e94e89c7",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Visit Website", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "16bb0a02-76a4-40a7-8450-2e75af999eaf",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "The Tower", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "9923ee70-2bde-401f-968e-673cb07b6cb7",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t9" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3900 West Alameda Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "4fe2b735-890d-492c-b9e3-2e4005cce02a",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t10" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank, CA 91505", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "c809ae21-6ccd-48a1-91a0-83fbba3f6eed",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t11" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Visit Website", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "63488a69-e66a-4063-b84a-42c5dc9dbd38",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t12" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "The Pinnacle I", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "ada523eb-e5a8-453d-bb09-cfe253672e8d",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t13" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3400 West Olive Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5305e57f-f71b-435e-9ad4-0fc2717b8322",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t14" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank, CA 91505", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "58e7bda1-7e1c-4930-96bd-8ea43f20c52e",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t15" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Visit Website", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "d4dc7ad3-c906-4fac-bb8e-adeee865392d",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t16" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "The Pinnacle II", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "14b39925-1d40-447b-920e-8a086342ecd6",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t17" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3300 West Olive Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "62d720a9-7b2b-4dac-9e33-00cb5cc9eb4a",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t18" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank, CA 91505", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "d9b16373-7f83-47b0-bbd3-5b6f2a460422",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t19" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Visit Website", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "34cac2c7-ffb3-4c95-a3b3-f7c90df1ccdb",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t20" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3800 Alameda", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "55a67e9b-591a-499e-8065-63ead0862e0b",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t21" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3800 Alameda Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "cdc91be5-c50a-45ad-b897-845396fc9b94",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t22" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank, CA 91505", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "c61e809e-acc5-4258-bbda-d00b6c306b03",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t23" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Visit Website", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "c035585f-8873-4771-972f-6150d9e79b29",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t24" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Media Studios", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "dfb029ff-7aa2-4e48-8b4e-e9a23bbd9c3c",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t25" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3100 Thornton Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "7dc70950-fccd-49a5-925a-126bc67c12d2",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t26" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "2255 & 2233 Ontario Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5a650f01-6d10-44c7-88b9-b6e09faa0411",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t27" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3333 & 3355 Empire Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "297db1ab-9815-46a4-8ca3-a0f735d77008",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t28" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank, CA 91504", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "d6bb23b1-98f5-47e3-9256-654f365e9ae9",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t29" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Visit Website", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "24c98caf-ed6b-48da-8ae2-cf96b7c36d0c",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t30" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Central Park", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5d0a9d95-39d5-4359-993d-dcacbbf7ad18",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t31" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "3500 West Olive Ave", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "a737ca9a-2d0c-42d0-bad5-9bc4f8de4dbc",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t32" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Burbank, CA 91505", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "dfc56c1e-09d8-457a-98fc-90671c021b90",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s8.t33" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Visit Website", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "4553f1e0-3616-404f-964a-3121f103d33b",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "s9.t0" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "COME BE A PART OF IT.", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "6490a629-3d5b-43c5-a2bb-b6837d5d66c2",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t5" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Leasing Team", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "8dd0abbf-5b94-4b98-a602-e7f895564f15",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t6" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Todd Doney", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "e114ea58-d90a-407a-b5d3-612e86b56bbe",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t7" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "213.613.3330", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "9d90dd60-f697-4322-984b-6fa2ab185179",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t8" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "[email protected]", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "06ff7993-f29b-4dcd-8f74-b78cf09cd94d",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t9" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Lic. 00852254", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "4f2191a9-55db-4257-ad3c-257366c1a1ea",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t10" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "eaa21e63-21c6-4dd8-b831-d6431f38f736",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t11" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Doug Marlow", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "602beb9d-a966-4a41-aa14-13136b0b27c4",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t12" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "818.502.6707", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "d23ab9d1-8ab1-44ca-a69e-ab3a4d0de495",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t13" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "[email protected]", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "6f001dad-1352-45c8-85d4-4545eed369fa",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t14" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "Lic. 00950434", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "key": "5234cfdc-bbd2-4a56-8b32-f5479e1421c2",
+          "value": [
+            ["key", { "__TYPE__": "FieldContent", "type": "Text", "value": "h.t15" }],
+            ["kind", { "__TYPE__": "FieldContent", "type": "Select", "value": "text" }],
+            [
+              "text",
+              {
+                "value": [
+                  {
+                    "type": "paragraph",
+                    "content": { "text": "A Property Within", "spans": [] },
+                    "direction": "ltr"
+                  }
+                ],
+                "__TYPE__": "StructuredTextContent"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "meta_image": {
+      "origin": {
+        "id": "btpfJE4piv3fFuTL",
+        "url": "https://images.prismic.io/the-tower-burbank/btpfJE4piv3fFuTL_0b71e457-9fda-4eac-a728-d1ac7c74d309.jpg?auto=format,compress",
+        "width": 1280,
+        "height": 1920
+      },
+      "width": 2400,
+      "height": 1260,
+      "edit": { "zoom": 1, "crop": { "x": 0, "y": 0 }, "background": "#ffffff" },
+      "url": "https://images.prismic.io/the-tower-burbank/btpfJE4piv3fFuTL_0b71e457-9fda-4eac-a728-d1ac7c74d309.jpg?auto=format%2Ccompress&rect=0%2C0%2C1280%2C672&w=2400&h=1260",
+      "credits": null,
+      "alt": "tower-web-2.jpg",
+      "thumbnails": {},
+      "__TYPE__": "ImageContent"
+    },
+    "uid": { "__TYPE__": "UIDContent", "value": "home" }
+  }
+}

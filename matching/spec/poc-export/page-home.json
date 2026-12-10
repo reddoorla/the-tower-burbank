@@ -1,0 +1,155 @@
+{
+  "meta": {
+    "id": "alp8-hIAAC0AWRks",
+    "title": "home",
+    "locale": "en-us",
+    "custom_type_id": "page",
+    "uid": "home",
+    "alternate_languages": [],
+    "versions": [
+      { "version_id": "alp8-hIAAC0AWRkt", "status": "published", "uid": "home", "tags": [] }
+    ]
+  },
+  "version": { "id": "alp8-hIAAC0AWRkt", "status": "published" },
+  "content": {
+    "title": {
+      "value": [
+        { "type": "heading1", "content": { "text": "The Tower", "spans": [] }, "direction": "ltr" }
+      ],
+      "__TYPE__": "StructuredTextContent"
+    },
+    "slices": {
+      "__TYPE__": "SliceContentType",
+      "value": [
+        {
+          "key": "gallery$8f13ba82-6828-4e37-b1b5-3d5239c26fa9",
+          "name": "gallery",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "0" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$21950e3e-ffdb-4b3b-b6ea-b99a57658034",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "1" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$fceffd9e-e917-4704-a4a2-85aba4c2a2a7",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "2" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$6be954a2-befb-48ef-9afd-2d90fdf25813",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "3" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$3717b4e3-9e30-40ae-880e-9d059da04e20",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "4" } },
+            "items": []
+          }
+        },
+        {
+          "key": "split_feature$d772986b-be00-4c33-b1b1-d5af7dcab4cf",
+          "name": "split_feature",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "5" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$f4b99065-e9a8-47a6-aefc-f54bd8cdbe34",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "7" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$fed9b47b-bb09-4b2a-ba88-9095ee8e857f",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "8" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$3b36938c-87d4-4066-8299-42c14b08a526",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "9" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$9489749b-82f8-4c1a-8071-15de282fff58",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "10" } },
+            "items": []
+          }
+        },
+        {
+          "key": "grid_band$6dde4dd2-3a5c-4ba9-a25a-736c88a437db",
+          "name": "grid_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": { "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "11" } },
+            "items": []
+          }
+        },
+        {
+          "key": "title_band$210c72f0-9c40-4998-9bb8-c00fb06702c4",
+          "name": "title_band",
+          "widget": {
+            "__TYPE__": "SharedSliceContent",
+            "variation": "default",
+            "primary": {
+              "band": { "__TYPE__": "FieldContent", "type": "Number", "value": "12" },
+              "heading": {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "COME BE A PART OF IT."
+              }
+            },
+            "items": []
+          }
+        }
+      ]
+    },
+    "uid": { "__TYPE__": "UIDContent", "value": "home" }
+  }
+}
