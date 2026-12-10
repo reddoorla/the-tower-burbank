@@ -9,6 +9,7 @@
 // these layers; anything else fails loudly rather than being dropped.
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { inflateRawSync } from "node:zlib";
 
 const captureDir = process.argv[2] ?? "matching/spec/capture/files/www.google.com/maps/d/u/0";
@@ -41,14 +42,29 @@ export function readZipEntry(buf, wanted) {
   throw new Error(`${wanted} not in zip`);
 }
 
+const NAMED = { lt: "<", gt: ">", quot: '"', apos: "'", amp: "&" };
+
+// Decodes character references in one pass, so `&amp;amp;` is `&amp;` and not
+// `&`. A numeric reference (`&#233;`, `&#xE9;`) is a character; a name the
+// converter does not know is left as written.
+const decodeText = (s) =>
+  s.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);/g, (whole, body) => {
+    if (body[0] === "#") {
+      const code =
+        body[1] === "x" || body[1] === "X"
+          ? parseInt(body.slice(2), 16)
+          : parseInt(body.slice(1), 10);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    }
+    return NAMED[body] ?? whole;
+  });
+
+// CDATA is text, not markup: its contents are taken as written, never decoded.
 const decode = (s) =>
   s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
+    .split(/(<!\[CDATA\[[\s\S]*?\]\]>)/)
+    .map((part) => (part.startsWith("<![CDATA[") ? part.slice(9, -3) : decodeText(part)))
+    .join("")
     .trim();
 
 /** The layer slug the map's tabs refer to, e.g. "Food and Drink" → "food-and-drink". */
@@ -62,7 +78,7 @@ export function kmlToGeoJson(kml) {
   const layerName = decode(/<Document>\s*<name>([\s\S]*?)<\/name>/.exec(kml)?.[1] ?? "");
   const color = /<Style id="icon-\d+-([0-9A-F]{6})/.exec(kml)?.[1];
   const features = [];
-  for (const [, body] of kml.matchAll(/<Placemark>([\s\S]*?)<\/Placemark>/g)) {
+  for (const [, body] of kml.matchAll(/<Placemark\b[^>]*>([\s\S]*?)<\/Placemark>/g)) {
     const name = decode(/<name>([\s\S]*?)<\/name>/.exec(body)?.[1] ?? "");
     const description = /<description>([\s\S]*?)<\/description>/.exec(body);
     const coords = /<Point>\s*<coordinates>\s*([^<]+?)\s*<\/coordinates>/.exec(body);
@@ -87,7 +103,7 @@ export function kmlToGeoJson(kml) {
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   mkdirSync(outDir, { recursive: true });
   const index = [];
   for (const file of readdirSync(captureDir).sort()) {

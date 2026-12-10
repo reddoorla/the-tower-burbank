@@ -1,6 +1,6 @@
-import type { ExpressionSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
 
-// The Burbank Portfolio map, shared by the six TBP Burbank sites.
+// The Burbank Portfolio map, shared by the five TBP Burbank sites.
 //
 // Tiles: OpenFreeMap's "positron" style (light grey, close to the live
 // site's grey Google style). Free for commercial use with no key and no view
@@ -36,17 +36,43 @@ export function layersFor(tab: MapTabId): string[] {
   return [...(MAP_TABS.find((t) => t.id === tab)?.layers ?? [])];
 }
 
-/** The paint of a layer's placemarks. The one named `highlight` (the slice's
- *  highlight field) is drawn larger and in the secondary colour; every other
- *  placemark is the primary colour at the base radius. */
+/** The names the slice's `highlight` field picks out: a comma-separated list
+ *  (e.g. "Pinnacle I, The Pointe"), trimmed and lower-cased so the match
+ *  ignores case and surrounding spaces. */
+export function highlightNames(highlight: string): string[] {
+  return highlight
+    .split(",")
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+/** The paint of a layer's placemarks. Every placemark named by `highlight`
+ *  (see highlightNames) is drawn larger and in the secondary colour; every
+ *  other placemark is the primary colour at the base radius. */
 export function highlightPaint(
   highlight: string,
   pin: string,
   own: string,
 ): { "circle-radius": ExpressionSpecification; "circle-color": ExpressionSpecification } {
+  const named: ExpressionSpecification = [
+    "in",
+    ["downcase", ["get", "name"]],
+    ["literal", highlightNames(highlight)],
+  ];
   return {
-    "circle-radius": ["case", ["==", ["get", "name"], highlight], 10, 6],
-    "circle-color": ["case", ["==", ["get", "name"], highlight], own, pin],
+    "circle-radius": ["case", named, 10, 6],
+    "circle-color": ["case", named, own, pin],
+  };
+}
+
+/** The style the map falls back to when MAP_STYLE_URL cannot load (the tile
+ *  host is down or blocked): the background alone, so the placemarks, which
+ *  are same-origin GeoJSON, still draw. */
+export function fallbackStyle(background: string): StyleSpecification {
+  return {
+    version: 8,
+    sources: {},
+    layers: [{ id: "background", type: "background", paint: { "background-color": background } }],
   };
 }
 

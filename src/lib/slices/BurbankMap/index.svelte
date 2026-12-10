@@ -7,12 +7,14 @@
   import ContentBand from "$lib/components/ContentBand.svelte";
   import { PrismicLink } from "@prismicio/svelte";
   import { isFilled, type LinkField, type RichTextField } from "@prismicio/client";
+  import type { Map as MapLibreMap, Popup } from "maplibre-gl";
   import {
     ALL_LAYERS,
     LAYER_BASE,
     MAP_STYLE_URL,
     MAP_TABS,
     PORTFOLIO_BOUNDS,
+    fallbackStyle,
     highlightPaint,
     layersFor,
     type MapTabId,
@@ -34,18 +36,40 @@
 
   let active = $state<MapTabId>("portfolio");
   let container: HTMLDivElement | undefined = $state();
+  // False when this browser cannot draw the map (no WebGL2): the map, its tabs
+  // and its text list collapse to one line, and the properties stay.
+  let unsupported = $state(false);
+  // The active tab's placemark names, as text: the map's pins are not
+  // focusable and their popups are mouse-only, so this is the list a keyboard
+  // or screen-reader user gets (WCAG 2.1.1, 1.1.1).
+  let placeNames = $state<string[]>([]);
   // The live MapLibre map, once loaded (client only, near the viewport).
-  let map: import("maplibre-gl").Map | undefined;
+  let map: MapLibreMap | undefined;
+  // The one open placemark popup, so a tab change or Escape can close it.
+  let popup: Popup | undefined;
 
   const label = $derived(
     slice.primary.map_label || "Map of The Burbank Portfolio and nearby amenities",
   );
-  const properties = $derived(slice.primary.properties ?? []);
-  const lines = (field: RichTextField | undefined) =>
-    (field ?? []).map((b) => ("text" in b ? b.text : "")).filter(Boolean);
+  // Only properties with something to show: an empty item is an empty <li>.
+  const properties = $derived(
+    (slice.primary.properties ?? []).filter(
+      (p) => p.name || lines(p.address).length || isFilled.link(p.link),
+    ),
+  );
+  function lines(field: RichTextField | undefined) {
+    return (field ?? []).map((b) => ("text" in b ? b.text : "")).filter(Boolean);
+  }
 
-  /** Show only the active tab's layers. Safe before the map exists. */
+  function closePopup() {
+    popup?.remove();
+    popup = undefined;
+  }
+
+  /** Show only the active tab's layers, and close a popup the tab hides.
+   *  Safe before the map exists. */
   function applyTab() {
+    closePopup();
     if (!map) return;
     const shown = new Set<string>(layersFor(active));
     for (const layer of ALL_LAYERS) {
@@ -60,8 +84,35 @@
     applyTab();
   });
 
+  $effect(() => {
+    const tab = active;
+    let stale = false;
+    Promise.all(
+      layersFor(tab).map((slug) =>
+        fetch(`${LAYER_BASE}/${slug}.geojson`).then(
+          (r) => r.json() as Promise<{ features: { properties: { name: string } }[] }>,
+        ),
+      ),
+    )
+      .then((layers) => {
+        if (!stale) placeNames = layers.flatMap((l) => l.features.map((f) => f.properties.name));
+      })
+      .catch(() => {
+        if (!stale) placeNames = [];
+      });
+    return () => {
+      stale = true;
+    };
+  });
+
   onMount(() => {
-    if (!container || typeof IntersectionObserver === "undefined") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closePopup();
+    };
+    window.addEventListener("keydown", onKey);
+    if (!container || typeof IntersectionObserver === "undefined") {
+      return () => window.removeEventListener("keydown", onKey);
+    }
     let cancelled = false;
     // Load MapLibre (about 305 KB gzipped: 304,839 bytes, the emitted chunk)
     // only when the map nears the viewport: it is near the end of the page, so
@@ -80,21 +131,47 @@
         const pin = css.getPropertyValue("--color-primary").trim();
         const own = css.getPropertyValue("--color-secondary").trim();
         const ring = css.getPropertyValue("--color-white").trim() || "white";
-        const created = new maplibregl.Map({
-          container,
-          style: MAP_STYLE_URL,
-          bounds: PORTFOLIO_BOUNDS,
-          fitBoundsOptions: { padding: 60 },
-          cooperativeGestures: true,
-          attributionControl: { compact: true },
-        });
+        const background = "#ededea";
+        let created: MapLibreMap;
+        try {
+          created = new maplibregl.Map({
+            container,
+            style: MAP_STYLE_URL,
+            bounds: PORTFOLIO_BOUNDS,
+            fitBoundsOptions: { padding: 60 },
+            cooperativeGestures: true,
+            attributionControl: { compact: true },
+          });
+        } catch {
+          // No WebGL2: MapLibre throws synchronously. Collapse the map to a
+          // line; the property list is plain HTML and still answers the page.
+          unsupported = true;
+          return;
+        }
         map = created;
+        created.getCanvas().setAttribute("aria-label", label);
         created.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-        created.on("load", async () => {
+
+        // Before the style loads, MapLibre emits `error` and `load` never
+        // fires, so no placemark would draw. Fall back once to the background
+        // alone; the placemarks are same-origin data and still show.
+        let styleReady = false;
+        let fellBack = false;
+        created.once("style.load", () => {
+          styleReady = true;
+          addLayers();
+        });
+        created.on("error", () => {
+          if (styleReady || fellBack) return;
+          fellBack = true;
+          created.setStyle(fallbackStyle(background));
+        });
+
+        function addLayers() {
           if (!map) return;
           for (const layer of ALL_LAYERS) {
-            map.addSource(layer, { type: "geojson", data: `${LAYER_BASE}/${layer}.geojson` });
-            map.addLayer({
+            created.addSource(layer, { type: "geojson", data: `${LAYER_BASE}/${layer}.geojson` });
+            created.addLayer({
               id: layer,
               type: "circle",
               source: layer,
@@ -104,19 +181,27 @@
                 "circle-stroke-color": ring,
               },
             });
-            map.on("click", layer, (e) => {
+            created.on("click", layer, (e) => {
               const feature = e.features?.[0];
-              if (!feature || feature.geometry.type !== "Point" || !map) return;
-              const popup = new maplibregl.Popup({ offset: 10 }).setLngLat(
-                feature.geometry.coordinates as [number, number],
-              );
-              popup.setText(String(feature.properties?.name ?? "")).addTo(map);
+              if (!feature || feature.geometry.type !== "Point") return;
+              closePopup();
+              popup = new maplibregl.Popup({ offset: 10 })
+                .setLngLat(feature.geometry.coordinates as [number, number])
+                .setText(String(feature.properties?.name ?? ""))
+                .addTo(created);
             });
-            map.on("mouseenter", layer, () => map && (map.getCanvas().style.cursor = "pointer"));
-            map.on("mouseleave", layer, () => map && (map.getCanvas().style.cursor = ""));
+            created.on("mouseenter", layer, () => (created.getCanvas().style.cursor = "pointer"));
+            created.on("mouseleave", layer, () => (created.getCanvas().style.cursor = ""));
           }
           applyTab();
-        });
+        }
+
+        // Test hook: a fixtures build (VITE_REDDOOR_GATE_FIXTURES=1) exposes the
+        // live map, so the gate can read layer visibility and project pins.
+        // Vite replaces the condition at build time; a production build has no hook.
+        if (import.meta.env.VITE_REDDOOR_GATE_FIXTURES === "1") {
+          (window as unknown as { __burbankMap?: MapLibreMap }).__burbankMap = created;
+        }
       },
       { rootMargin: "600px 0px" },
     );
@@ -124,6 +209,8 @@
     return () => {
       cancelled = true;
       io.disconnect();
+      window.removeEventListener("keydown", onKey);
+      closePopup();
       map?.remove();
       map = undefined;
     };
@@ -141,32 +228,55 @@
   sectionClass="bg-background"
   contentClass="max-w-[1280px] px-[4%] pb-20"
 >
-  <div
-    bind:this={container}
-    role="region"
-    aria-label={label}
-    class="relative h-[600px] w-full bg-white"
-  ></div>
+  {#if unsupported}
+    <p class="py-6 text-[18px] leading-[28px] font-normal text-primary">
+      This browser cannot draw the map, which needs WebGL 2. The properties are listed below.
+    </p>
+  {:else}
+    <div
+      bind:this={container}
+      role="region"
+      aria-label={label}
+      class="relative h-[600px] w-full bg-white"
+    ></div>
 
-  <div role="group" aria-label="Show on the map" class="flex flex-wrap">
-    {#each MAP_TABS as tab (tab.id)}
-      {@const on = active === tab.id}
-      <button
-        type="button"
-        aria-pressed={on}
-        onclick={() => (active = tab.id)}
-        class="flex w-full items-center justify-between border-r border-white px-2 py-2 text-left text-[14px] font-light tracking-normal uppercase min-[500px]:w-1/2 min-[990px]:w-1/4 {on
-          ? 'bg-white text-dark'
-          : 'bg-slate text-white'}"
+    <div role="group" aria-label="Show on the map" class="flex flex-wrap">
+      {#each MAP_TABS as tab (tab.id)}
+        {@const on = active === tab.id}
+        <button
+          type="button"
+          aria-pressed={on}
+          onclick={() => (active = tab.id)}
+          class="flex w-full items-center justify-between border-r border-white px-2 py-2 text-left text-[14px] font-light tracking-normal uppercase min-[500px]:w-1/2 min-[990px]:w-1/4 {on
+            ? 'bg-white text-dark'
+            : 'bg-slate text-white'}"
+        >
+          <span>{tab.label}</span>
+          <span aria-hidden="true">{on ? "-" : "+"}</span>
+        </button>
+      {/each}
+    </div>
+
+    <details class="group py-4 text-primary">
+      <summary class="cursor-pointer text-[15px] font-medium tracking-[1.5px] uppercase">
+        Places on this map ({placeNames.length})
+      </summary>
+      <ul
+        aria-label="Places on this map"
+        class="mt-3 grid grid-cols-1 gap-x-8 md:grid-cols-2 lg:grid-cols-4"
       >
-        <span>{tab.label}</span>
-        <span aria-hidden="true">{on ? "-" : "+"}</span>
-      </button>
-    {/each}
-  </div>
+        {#each placeNames as name, i (i)}
+          <li class="text-[16px] leading-[26px]">{name}</li>
+        {/each}
+      </ul>
+    </details>
+  {/if}
 
   {#if properties.length}
-    <ul class="grid grid-cols-1 gap-y-8 py-5 md:grid-cols-2 lg:grid-cols-4">
+    <ul
+      aria-label="Properties on this map"
+      class="grid grid-cols-1 gap-y-8 py-5 md:grid-cols-2 lg:grid-cols-4"
+    >
       {#each properties as property, i (i)}
         <li class="pr-4 text-primary">
           {#if property.name}
@@ -192,3 +302,15 @@
     </ul>
   {/if}
 </ContentBand>
+
+<style>
+  /* MapLibre sets no size on its popup close button, so the browser default
+     (about 8 by 20 px) is both hard to hit and hard to see (WCAG 2.5.8). */
+  :global(.maplibregl-popup-close-button) {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: 18px;
+    line-height: 24px;
+  }
+</style>

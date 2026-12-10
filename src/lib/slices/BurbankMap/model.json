@@ -27,7 +27,7 @@
           "type": "Text",
           "config": {
             "label": "highlight",
-            "placeholder": "This site's placemark name in the portfolio layer, e.g. The Tower"
+            "placeholder": "This site's placemark name in the portfolio layer, e.g. The Tower. Several names: separate them with commas, e.g. Pinnacle I, The Pointe. Case and spaces around a comma do not matter."
           }
         },
         "properties": {

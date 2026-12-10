@@ -1,5 +1,6 @@
-import { describe, expect, it, afterEach } from "vitest";
-import { render, cleanup, fireEvent, within } from "@testing-library/svelte";
+import { describe, expect, it, afterEach, vi } from "vitest";
+import { createExpression } from "@maplibre/maplibre-gl-style-spec";
+import { render, cleanup, fireEvent, within, waitFor } from "@testing-library/svelte";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import BurbankMap from "./index.svelte";
@@ -30,8 +31,10 @@ describe("BurbankMap slice", () => {
   });
 
   it("lists every property with its address lines and a named website link", () => {
-    const { getAllByRole, getByText } = render(BurbankMap, { props: { slice } });
-    const items = getAllByRole("listitem");
+    const { getByRole, getByText } = render(BurbankMap, { props: { slice } });
+    const items = within(getByRole("list", { name: "Properties on this map" })).getAllByRole(
+      "listitem",
+    );
     expect(items).toHaveLength(3);
     const media = within(items[2]);
     expect(media.getByRole("heading", { level: 3 }).textContent?.trim()).toBe("Media Studios");
@@ -50,6 +53,53 @@ describe("BurbankMap slice", () => {
     await fireEvent.click(dining);
     expect(dining.getAttribute("aria-pressed")).toBe("true");
     expect(portfolio.getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("the map's text alternative and property list", () => {
+  // The map's layers are GeoJSON the component fetches; jsdom has no fetch of
+  // them, so serve the committed files from disk, as the server would.
+  const serveLayers = () =>
+    vi.stubGlobal("fetch", async (url: string) => {
+      const file = resolve("static", url.replace(/^\//, ""));
+      return { ok: true, json: async () => JSON.parse(readFileSync(file, "utf8")) };
+    });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("lists the active tab's placemark names as text, and the list follows the tab", async () => {
+    serveLayers();
+    const { getByRole, findByText } = render(BurbankMap, { props: { slice } });
+    const portfolioNames = layerFile("the-burbank-portfolio").features.map(
+      (f) => f.properties.name,
+    );
+    const shownNames = () =>
+      within(getByRole("list", { name: "Places on this map" }))
+        .getAllByRole("listitem")
+        .map((li) => li.textContent?.trim());
+    await findByText("The Tower", { selector: "li" });
+    expect(shownNames()).toEqual(portfolioNames);
+
+    await fireEvent.click(getByRole("button", { name: /Retail And Dining/ }));
+    const diningNames = ["food-and-drink", "retail", "entertainment"].flatMap((slug) =>
+      layerFile(slug).features.map((f) => f.properties.name),
+    );
+    await waitFor(() => expect(shownNames()).toEqual(diningNames));
+    expect(shownNames()).not.toContain("The Tower");
+  });
+
+  it("gives no empty list item for a property with nothing in it", () => {
+    const withEmpty = {
+      slice_type: "burbank_map",
+      primary: {
+        ...mocks[0].primary,
+        properties: [{ name: null, address: [], link: null }, ...mocks[0].primary.properties],
+      },
+    } as never;
+    const { getByRole } = render(BurbankMap, { props: { slice: withEmpty } });
+    const items = within(getByRole("list", { name: "Properties on this map" })).getAllByRole(
+      "listitem",
+    );
+    expect(items).toHaveLength(3);
   });
 });
 
@@ -98,13 +148,19 @@ describe("the map's tab visibility", () => {
   });
 });
 
-// Evaluates the one `case` shape highlightPaint returns, for a feature named
-// `name`: the operator in the condition decides whether it is the highlight.
-function paintFor(expr: unknown, name: string) {
-  const [, [op, , target], yes, no] = expr as [string, [string, unknown, string], unknown, unknown];
-  const isHighlight = op === "==" ? target === name : target !== name;
-  return isHighlight ? yes : no;
+// Evaluates the highlight paint the way MapLibre does, against real placemarks
+// from the converted layers: the style spec's own expression parser and
+// evaluator, not a reading of the expression's shape. A feature is the
+// `{ properties }` MapLibre passes; the result is the paint value for it.
+function paintOf(expr: unknown, name: string): number | string {
+  const parsed = createExpression(expr, "layers[0].paint.circle-radius");
+  if (parsed.result !== "success") throw new Error(JSON.stringify(parsed.value));
+  return parsed.value.evaluate({ zoom: 0 }, { properties: { name }, type: 1 }) as number | string;
 }
+
+const allPlacemarks = ALL_LAYERS.flatMap((slug) =>
+  layerFile(slug).features.map((f) => f.properties.name),
+);
 
 describe("the map's highlight paint", () => {
   const pin = "#1e3b51";
@@ -112,12 +168,38 @@ describe("the map's highlight paint", () => {
   const paint = highlightPaint("The Tower", pin, own);
 
   it("draws the highlighted placemark larger, in the secondary colour", () => {
-    expect(paintFor(paint["circle-radius"], "The Tower")).toBe(10);
-    expect(paintFor(paint["circle-color"], "The Tower")).toBe(own);
+    const base = paintOf(paint["circle-radius"], "Pinnacle I");
+    const big = paintOf(paint["circle-radius"], "The Tower");
+    expect(typeof big).toBe("number");
+    expect(big as number).toBeGreaterThan(base as number);
+    expect(paintOf(paint["circle-color"], "The Tower")).toBe(own);
   });
 
   it("draws every other placemark at the base size, in the primary colour", () => {
-    expect(paintFor(paint["circle-radius"], "Pinnacle I")).toBe(6);
-    expect(paintFor(paint["circle-color"], "Pinnacle I")).toBe(pin);
+    expect(paintOf(paint["circle-color"], "Pinnacle I")).toBe(pin);
+    expect(paintOf(paint["circle-radius"], "Pinnacle I")).toBe(
+      paintOf(paint["circle-radius"], "Hotel Burbank"),
+    );
+  });
+
+  it("matches the highlight regardless of case and surrounding spaces", () => {
+    const loose = highlightPaint("  the tower ", pin, own);
+    expect(paintOf(loose["circle-color"], "The Tower")).toBe(own);
+    expect(paintOf(loose["circle-color"], "Pinnacle I")).toBe(pin);
+  });
+
+  it("highlights every name in a comma-separated list", () => {
+    const list = highlightPaint("Pinnacle I, the pointe ,The Tower", pin, own);
+    for (const name of ["Pinnacle I", "The Pointe", "The Tower"]) {
+      expect(paintOf(list["circle-color"], name), name).toBe(own);
+    }
+    expect(paintOf(list["circle-color"], "Hotel Burbank")).toBe(pin);
+  });
+
+  it("highlights nothing when the field is empty", () => {
+    const none = highlightPaint("", pin, own);
+    for (const name of allPlacemarks.slice(0, 50)) {
+      expect(paintOf(none["circle-color"], name), name).toBe(pin);
+    }
   });
 });

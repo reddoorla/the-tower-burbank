@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { kmlToGeoJson } from "./kmz-to-geojson.mjs";
@@ -53,5 +54,43 @@ describe("kmz-to-geojson", () => {
   it("refuses a placemark that is not a point rather than dropping it", () => {
     const kml = `<kml><Document><name>X</name><Placemark><name>Area</name><Polygon/></Placemark></Document></kml>`;
     expect(() => kmlToGeoJson(kml)).toThrow(/not a Point/);
+  });
+
+  // A Placemark may carry attributes (KML's id="…" is common in My Maps
+  // exports); the converter must keep it, not drop it silently.
+  it("keeps a placemark that carries an attribute such as id", () => {
+    const kml = `<kml><Document><name>X</name><Placemark id="p1"><name>Kept</name><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    const fc = kmlToGeoJson(kml);
+    expect(fc.features.map((f) => f.properties.name)).toEqual(["Kept"]);
+  });
+
+  // Entities decode once, in text. A numeric reference decodes; an entity
+  // inside CDATA is text, not markup, so it stays as written.
+  it("decodes numeric entities once, and leaves CDATA as written", () => {
+    const kml = `<kml><Document><name>X</name><Placemark><name>Caf&#233; &amp;amp; <![CDATA[A &amp; B]]></name><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(kmlToGeoJson(kml).features[0].properties.name).toBe("Caf\u00e9 &amp; A &amp; B");
+  });
+
+  it("refuses a placemark whose coordinates are not numbers", () => {
+    const kml = `<kml><Document><name>X</name><Placemark><name>Bad</name><Point><coordinates>abc,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(() => kmlToGeoJson(kml)).toThrow(/bad coordinates/);
+  });
+
+  // The script runs as a CLI only when it is the entry point. A path with a
+  // space is a file URL with %20 in it, so a bare `file://${argv[1]}` never
+  // matches and the run silently does nothing. Copied under such a path, the
+  // converter must still write its output.
+  it("runs as the entry point from a path that contains a space", () => {
+    const dir = mkdtempSync(join(tmpdir(), "kmz with space-"));
+    const script = join(dir, "kmz-to-geojson.mjs");
+    copyFileSync("scripts/kmz-to-geojson.mjs", script);
+    const out = join(dir, "out");
+    mkdirSync(out);
+    execFileSync(process.execPath, [
+      script,
+      resolve("matching/spec/capture/files/www.google.com/maps/d/u/0"),
+      out,
+    ]);
+    expect(readdirSync(out)).toContain("the-burbank-portfolio.geojson");
   });
 });

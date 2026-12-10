@@ -536,7 +536,7 @@ export interface BurbankMapSliceDefaultPrimary {
 	 * highlight field in *BurbankMap → Default → Primary*
 	 *
 	 * - **Field Type**: Text
-	 * - **Placeholder**: This site's placemark name in the portfolio layer, e.g. The Tower
+	 * - **Placeholder**: This site's placemark name in the portfolio layer, e.g. The Tower. Several names: separate them with commas, e.g. Pinnacle I, The Pointe. Case and spaces around a comma do not matter.
 	 * - **API ID Path**: burbank_map.default.primary.highlight
 	 * - **Documentation**: https://prismic.io/docs/fields/text
 	 */
