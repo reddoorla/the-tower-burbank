@@ -5,7 +5,8 @@
   import { isFilled, type ImageField, type RichTextField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
 
-  // Inline prop type: the generated Content types do not know this slice yet.
+  // Inline prop type with every field optional, so mocks and older documents
+  // render; prismicio-types.d.ts declares the full generated slice type.
   type Props = {
     slice: {
       slice_type: string;
