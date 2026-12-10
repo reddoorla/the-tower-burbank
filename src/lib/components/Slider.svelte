@@ -54,8 +54,8 @@
     navigationClass = "",
     arrowClass = "",
     pauseClass = "",
-    dotClass = "bg-gray-500 group-hover:bg-gray-600 group-active:bg-gray-700",
-    activeDotClass = "bg-gray-800",
+    dotClass = "bg-secondary group-hover:bg-dark group-active:bg-primary",
+    activeDotClass = "bg-primary",
     class: passedClasses = "",
   }: Props = $props();
 
@@ -262,7 +262,7 @@
         <button
           type="button"
           onclick={() => (userPaused = !userPaused)}
-          class="w-8 h-8 rounded-full text-gray-700 hover:bg-gray-200 transition-colors duration-200 flex items-center justify-center {pauseClass}"
+          class="w-8 h-8 rounded-full text-primary hover:bg-light transition-colors duration-200 flex items-center justify-center {pauseClass}"
           aria-label={userPaused ? "Play slides" : "Pause slides"}
         >
           {#if userPaused}
@@ -285,7 +285,7 @@
           onclick={prevSlide}
           onkeydown={handleKeydown}
           aria-disabled={atStart ? "true" : undefined}
-          class="w-8 h-8 rounded-full text-gray-700 hover:bg-gray-200 transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
+          class="w-8 h-8 rounded-full text-primary hover:bg-light transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
           aria-label="Previous slide"
         >
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -330,7 +330,7 @@
           onclick={nextSlide}
           onkeydown={handleKeydown}
           aria-disabled={atEnd ? "true" : undefined}
-          class="w-8 h-8 rounded-full text-gray-700 hover:bg-gray-200 transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
+          class="w-8 h-8 rounded-full text-primary hover:bg-light transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
           aria-label="Next slide"
         >
           <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

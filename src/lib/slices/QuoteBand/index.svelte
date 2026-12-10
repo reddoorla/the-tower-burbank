@@ -18,7 +18,12 @@
   let p = $derived(slice.primary);
   // A null ground falls back to the quote's own ground, as FeatureSplit does.
   let ground = $derived(p.ground === "band-diagonal" ? "band-diagonal" : "band-quote");
-  let sectionClass = $derived(`${ground} text-white`);
+  // White text sits on the band, so it takes the `-ink` ground: the same
+  // gradient with the light end at stone-deep (app.css). `data-ground` keeps
+  // the editor's pick.
+  let sectionClass = $derived(
+    `${ground === "band-diagonal" ? "band-diagonal-ink" : "band-quote-ink"} text-white`,
+  );
   let hasQuote = $derived(!!p.quote?.trim());
 </script>
 

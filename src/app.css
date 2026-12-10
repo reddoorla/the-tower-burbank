@@ -31,6 +31,10 @@
   --color-slate: #52667e;
   --color-stone: #afada8;
   --color-stone-2: #adaba6;
+  /* The light end of the `-ink` grounds, the only grounds that carry white
+     text in FeatureSplit and QuoteBand. White on #767470 is 4.66:1, which
+     clears AA for the 20px eyebrow and the quote; the paler stones fail. */
+  --color-stone-deep: #767470;
   --color-tab: #919fad;
   /* Ink and scrim: the black behind a full-bleed video and the dimming laid
      over it. Named tokens, so a sister site's theme sets its own. */
@@ -282,6 +286,19 @@ main > section.hero-band:first-child {
 }
 @utility band-quote {
   background-image: linear-gradient(135deg, var(--color-slate) 0%, var(--color-stone-2) 100%);
+}
+/* The `-ink` grounds darken the light end to stone-deep, so white text meets
+   AA on every point of the gradient. Used only where white text sits on the
+   band (FeatureSplit, QuoteBand); the other bands keep the stones above.
+   src/lib/slices/ground-contrast.test.ts gates them. */
+@utility band-diagonal-ink {
+  background-image: linear-gradient(45deg, var(--color-slate) 0%, var(--color-stone-deep) 100%);
+}
+@utility band-diagonal-2-ink {
+  background-image: linear-gradient(45deg, var(--color-slate) 0%, var(--color-stone-deep) 100%);
+}
+@utility band-quote-ink {
+  background-image: linear-gradient(135deg, var(--color-slate) 0%, var(--color-stone-deep) 100%);
 }
 @utility band-fade-down {
   background-image: linear-gradient(180deg, var(--color-stone) 0%, var(--color-background) 100%);

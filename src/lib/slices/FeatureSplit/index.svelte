@@ -31,7 +31,11 @@
   let imageRight = $derived(p.image_side !== "left");
   let xlarge = $derived(p.heading_size === "xlarge");
   let eyebrowTag = $derived(p.eyebrow_level === "h1" ? "h1" : "h2");
-  let groundClass = $derived(p.ground === "band-diagonal-2" ? "band-diagonal-2" : "band-diagonal");
+  // White text sits on these grounds, so they are the `-ink` variants: the light
+  // end is stone-deep, not stone (app.css; ground-contrast.test.ts gates them).
+  let groundClass = $derived(
+    p.ground === "band-diagonal-2" ? "band-diagonal-2-ink" : "band-diagonal-ink",
+  );
   let textMinHeight = $derived(hasImage ? "md:min-h-[810px]" : "md:min-h-[720px]");
   let imageOrder = $derived(imageRight ? "md:order-2" : "md:order-1");
   let textOrder = $derived(imageRight ? "md:order-1" : "md:order-2");
@@ -88,8 +92,8 @@
     {#if hasHeading}
       <h2
         class="font-light {xlarge
-          ? 'text-[40px] leading-[60px] md:text-[70px] md:leading-[100px]'
-          : 'text-[36px] leading-[48px] md:text-[60px] md:leading-[80px]'}"
+          ? 'text-[40px] leading-[60px] md:text-[min(70px,calc((50vw_-_120px)/5.85))] md:leading-[100px]'
+          : 'text-[36px] leading-[48px] md:text-[min(60px,calc((50vw_-_120px)/5.85))] md:leading-[80px]'}"
       >
         {#each p.heading ?? [] as block, b (b)}
           {#if b > 0}<br />{/if}
