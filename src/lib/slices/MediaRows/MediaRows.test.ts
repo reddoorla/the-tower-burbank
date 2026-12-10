@@ -3,6 +3,7 @@ import { afterEach, describe, it, expect } from "vitest";
 import type { ComponentProps } from "svelte";
 import MediaRows from "./index.svelte";
 import mocks from "./mocks.json";
+import model from "./model.json";
 
 type Slice = ComponentProps<typeof MediaRows>["slice"];
 const baseSlice = mocks[0] as unknown as Slice;
@@ -35,10 +36,12 @@ describe("MediaRows slice", () => {
   });
 
   it("renders a null ground exactly as the model's default ground", () => {
+    const modelDefault = (model.variations[0].primary.ground.config as { default_value: string })
+      .default_value;
     const withNull = render(MediaRows, { props: withPrimary({ ground: null }) });
     const nullBand = withNull.container.querySelector("section")!.className;
     cleanup();
-    const withDefault = render(MediaRows, { props: withPrimary({ ground: "band-rise-soft" }) });
+    const withDefault = render(MediaRows, { props: withPrimary({ ground: modelDefault }) });
     expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
   });
   it("renders the body text verbatim", () => {
@@ -70,6 +73,21 @@ describe("MediaRows slice", () => {
     expect(
       getByText("Day or night, Burbank delights with vibrant energy and one-of-a-kind character."),
     ).toBeTruthy();
+  });
+
+  it("leaves out a row that has neither a photo nor text", () => {
+    const { container: plain, unmount } = render(MediaRows, { props: withPrimary({}) });
+    const before = plain.querySelectorAll("p").length;
+    unmount();
+    const rows = [
+      ...baseSlice.primary.rows,
+      { image: {}, fit: null, text: "" },
+    ] as Slice["primary"]["rows"];
+    const { container, getAllByRole } = render(MediaRows, { props: withPrimary({ rows }) });
+    expect(getAllByRole("img")).toHaveLength(3);
+    const paragraphs = Array.from(container.querySelectorAll("p"));
+    expect(paragraphs).toHaveLength(before);
+    expect(paragraphs.every((p) => (p.textContent ?? "").trim() !== "")).toBe(true);
   });
 
   it("keeps the rows in editor order", () => {

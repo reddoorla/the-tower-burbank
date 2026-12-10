@@ -32,8 +32,11 @@
   // The two phone numbers are separate fields on purpose: the visible number
   // and the number the link dials are not always the same, so neither is
   // derived from the other. Only the tel: value loses its spaces.
-  const telHref = (value: string) => `tel:${value.replace(/\s+/g, "")}`;
-  const mailHref = (value: string) => `mailto:${value.trim()}`;
+  // An editor may paste the scheme too; strip it so the prefix is never doubled.
+  const telHref = (value: string) =>
+    `tel:${value.trim().replace(/^tel:/i, "").replace(/\s+/g, "")}`;
+  const plainEmail = (value: string) => value.trim().replace(/^mailto:/i, "");
+  const mailHref = (value: string) => `mailto:${plainEmail(value)}`;
 
   // A contact with no name still shows its phone and email: only a contact
   // with nothing at all is dropped.
@@ -88,9 +91,9 @@
         src="/rules/line-black.png"
         alt=""
         aria-hidden="true"
-        width="50"
-        height="9"
-        class="my-4 block"
+        width="137"
+        height="26"
+        class="my-4 block h-auto w-[50px]"
       />
 
       <div class="flex flex-col gap-8">
@@ -119,7 +122,7 @@
                   class="inline-flex min-h-[24px] items-center text-secondary underline"
                   href={mailHref(contact.email)}
                 >
-                  {contact.email}
+                  {plainEmail(contact.email)}
                 </a>
               </p>
             {/if}

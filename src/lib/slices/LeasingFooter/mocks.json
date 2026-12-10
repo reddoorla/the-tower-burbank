@@ -1,5 +1,6 @@
 [
   {
+    "slice_type": "leasing_footer",
     "variation": "default",
     "primary": {
       "anchor": null,

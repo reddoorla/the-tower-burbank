@@ -62,9 +62,9 @@
       src="/rules/line-black.png"
       alt=""
       aria-hidden="true"
-      width="50"
-      height="9"
-      class="mt-6 mb-8 h-[9px] w-[50px]"
+      width="137"
+      height="26"
+      class="mt-6 mb-8 h-auto w-[50px]"
     />
 
     <div class="flex flex-col gap-8">
@@ -103,14 +103,14 @@
       class="h-auto w-full max-w-[720px]"
     />
 
-    {#if slice.primary.figures?.length}
+    {#if figureGroups.length}
       <img
         src="/rules/line-black.png"
         alt=""
         aria-hidden="true"
-        width="50"
-        height="9"
-        class="mt-8 h-[9px] w-[50px]"
+        width="137"
+        height="26"
+        class="mt-8 h-auto w-[50px]"
       />
       {#each figureGroups.filter((g) => !g.label) as lead, i (i)}
         {#each lead.values as value, j (j)}

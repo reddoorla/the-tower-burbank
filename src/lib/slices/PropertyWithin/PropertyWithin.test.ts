@@ -56,6 +56,31 @@ describe("PropertyWithin slice", () => {
     expect(track!.hasAttribute("default")).toBe(true);
   });
 
+  it("asks for the video and its captions in CORS mode, so a cross-origin captions track loads", () => {
+    const captioned = {
+      ...base,
+      slice_type: "property_within",
+      primary: { ...base.primary, captions: captionsFile },
+    } as never;
+    const { container } = render(PropertyWithin, { props: { slice: captioned } });
+    // The captions file is served from another origin; without crossorigin the
+    // browser refuses the <track> and the film plays with no captions at all.
+    expect(container.querySelector("video")!.getAttribute("crossorigin")).toBe("anonymous");
+  });
+
+  it("renders no video element when the video link is not a media file", () => {
+    const notMedia = {
+      ...base,
+      slice_type: "property_within",
+      primary: {
+        ...base.primary,
+        video: { link_type: "Web", url: "https://example.test/film" },
+      },
+    } as never;
+    const { container } = render(PropertyWithin, { props: { slice: notMedia } });
+    expect(container.querySelector("video")).toBeNull();
+  });
+
   it("renders no caption track when no captions file is given", () => {
     const { container } = render(PropertyWithin, { props: { slice } });
     expect(container.querySelector("video track")).toBeNull();

@@ -56,14 +56,15 @@ describe("PresentedByBlock", () => {
     );
   });
 
-  it("names a linked logo that has no alt text and no web address", () => {
-    // A document link has no address in the model; the link is still named.
-    const { container } = render(PresentedByBlock, {
+  it("renders no link when the logo's link has no address, and keeps the logo", () => {
+    // A document link the page loader could not resolve has no url: there is
+    // nothing to point an <a> at, so the logo stands alone instead of an empty href.
+    const { container, getByRole } = render(PresentedByBlock, {
       props: {
         label: "presented by",
         partners: [
           {
-            logo: logo("", 160, 63),
+            logo: logo("Blackstone", 160, 63),
             link: {
               link_type: "Document",
               id: "doc",
@@ -74,7 +75,8 @@ describe("PresentedByBlock", () => {
         ],
       },
     });
-    expect(container.querySelector("a")!.getAttribute("aria-label")).toBe("Partner website");
+    expect(container.querySelector("a")).toBeNull();
+    expect(getByRole("img", { name: "Blackstone" })).toBeTruthy();
   });
 
   it("keeps a linked logo's own alt text as its name", () => {

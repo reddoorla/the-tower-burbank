@@ -1,5 +1,6 @@
 [
   {
+    "slice_type": "property_within",
     "variation": "default",
     "primary": {
       "anchor": null,

@@ -15,6 +15,14 @@ describe("StackingPlan slice", () => {
     expect(table.querySelector("caption")?.textContent?.trim()).toBe("Stacking Plan");
   });
 
+  it("renders no table when the plan has no floors", () => {
+    const { container, queryByRole } = render(StackingPlan, {
+      props: { slice: { ...base, primary: { ...base.primary, floors: [] } } as never },
+    });
+    expect(queryByRole("table")).toBeNull();
+    expect(container.querySelector("section")).not.toBeNull();
+  });
+
   it("has Floor, Suite, Square feet and Status column headers", () => {
     const { getAllByRole } = render(StackingPlan, { props: { slice } });
     const headers = getAllByRole("columnheader").map((h) => h.textContent?.trim());

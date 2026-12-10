@@ -5,23 +5,7 @@ import mocks from "./mocks.json";
 
 afterEach(() => cleanup());
 
-// Slice Machine mocks keep rich text as {__TYPE__, value:[{type, content:{text}}]};
-// the Prismic client reads [{type, text, spans}]. Convert once, here.
-const fromMock = (v: unknown): unknown => {
-  if (Array.isArray(v)) return v.map(fromMock);
-  if (v === null || typeof v !== "object") return v;
-  const o = v as Record<string, unknown>;
-  if (o.__TYPE__ === "StructuredTextContent") {
-    return (o.value as { type: string; content: { text: string } }[]).map((n) => ({
-      type: n.type,
-      text: n.content.text,
-      spans: [],
-    }));
-  }
-  return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, fromMock(x)]));
-};
-
-const base = fromMock(mocks[0]) as { primary: Record<string, unknown> };
+const base = mocks[0] as { primary: Record<string, unknown> };
 const slice = { ...base, slice_type: "leasing_footer" } as never;
 // The same slice with some primary fields replaced.
 const withPrimary = (primary: Record<string, unknown>) =>
@@ -46,6 +30,27 @@ describe("LeasingFooter slice", () => {
     const { getByRole } = render(LeasingFooter, { props: { slice } });
     expect(getByRole("link", { name: "818.502.6707" }).getAttribute("href")).toBe(
       "tel:818.502.6707",
+    );
+  });
+
+  it("does not double a tel: or mailto: prefix that an editor pasted into the field", () => {
+    const pasted = withPrimary({
+      contacts: [
+        {
+          name: null,
+          phone_display: "213.555.0100",
+          phone_href: "tel:213.555.0100",
+          email: "mailto:leasing@example.com",
+          license: null,
+        },
+      ],
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: pasted } });
+    expect(getByRole("link", { name: "213.555.0100" }).getAttribute("href")).toBe(
+      "tel:213.555.0100",
+    );
+    expect(getByRole("link", { name: "leasing@example.com" }).getAttribute("href")).toBe(
+      "mailto:leasing@example.com",
     );
   });
 

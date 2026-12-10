@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import PresentedBy from "./index.svelte";
 import mocks from "./mocks.json";
+import model from "./model.json";
 
 afterEach(() => cleanup());
 
@@ -17,6 +18,8 @@ describe("PresentedBy slice", () => {
   });
 
   it("renders a null ground exactly as the model's default ground", () => {
+    const modelDefault = (model.variations[0].primary.ground.config as { default_value: string })
+      .default_value;
     const withNull = render(PresentedBy, {
       props: {
         slice: {
@@ -33,7 +36,7 @@ describe("PresentedBy slice", () => {
         slice: {
           ...base,
           slice_type: "presented_by",
-          primary: { ...base.primary, ground: "band-rise-soft" },
+          primary: { ...base.primary, ground: modelDefault },
         } as never,
       },
     });

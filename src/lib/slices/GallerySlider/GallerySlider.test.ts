@@ -4,6 +4,7 @@ import { tick } from "svelte";
 import type { ComponentProps } from "svelte";
 import GallerySlider from "./index.svelte";
 import mocks from "./mocks.json";
+import model from "./model.json";
 
 type Slice = ComponentProps<typeof GallerySlider>["slice"];
 const baseSlice = mocks[0] as unknown as Slice;
@@ -98,11 +99,33 @@ describe("GallerySlider slice", () => {
     expect(document.getElementById("life")?.tagName).toBe("SECTION");
   });
 
+  it("clamps an interval under 2 s to 2 s, so the slides never flick faster than a reader can follow", async () => {
+    vi.useFakeTimers();
+    const { getAllByRole } = render(GallerySlider, { props: withPrimary({ interval_ms: 500 }) });
+    const isActive = (i: number) =>
+      getAllByRole("group", { hidden: true })[i].getAttribute("aria-hidden") === null;
+
+    // Unclamped, the 500 ms interval would have moved on twice by 1000 ms.
+    vi.advanceTimersByTime(1000);
+    await tick();
+    expect(isActive(0)).toBe(true);
+
+    vi.advanceTimersByTime(999);
+    await tick();
+    expect(isActive(0)).toBe(true);
+
+    vi.advanceTimersByTime(1);
+    await tick();
+    expect(isActive(1)).toBe(true);
+  });
+
   it("renders a null ground exactly as the model's default ground", () => {
+    const modelDefault = (model.variations[0].primary.ground.config as { default_value: string })
+      .default_value;
     const withNull = render(GallerySlider, { props: withPrimary({ ground: null }) });
     const nullBand = withNull.container.querySelector("section")!.className;
     cleanup();
-    const withDefault = render(GallerySlider, { props: withPrimary({ ground: "band-rise-10" }) });
+    const withDefault = render(GallerySlider, { props: withPrimary({ ground: modelDefault }) });
     expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
   });
 });

@@ -1,5 +1,6 @@
 [
   {
+    "slice_type": "building_cards",
     "variation": "default",
     "primary": {
       "anchor": null,

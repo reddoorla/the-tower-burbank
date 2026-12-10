@@ -3,6 +3,7 @@ import { afterEach, describe, it, expect } from "vitest";
 import type { ComponentProps } from "svelte";
 import Stats from "./index.svelte";
 import mocks from "./mocks.json";
+import model from "./model.json";
 
 type Slice = ComponentProps<typeof Stats>["slice"];
 const baseSlice = mocks[0] as unknown as Slice;
@@ -79,11 +80,26 @@ describe("Stats slice", () => {
   });
 
   it("renders a null ground exactly as the model's default ground", () => {
+    const modelDefault = (model.variations[0].primary.ground.config as { default_value: string })
+      .default_value;
     const withNull = render(Stats, { props: withPrimary({ ground: null }) });
     const nullBand = withNull.container.querySelector("section")!.className;
     cleanup();
-    const withDefault = render(Stats, { props: withPrimary({ ground: "band-rise-40" }) });
+    const withDefault = render(Stats, { props: withPrimary({ ground: modelDefault }) });
     expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
+  });
+
+  it("renders no figures block when every figure is blank", () => {
+    const { container } = render(Stats, {
+      props: withPrimary({
+        figures: [
+          { label: null, value: "" },
+          { label: "", value: null },
+        ],
+      }),
+    });
+    expect(container.querySelector("dl")).toBeNull();
+    expect(container.querySelector("dd")).toBeNull();
   });
 
   it("renders no heading element when the heading is blank", () => {

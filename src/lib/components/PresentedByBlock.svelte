@@ -20,6 +20,11 @@
 
   const visible = $derived(partners.filter((p) => isFilled.image(p.logo)));
 
+  // A link with no address (a document link the page loader could not resolve)
+  // has nothing to point at: the logo renders alone rather than in an <a href="">.
+  const hasAddress = (link: LinkField | undefined): link is LinkField =>
+    isFilled.link(link) && "url" in link && typeof link.url === "string" && link.url !== "";
+
   // A linked logo whose alt text is empty gives its link no name. The model
   // has no partner name, so the link is named by the host it goes to.
   const linkName = (link: LinkField): string => {
@@ -45,7 +50,7 @@
     <ul class="flex flex-wrap items-center gap-x-10 gap-y-6">
       {#each visible as partner, i (i)}
         <li>
-          {#if isFilled.link(partner.link)}
+          {#if hasAddress(partner.link)}
             <PrismicLink
               field={partner.link}
               class="inline-block"

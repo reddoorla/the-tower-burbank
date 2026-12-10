@@ -1,5 +1,6 @@
 [
   {
+    "slice_type": "stacking_plan",
     "variation": "default",
     "primary": {
       "anchor": null,

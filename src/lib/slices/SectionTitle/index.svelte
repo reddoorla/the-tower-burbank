@@ -1,7 +1,7 @@
 <script lang="ts">
   import ContentBand from "$lib/components/ContentBand.svelte";
 
-  // Inline prop type: the generated Content types do not know this slice yet.
+  // Inline prop type: mirrors the model.json fields.
   type Props = {
     slice: {
       slice_type: string;
@@ -35,9 +35,9 @@
       src="/rules/line-black.png"
       alt=""
       aria-hidden="true"
-      width="50"
-      height="9"
-      class="mb-[30px] block h-[9px] w-[50px]"
+      width="137"
+      height="26"
+      class="mb-[30px] block h-auto w-[50px]"
     />
   {/if}
   {#if p.heading}

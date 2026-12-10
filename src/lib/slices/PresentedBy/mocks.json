@@ -1,5 +1,6 @@
 [
   {
+    "slice_type": "presented_by",
     "variation": "default",
     "primary": {
       "anchor": null,

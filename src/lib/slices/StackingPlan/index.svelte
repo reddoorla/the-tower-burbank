@@ -46,38 +46,40 @@
   id={slice.primary.anchor || undefined}
   contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%]"
 >
-  <table
-    class="w-full border-collapse text-left text-[14px] leading-[22px] text-primary md:text-[16px] md:leading-[26px]"
-  >
-    <caption
-      class="mb-6 text-left font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
+  {#if floors.length}
+    <table
+      class="w-full border-collapse text-left text-[14px] leading-[22px] text-primary md:text-[16px] md:leading-[26px]"
     >
-      {caption}
-    </caption>
-    <thead>
-      <tr
-        class="border-b border-primary text-[13px] font-medium tracking-[1px] uppercase min-[390px]:text-[15px] min-[390px]:tracking-[1.5px]"
+      <caption
+        class="mb-6 text-left font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
       >
-        <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Floor</th>
-        <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Suite</th>
-        <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Square feet</th>
-        <th scope="col" class="py-3 font-medium">Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each floors as row, i (i)}
-        <tr class="border-b border-primary/30 font-light">
-          <td class="py-3 pr-2 min-[390px]:pr-4">{row.floor ?? ""}</td>
-          <td class="py-3 pr-2 min-[390px]:pr-4">{row.suite ?? ""}</td>
-          <td class="py-3 pr-2 min-[390px]:pr-4">{row.square_feet ?? ""}</td>
-          <td class="py-3">
-            {statusText(row.status)}
-            {#if row.note}
-              <span class="block text-secondary">{row.note}</span>
-            {/if}
-          </td>
+        {caption}
+      </caption>
+      <thead>
+        <tr
+          class="border-b border-primary text-[13px] font-medium tracking-[1px] uppercase min-[390px]:text-[15px] min-[390px]:tracking-[1.5px]"
+        >
+          <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Floor</th>
+          <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Suite</th>
+          <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Square feet</th>
+          <th scope="col" class="py-3 font-medium">Status</th>
         </tr>
-      {/each}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {#each floors as row, i (i)}
+          <tr class="border-b border-primary/30 font-light">
+            <td class="py-3 pr-2 min-[390px]:pr-4">{row.floor ?? ""}</td>
+            <td class="py-3 pr-2 min-[390px]:pr-4">{row.suite ?? ""}</td>
+            <td class="py-3 pr-2 min-[390px]:pr-4">{row.square_feet ?? ""}</td>
+            <td class="py-3">
+              {statusText(row.status)}
+              {#if row.note}
+                <span class="block text-secondary">{row.note}</span>
+              {/if}
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {/if}
 </ContentBand>

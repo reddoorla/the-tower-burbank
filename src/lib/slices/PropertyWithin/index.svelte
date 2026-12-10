@@ -29,7 +29,6 @@
   let { slice }: Props = $props();
 
   const hasLogo = $derived(isFilled.image(slice.primary.logo));
-  const hasVideo = $derived(isFilled.link(slice.primary.video));
   const videoUrl = $derived(
     slice.primary.video.link_type === "Media" ? slice.primary.video.url : undefined,
   );
@@ -77,15 +76,17 @@
     src="/rules/line-black.png"
     alt=""
     aria-hidden="true"
-    width="50"
-    height="9"
-    class="mx-auto my-8 block"
+    width="137"
+    height="26"
+    class="mx-auto my-8 block h-auto w-[50px]"
   />
 
-  {#if hasVideo}
-    <!-- No autoplay, no loop, not muted: a visitor starts it. The captions track
-         is optional (the editor's captions file, see model.json): a film with no
-         dialogue, or no file yet, has none to give. -->
+  {#if videoUrl}
+    <!-- No autoplay, no loop, not muted: a visitor starts it. crossorigin lets the
+         captions track load from the media CDN (it sends access-control-allow-origin).
+         The captions track is optional because captions come from the editor, not
+         the film: whether the Tower film needs them is a client question on the
+         handoff list, so a film with no captions file simply has no track. -->
     <!-- svelte-ignore a11y_media_has_caption -->
     <video
       class="aspect-video w-full"
@@ -94,6 +95,7 @@
       controls
       playsinline
       preload="metadata"
+      crossorigin="anonymous"
       title={videoTitle}
       aria-label={videoTitle}
     >

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // The layout of the band set's own bands, on the /dev/bands fixture page: no
 // sideways scroll at any phone, tablet or desktop width, and no text touching
-// the viewport edge between 768 and 1164px (the widths where the bands sit in
+// either viewport edge between 768 and 1164px (the widths where the bands sit in
 // their max-width column with a side gutter). Scaffold tier: untagged, so it
 // never gates a merge, and it measures geometry, which a human's design change
 // is entitled to move.
@@ -12,34 +12,35 @@ import { expect, test } from "@playwright/test";
 const WIDTHS = [320, 390, 768, 834, 1024, 1163, 1440];
 const GUTTER_WIDTHS = [768, 834, 1024, 1163];
 
-// The data-slice-type each of the band set's own slices renders with: the
-// mock's slice_type where it has one, else the folder name (see
-// src/routes/dev/bands/+page.svelte).
-const OWN_BANDS = [
-  "amenity_grid",
-  "AmenityGrid",
-  "BuildingCards",
-  "gallery_slider",
-  "GallerySlider",
+// Every band-set type (docs/band-set.md, "The bands"). Each mock carries its
+// model's slice_type, which the page renders as data-slice-type
+// (src/routes/dev/bands/+page.svelte).
+const BAND_SET = [
+  "video_hero",
+  "feature_split",
   "intro_text",
-  "IntroText",
-  "media_rows",
-  "MediaRows",
-  "presented_by",
-  "PresentedBy",
-  "property_within",
-  "PropertyWithin",
-  "section_title",
-  "SectionTitle",
-  "stacking_plan",
-  "StackingPlan",
+  "photo_band",
+  "amenity_grid",
+  "gallery_slider",
   "stats",
-  "Stats",
+  "quote_band",
+  "property_within",
+  "presented_by",
+  "media_rows",
+  "section_title",
+  "burbank_map",
+  "leasing_footer",
+  "building_cards",
+  "stacking_plan",
 ];
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/dev/bands");
+  // A 500 page has no bands and passes every check below, so the page must be
+  // served and must contain the band set before any measurement counts.
+  const response = await page.goto("/dev/bands");
+  expect(response?.status()).toBe(200);
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
+  await expect(page.locator("section[data-slice-type]").first()).toBeAttached();
 });
 
 for (const width of WIDTHS) {
@@ -72,7 +73,7 @@ for (const width of WIDTHS) {
 }
 
 for (const width of GUTTER_WIDTHS) {
-  test(`no text in the band set sits within 1px of the viewport edge at ${width}px`, async ({
+  test(`no text in the band set sits within 1px of either viewport edge at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -80,7 +81,8 @@ for (const width of GUTTER_WIDTHS) {
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
 
     const touching = await page.evaluate((bands) => {
-      const out: { text: string; left: number }[] = [];
+      const out: { text: string; left: number; right: number }[] = [];
+      const viewport = document.documentElement.clientWidth;
       for (const section of document.querySelectorAll<HTMLElement>("section[data-slice-type]")) {
         if (!bands.includes(section.dataset.sliceType ?? "")) continue;
         const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
@@ -90,11 +92,17 @@ for (const width of GUTTER_WIDTHS) {
           if (!text || !el || el.closest(".sr-only")) continue;
           const r = el.getBoundingClientRect();
           if (r.width <= 1 || r.height <= 1) continue;
-          if (r.left < 1) out.push({ text: text.slice(0, 40), left: Math.round(r.left * 10) / 10 });
+          if (r.left < 1 || r.right > viewport - 1) {
+            out.push({
+              text: text.slice(0, 40),
+              left: Math.round(r.left * 10) / 10,
+              right: Math.round(r.right * 10) / 10,
+            });
+          }
         }
       }
       return out;
-    }, OWN_BANDS);
+    }, BAND_SET);
     console.log(`[${width}px] text touching the edge: ${JSON.stringify(touching)}`);
     expect(touching).toEqual([]);
   });

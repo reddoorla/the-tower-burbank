@@ -3,6 +3,7 @@ import { afterEach, describe, it, expect } from "vitest";
 import type { ComponentProps } from "svelte";
 import AmenityGrid from "./index.svelte";
 import mocks from "./mocks.json";
+import model from "./model.json";
 
 const mock = { slice: mocks[0] as unknown as ComponentProps<typeof AmenityGrid>["slice"] };
 
@@ -46,6 +47,8 @@ describe("AmenityGrid slice", () => {
   });
 
   it("renders a null ground exactly as the model's default ground", () => {
+    const modelDefault = (model.variations[0].primary.ground.config as { default_value: string })
+      .default_value;
     const withNull = render(AmenityGrid, {
       props: { slice: { ...mock.slice, primary: { ...mock.slice.primary, ground: null } } },
     });
@@ -53,7 +56,7 @@ describe("AmenityGrid slice", () => {
     cleanup();
     const withDefault = render(AmenityGrid, {
       props: {
-        slice: { ...mock.slice, primary: { ...mock.slice.primary, ground: "band-rise-10" } },
+        slice: { ...mock.slice, primary: { ...mock.slice.primary, ground: modelDefault } },
       },
     });
     expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);

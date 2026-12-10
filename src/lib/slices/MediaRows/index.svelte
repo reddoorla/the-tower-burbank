@@ -3,7 +3,7 @@
   import RichTextBody from "$lib/components/RichTextBody.svelte";
   import { animateIn } from "$lib/actions/animateIn";
   import { PrismicImage } from "@prismicio/svelte";
-  import type { ImageField, RichTextField } from "@prismicio/client";
+  import { isFilled, type ImageField, type RichTextField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
 
   type Props = {
@@ -32,6 +32,12 @@
 
   // The model's default ground applies when the field is empty; "none" leaves the page's own.
   const ground = $derived(slice.primary.ground ?? "band-rise-soft");
+
+  // A row with neither a photo nor text is an empty group item in the editor: it
+  // would draw an empty white panel, so it is left out.
+  const rows = $derived(
+    (slice.primary.rows ?? []).filter((row) => isFilled.image(row.image) || row.text?.trim()),
+  );
 </script>
 
 <ContentBand
@@ -53,13 +59,13 @@
       src="/rules/line-black.png"
       alt=""
       aria-hidden="true"
-      width="50"
-      height="9"
-      class="mt-6 mb-8 h-[9px] w-[50px]"
+      width="137"
+      height="26"
+      class="mt-6 mb-8 h-auto w-[50px]"
     />
     {#if slice.primary.heading}
       <h2
-        class="text-[36px] leading-[48px] font-light uppercase tracking-[1.5px] text-primary md:text-[44px] md:leading-[60px]"
+        class="wrap-anywhere text-[36px] leading-[48px] font-light uppercase tracking-[1.5px] text-primary md:text-[44px] md:leading-[60px]"
       >
         {slice.primary.heading}
       </h2>
@@ -71,7 +77,7 @@
     </div>
 
     <div class="mt-12 flex flex-col gap-0">
-      {#each slice.primary.rows as row, i (i)}
+      {#each rows as row, i (i)}
         <div class="flex flex-col md:flex-row">
           <PrismicImage
             field={row.image}
@@ -88,9 +94,9 @@
               src="/rules/line-black.png"
               alt=""
               aria-hidden="true"
-              width="50"
-              height="9"
-              class="mb-6 h-[9px] w-[50px]"
+              width="137"
+              height="26"
+              class="mb-6 h-auto w-[50px]"
             />
             <p
               class="text-[18px] leading-[30px] font-light text-primary md:text-[24px] md:leading-[40px]"

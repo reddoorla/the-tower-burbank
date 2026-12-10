@@ -24,7 +24,11 @@
   let { slice }: Props = $props();
 
   const slides = $derived(slice.primary.slides ?? []);
-  const interval = $derived(slice.primary.interval_ms ?? 0);
+  // A positive interval under 2 s is clamped to 2 s: faster slides cannot be read.
+  const interval = $derived.by(() => {
+    const ms = slice.primary.interval_ms ?? 0;
+    return ms > 0 ? Math.max(2000, ms) : 0;
+  });
   // The model's default ground applies when the field is empty; "none" leaves the page's own.
   const ground = $derived(slice.primary.ground ?? "band-rise-10");
 
@@ -71,9 +75,9 @@
               src="/rules/line-black.png"
               alt=""
               aria-hidden="true"
-              width="50"
-              height="9"
-              class="mb-6 h-[9px] w-[50px]"
+              width="137"
+              height="26"
+              class="mb-6 h-auto w-[50px]"
             />
             <div
               class="text-[18px] leading-[30px] font-light text-primary md:text-[20px] md:leading-[36px]"
