@@ -78,7 +78,7 @@
             widths={cappedWidths(row.icon)}
             sizes="120px"
             loading="lazy"
-            class="h-[120px] w-[120px] shrink-0 md:h-[109px] md:w-[109px]"
+            class="h-[100px] w-[100px] shrink-0 min-[390px]:h-[120px] min-[390px]:w-[120px] md:h-[109px] md:w-[109px]"
           />
           <p
             class="min-w-0 text-[15px] leading-[26px] font-medium uppercase tracking-[1.5px] text-primary"

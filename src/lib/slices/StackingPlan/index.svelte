@@ -55,19 +55,21 @@
       {caption}
     </caption>
     <thead>
-      <tr class="border-b border-primary text-[15px] font-medium tracking-[1.5px] uppercase">
-        <th scope="col" class="py-3 pr-4 font-medium">Floor</th>
-        <th scope="col" class="py-3 pr-4 font-medium">Suite</th>
-        <th scope="col" class="py-3 pr-4 font-medium">Square feet</th>
+      <tr
+        class="border-b border-primary text-[13px] font-medium tracking-[1px] uppercase min-[390px]:text-[15px] min-[390px]:tracking-[1.5px]"
+      >
+        <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Floor</th>
+        <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Suite</th>
+        <th scope="col" class="py-3 pr-2 font-medium min-[390px]:pr-4">Square feet</th>
         <th scope="col" class="py-3 font-medium">Status</th>
       </tr>
     </thead>
     <tbody>
       {#each floors as row, i (i)}
         <tr class="border-b border-primary/30 font-light">
-          <td class="py-3 pr-4">{row.floor ?? ""}</td>
-          <td class="py-3 pr-4">{row.suite ?? ""}</td>
-          <td class="py-3 pr-4">{row.square_feet ?? ""}</td>
+          <td class="py-3 pr-2 min-[390px]:pr-4">{row.floor ?? ""}</td>
+          <td class="py-3 pr-2 min-[390px]:pr-4">{row.suite ?? ""}</td>
+          <td class="py-3 pr-2 min-[390px]:pr-4">{row.square_feet ?? ""}</td>
           <td class="py-3">
             {statusText(row.status)}
             {#if row.note}
