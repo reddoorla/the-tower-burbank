@@ -1,5 +1,5 @@
 {
-  "repositoryName": "your-prismic-repo-name",
+  "repositoryName": "the-tower-burbank",
   "libraries": ["./src/lib/slices"],
   "routes": []
 }
