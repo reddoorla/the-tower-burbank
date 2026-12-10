@@ -5,24 +5,15 @@ import mocks from "./mocks.json";
 
 afterEach(() => cleanup());
 
-// Slice Machine mocks keep rich text as {__TYPE__, value:[{type, content:{text}}]};
-// the Prismic client reads [{type, text, spans}]. Convert once, here.
-const fromMock = (v: unknown): unknown => {
-  if (Array.isArray(v)) return v.map(fromMock);
-  if (v === null || typeof v !== "object") return v;
-  const o = v as Record<string, unknown>;
-  if (o.__TYPE__ === "StructuredTextContent") {
-    return (o.value as { type: string; content: { text: string } }[]).map((n) => ({
-      type: n.type,
-      text: n.content.text,
-      spans: [],
-    }));
-  }
-  return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, fromMock(x)]));
-};
-
-const base = fromMock(mocks[0]) as { primary: Record<string, unknown> };
+const base = mocks[0] as { primary: Record<string, unknown> };
 const slice = { ...base, slice_type: "property_within" } as never;
+
+const captionsFile = {
+  link_type: "Media",
+  name: "tbp-film.vtt",
+  kind: "document",
+  url: "https://example.test/captions/tbp-film.vtt",
+};
 
 describe("PropertyWithin slice", () => {
   it("renders the eyebrow as an h2 and the presented-by label as an h3", () => {
@@ -47,6 +38,38 @@ describe("PropertyWithin slice", () => {
     expect(video!.hasAttribute("loop")).toBe(false);
     expect(video!.getAttribute("aria-label")).toBe("The Burbank Portfolio film");
     expect(video!.getAttribute("src")).toMatch(/\.mp4$/);
+  });
+
+  it("renders a caption track on the video when a captions file is given", () => {
+    const captioned = {
+      ...base,
+      slice_type: "property_within",
+      primary: { ...base.primary, captions: captionsFile },
+    } as never;
+    const { container } = render(PropertyWithin, { props: { slice: captioned } });
+    const track = container.querySelector("video > track");
+    expect(track).not.toBeNull();
+    expect(track!.getAttribute("kind")).toBe("captions");
+    expect(track!.getAttribute("srclang")).toBe("en");
+    expect(track!.getAttribute("label")).toBe("English");
+    expect(track!.getAttribute("src")).toBe(captionsFile.url);
+    expect(track!.hasAttribute("default")).toBe(true);
+  });
+
+  it("renders no caption track when no captions file is given", () => {
+    const { container } = render(PropertyWithin, { props: { slice } });
+    expect(container.querySelector("video track")).toBeNull();
+  });
+
+  it("gives the video a non-empty accessible name when its title and eyebrow are both blank", () => {
+    const unnamed = {
+      ...base,
+      slice_type: "property_within",
+      primary: { ...base.primary, video_title: "", eyebrow: "" },
+    } as never;
+    const { container } = render(PropertyWithin, { props: { slice: unnamed } });
+    const video = container.querySelector("video")!;
+    expect((video.getAttribute("aria-label") ?? "").trim()).not.toBe("");
   });
 
   it("sets slice identity and the anchor id", () => {

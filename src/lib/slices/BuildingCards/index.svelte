@@ -39,7 +39,7 @@
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
-  contentClass="mx-auto max-w-[1165px] px-4 py-16 md:px-0"
+  contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%]"
 >
   {#if slice.primary.heading}
     <h2

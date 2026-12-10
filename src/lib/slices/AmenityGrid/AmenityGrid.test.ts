@@ -44,4 +44,44 @@ describe("AmenityGrid slice", () => {
     render(AmenityGrid, { props: mock });
     expect(document.getElementById("amenities")?.tagName).toBe("SECTION");
   });
+
+  it("renders a null ground exactly as the model's default ground", () => {
+    const withNull = render(AmenityGrid, {
+      props: { slice: { ...mock.slice, primary: { ...mock.slice.primary, ground: null } } },
+    });
+    const nullBand = withNull.container.querySelector("section")!.className;
+    cleanup();
+    const withDefault = render(AmenityGrid, {
+      props: {
+        slice: { ...mock.slice, primary: { ...mock.slice.primary, ground: "band-rise-10" } },
+      },
+    });
+    expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
+  });
+
+  it("renders no heading element for a blank statement", () => {
+    const { queryByRole } = render(AmenityGrid, {
+      props: {
+        slice: {
+          ...mock.slice,
+          primary: { ...mock.slice.primary, statement: [{ type: "heading2", text: "" }] },
+        },
+      },
+    });
+    expect(queryByRole("heading", { level: 2 })).toBeNull();
+  });
+
+  it("renders no empty label heading for an amenity with a blank label", () => {
+    const [first, ...rest] = mock.slice.primary.amenities;
+    const { getAllByRole } = render(AmenityGrid, {
+      props: {
+        slice: {
+          ...mock.slice,
+          primary: { ...mock.slice.primary, amenities: [{ ...first, label: "" }, ...rest] },
+        },
+      },
+    });
+    const labels = getAllByRole("heading", { level: 3 }).map((h) => h.textContent?.trim());
+    expect(labels).toEqual(["Coffee bar", "recreation", "valet service", "EV Charging"]);
+  });
 });

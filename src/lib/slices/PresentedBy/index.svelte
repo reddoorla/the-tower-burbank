@@ -19,8 +19,10 @@
   };
   let { slice }: Props = $props();
 
-  // The ground is a theme utility from app.css; "none" leaves the page's own.
-  const groundClass = $derived(slice.primary.ground === "band-rise-soft" ? "band-rise-soft" : "");
+  // The ground is a theme utility from app.css. The model's default applies when
+  // the field is empty; "none" leaves the page's own.
+  const ground = $derived(slice.primary.ground ?? "band-rise-soft");
+  const groundClass = $derived(ground === "band-rise-soft" ? "band-rise-soft" : "");
 </script>
 
 <!-- The "presented by" block as a band of its own, for a site that places it
@@ -30,7 +32,7 @@
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass="text-primary {groundClass}"
-  contentClass="mx-auto max-w-[1165px] px-4 py-16 md:px-0"
+  contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%]"
 >
   <PresentedByBlock
     label={slice.primary.label ?? ""}

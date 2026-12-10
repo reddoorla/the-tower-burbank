@@ -5,23 +5,7 @@ import mocks from "./mocks.json";
 
 afterEach(() => cleanup());
 
-// Slice Machine mocks keep rich text as {__TYPE__, value:[{type, content:{text}}]};
-// the Prismic client reads [{type, text, spans}]. Convert once, here.
-const fromMock = (v: unknown): unknown => {
-  if (Array.isArray(v)) return v.map(fromMock);
-  if (v === null || typeof v !== "object") return v;
-  const o = v as Record<string, unknown>;
-  if (o.__TYPE__ === "StructuredTextContent") {
-    return (o.value as { type: string; content: { text: string } }[]).map((n) => ({
-      type: n.type,
-      text: n.content.text,
-      spans: [],
-    }));
-  }
-  return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, fromMock(x)]));
-};
-
-const base = fromMock(mocks[0]) as { primary: Record<string, unknown> };
+const base = mocks[0] as { primary: Record<string, unknown> };
 const slice = { ...base, slice_type: "stacking_plan" } as never;
 
 describe("StackingPlan slice", () => {
@@ -53,5 +37,20 @@ describe("StackingPlan slice", () => {
     );
     expect(statusCells[0].textContent).toContain("Available");
     expect(statusCells[1].textContent).toContain("Leased");
+  });
+
+  it("shows nothing in the status cell when a floor has no status", () => {
+    const floors = [{ floor: "12", suite: "1200", square_feet: "10,000 SF", status: null }];
+    const { container } = render(StackingPlan, {
+      props: {
+        slice: {
+          ...base,
+          slice_type: "stacking_plan",
+          primary: { ...base.primary, floors },
+        } as never,
+      },
+    });
+    const statusCell = container.querySelector("tbody tr td:last-child");
+    expect(statusCell!.textContent?.trim()).toBe("");
   });
 });

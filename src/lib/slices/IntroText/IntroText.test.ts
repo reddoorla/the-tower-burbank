@@ -23,9 +23,10 @@ describe("IntroText", () => {
     expect(getByText(/^Located in the heart of the media capital/)).toBeTruthy();
   });
 
-  it("renders the caption as an h3", () => {
-    const { getByRole } = render(IntroText, { props: { slice: mockAt(0) } });
-    expect(getByRole("heading", { level: 3, name: "Burbank" })).toBeTruthy();
+  it("renders the caption as a paragraph, not a heading", () => {
+    const { getByText, queryByRole } = render(IntroText, { props: { slice: mockAt(0) } });
+    expect(getByText("Burbank").tagName).toBe("P");
+    expect(queryByRole("heading")).toBeNull();
   });
 
   it("renders the logo with its Prismic alt text", () => {

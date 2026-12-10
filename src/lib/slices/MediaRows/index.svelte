@@ -23,26 +23,32 @@
   let { slice }: Props = $props();
 
   // A cover photo is a fixed 388px frame on desktop; a contain photo keeps its
-  // own proportions, so its row is as tall as the photo.
+  // own proportions, so its row is as tall as the photo. Each half is half the
+  // row (582px each at the 1165px comp width), so nothing runs past the viewport.
   const photoClass = (fit: "cover" | "contain" | null | undefined) =>
     fit === "contain"
-      ? "h-auto w-full object-contain md:w-[582px] md:shrink-0"
-      : "h-[239px] w-full object-cover md:h-[388px] md:w-[582px] md:shrink-0";
+      ? "h-auto w-full object-contain md:w-1/2 md:min-w-0"
+      : "h-[239px] w-full object-cover md:h-[388px] md:w-1/2 md:min-w-0";
+
+  // The model's default ground applies when the field is empty; "none" leaves the page's own.
+  const ground = $derived(slice.primary.ground ?? "band-rise-soft");
 </script>
 
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
-  sectionClass={slice.primary.ground === "none" ? "" : (slice.primary.ground ?? "")}
-  contentClass="mx-auto w-full max-w-[1165px] px-4 py-16 md:px-0 md:py-20"
+  sectionClass={ground === "none" ? "" : ground}
+  contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%] md:py-20"
 >
   <div use:animateIn>
-    <h2
-      class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
-    >
-      {slice.primary.eyebrow}
-    </h2>
+    {#if slice.primary.eyebrow}
+      <p
+        class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
+      >
+        {slice.primary.eyebrow}
+      </p>
+    {/if}
     <img
       src="/rules/line-black.png"
       alt=""
@@ -51,11 +57,13 @@
       height="9"
       class="mt-6 mb-8 h-[9px] w-[50px]"
     />
-    <h3
-      class="text-[36px] leading-[48px] font-light uppercase tracking-[1.5px] text-primary md:text-[44px] md:leading-[60px]"
-    >
-      {slice.primary.heading}
-    </h3>
+    {#if slice.primary.heading}
+      <h2
+        class="text-[36px] leading-[48px] font-light uppercase tracking-[1.5px] text-primary md:text-[44px] md:leading-[60px]"
+      >
+        {slice.primary.heading}
+      </h2>
+    {/if}
     <div
       class="mt-6 max-w-[582px] text-[18px] leading-[30px] font-light text-primary md:text-[20px] md:leading-[36px]"
     >
@@ -74,7 +82,7 @@
             class={photoClass(row.fit)}
           />
           <div
-            class="flex flex-col justify-center bg-white px-[29px] py-10 md:min-h-[388px] md:w-[582px] md:shrink-0 md:px-[46px] md:py-0"
+            class="flex flex-col justify-center bg-white px-[29px] py-10 md:min-h-[388px] md:w-1/2 md:min-w-0 md:px-[46px] md:py-0"
           >
             <img
               src="/rules/line-black.png"

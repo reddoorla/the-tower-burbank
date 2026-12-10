@@ -40,11 +40,13 @@
       class="mb-[30px] block h-[9px] w-[50px]"
     />
   {/if}
-  <h2
-    class="font-light text-[36px] leading-[48px] text-primary md:text-[44px] md:leading-[60px] {p.uppercase
-      ? 'tracking-[1.5px] uppercase'
-      : 'tracking-[1px]'}"
-  >
-    {p.heading}
-  </h2>
+  {#if p.heading}
+    <h2
+      class="font-light text-[36px] leading-[48px] text-primary md:text-[44px] md:leading-[60px] {p.uppercase
+        ? 'tracking-[1.5px] uppercase'
+        : 'tracking-[1px]'}"
+    >
+      {p.heading}
+    </h2>
+  {/if}
 </ContentBand>

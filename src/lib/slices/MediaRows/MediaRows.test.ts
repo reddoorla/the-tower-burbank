@@ -14,12 +14,33 @@ const withPrimary = (overrides: Partial<Slice["primary"]>) => ({
 afterEach(() => cleanup());
 
 describe("MediaRows slice", () => {
-  it("renders the eyebrow as a level-2 heading and the heading as level 3", () => {
-    const { getByRole } = render(MediaRows, { props: withPrimary({}) });
-    expect(getByRole("heading", { level: 2 }).textContent).toBe("local amenities");
-    expect(getByRole("heading", { level: 3 }).textContent).toBe("A city full of possibilities");
+  it("makes the heading the level-2 heading and keeps the eyebrow out of the outline", () => {
+    const { getByRole, getByText, queryByRole } = render(MediaRows, { props: withPrimary({}) });
+    expect(getByRole("heading", { level: 2 }).textContent).toBe("A city full of possibilities");
+    expect(queryByRole("heading", { level: 3 })).toBeNull();
+    expect(getByText("local amenities").tagName).toBe("P");
   });
 
+  it("renders no heading element when the heading is blank", () => {
+    const { queryByRole } = render(MediaRows, { props: withPrimary({ heading: "" }) });
+    expect(queryByRole("heading")).toBeNull();
+  });
+
+  it("renders no empty heading or eyebrow element when the eyebrow is blank", () => {
+    const { container } = render(MediaRows, { props: withPrimary({ eyebrow: null }) });
+    const texts = Array.from(container.querySelectorAll("h2, h3, p")).map((el) =>
+      (el.textContent ?? "").trim(),
+    );
+    expect(texts.every((t) => t !== "")).toBe(true);
+  });
+
+  it("renders a null ground exactly as the model's default ground", () => {
+    const withNull = render(MediaRows, { props: withPrimary({ ground: null }) });
+    const nullBand = withNull.container.querySelector("section")!.className;
+    cleanup();
+    const withDefault = render(MediaRows, { props: withPrimary({ ground: "band-rise-soft" }) });
+    expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
+  });
   it("renders the body text verbatim", () => {
     const { getByText } = render(MediaRows, { props: withPrimary({}) });
     expect(

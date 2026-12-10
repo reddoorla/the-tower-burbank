@@ -44,4 +44,10 @@ describe("SectionTitle", () => {
     const { container } = render(SectionTitle, { props: { slice } });
     expect(container.querySelector("section")!.id).toBe("contact");
   });
+
+  it("renders no heading element when the heading is blank", () => {
+    const slice = withPrimary(mockAt(0), { heading: null });
+    const { queryByRole } = render(SectionTitle, { props: { slice } });
+    expect(queryByRole("heading")).toBeNull();
+  });
 });

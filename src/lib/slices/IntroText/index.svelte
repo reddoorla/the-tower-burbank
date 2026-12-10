@@ -54,9 +54,10 @@
       />
     {/if}
     {#if p.caption}
-      <h3 class="text-center text-[15px] leading-[26px] font-medium tracking-[1.5px] uppercase">
+      <!-- A caption is a label under the logo, not a heading: a paragraph. -->
+      <p class="text-center text-[15px] leading-[26px] font-medium tracking-[1.5px] uppercase">
         {p.caption}
-      </h3>
+      </p>
     {/if}
   </div>
 </ContentBand>

@@ -21,6 +21,9 @@
   };
   let { slice }: Props = $props();
 
+  // The model's default ground applies when the field is empty; "none" is not an option here.
+  const ground = $derived(slice.primary.ground ?? "band-rise-40");
+
   // A label is one paragraph whose editor line breaks are "\n"; each becomes a <br>.
   const linesOf = (label: { text: string }[] | null | undefined) =>
     (label?.[0]?.text ?? "").split("\n");
@@ -44,15 +47,17 @@
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
-  sectionClass={slice.primary.ground ?? ""}
+  sectionClass={ground}
   contentClass="grid w-full md:grid-cols-2"
 >
   <div use:animateIn class="px-4 py-16 md:py-20 md:pl-[86px] md:pr-[87px]">
-    <h2
-      class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
-    >
-      {slice.primary.heading}
-    </h2>
+    {#if slice.primary.heading}
+      <h2
+        class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
+      >
+        {slice.primary.heading}
+      </h2>
+    {/if}
     <img
       src="/rules/line-black.png"
       alt=""
@@ -64,7 +69,9 @@
 
     <div class="flex flex-col gap-8">
       {#each slice.primary.rows as row, i (i)}
-        <div class="flex items-center gap-6">
+        <!-- Below 390px the 120px icon and a 16px gap leave room for the longest
+             label word; from 390 up the gap is the comp's 24px. -->
+        <div class="flex items-center gap-4 min-[390px]:gap-6">
           <PrismicImage
             field={row.icon}
             alt=""
@@ -73,7 +80,9 @@
             loading="lazy"
             class="h-[120px] w-[120px] shrink-0 md:h-[109px] md:w-[109px]"
           />
-          <p class="text-[15px] leading-[26px] font-medium uppercase tracking-[1.5px] text-primary">
+          <p
+            class="min-w-0 text-[15px] leading-[26px] font-medium uppercase tracking-[1.5px] text-primary"
+          >
             {#each linesOf(row.label) as line, j (j)}
               {#if j > 0}<br />{/if}{line}
             {/each}
@@ -84,13 +93,14 @@
   </div>
 
   <div use:animateIn class="px-4 pb-16 md:px-0 md:pb-0">
+    <!-- The illustration keeps its own aspect ratio: full column width, up to the comp's 720px. -->
     <PrismicImage
       field={slice.primary.illustration}
       fallbackAlt=""
       widths={cappedWidths(slice.primary.illustration)}
       sizes="(min-width: 768px) 720px, 100vw"
       loading="lazy"
-      class="h-auto w-full object-contain md:h-[904px] md:w-[720px]"
+      class="h-auto w-full max-w-[720px]"
     />
 
     {#if slice.primary.figures?.length}
@@ -103,7 +113,9 @@
         class="mt-8 h-[9px] w-[50px]"
       />
       {#each figureGroups.filter((g) => !g.label) as lead, i (i)}
-        <p class="mt-6 text-[28px] leading-[40px] font-light text-primary">{lead.values[0]}</p>
+        {#each lead.values as value, j (j)}
+          <p class="mt-6 text-[28px] leading-[40px] font-light text-primary">{value}</p>
+        {/each}
       {/each}
       <dl class="mt-6 flex flex-wrap gap-x-12 gap-y-6 text-primary">
         {#each figureGroups.filter((g) => g.label) as group, i (i)}

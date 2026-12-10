@@ -5,23 +5,7 @@ import mocks from "./mocks.json";
 
 afterEach(() => cleanup());
 
-// Slice Machine mocks keep rich text as {__TYPE__, value:[{type, content:{text}}]};
-// the Prismic client reads [{type, text, spans}]. Convert once, here.
-const fromMock = (v: unknown): unknown => {
-  if (Array.isArray(v)) return v.map(fromMock);
-  if (v === null || typeof v !== "object") return v;
-  const o = v as Record<string, unknown>;
-  if (o.__TYPE__ === "StructuredTextContent") {
-    return (o.value as { type: string; content: { text: string } }[]).map((n) => ({
-      type: n.type,
-      text: n.content.text,
-      spans: [],
-    }));
-  }
-  return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, fromMock(x)]));
-};
-
-const base = fromMock(mocks[0]) as { primary: Record<string, unknown> };
+const base = mocks[0] as { primary: Record<string, unknown> };
 const slice = { ...base, slice_type: "presented_by" } as never;
 
 describe("PresentedBy slice", () => {
@@ -30,6 +14,30 @@ describe("PresentedBy slice", () => {
     expect(getByRole("heading", { level: 2 }).textContent?.trim()).toBe("presented by");
     expect(getByRole("img", { name: "worthe" })).toBeTruthy();
     expect(getByRole("img", { name: "Blackstone" })).toBeTruthy();
+  });
+
+  it("renders a null ground exactly as the model's default ground", () => {
+    const withNull = render(PresentedBy, {
+      props: {
+        slice: {
+          ...base,
+          slice_type: "presented_by",
+          primary: { ...base.primary, ground: null },
+        } as never,
+      },
+    });
+    const nullBand = withNull.container.querySelector("section")!.className;
+    cleanup();
+    const withDefault = render(PresentedBy, {
+      props: {
+        slice: {
+          ...base,
+          slice_type: "presented_by",
+          primary: { ...base.primary, ground: "band-rise-soft" },
+        } as never,
+      },
+    });
+    expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
   });
 
   it("sets the slice identity and anchor id", () => {

@@ -97,4 +97,12 @@ describe("GallerySlider slice", () => {
     render(GallerySlider, { props: withPrimary({ anchor: "life" }) });
     expect(document.getElementById("life")?.tagName).toBe("SECTION");
   });
+
+  it("renders a null ground exactly as the model's default ground", () => {
+    const withNull = render(GallerySlider, { props: withPrimary({ ground: null }) });
+    const nullBand = withNull.container.querySelector("section")!.className;
+    cleanup();
+    const withDefault = render(GallerySlider, { props: withPrimary({ ground: "band-rise-10" }) });
+    expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
+  });
 });

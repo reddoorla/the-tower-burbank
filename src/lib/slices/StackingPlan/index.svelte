@@ -25,13 +25,14 @@
   let { slice }: Props = $props();
 
   // Status is always written out as text, so it never rests on colour alone.
+  // A floor with no status shows nothing: it is not assumed to be available.
   const statusLabels: Record<Status, string> = {
     available: "Available",
     leased: "Leased",
     coming_soon: "Coming soon",
   };
   const statusText = (status: string | null | undefined): string =>
-    statusLabels[status as Status] ?? (status ? status.replace(/_/g, " ") : "Available");
+    status ? (statusLabels[status as Status] ?? status.replace(/_/g, " ")) : "";
 
   const floors = $derived(slice.primary.floors ?? []);
   const caption = $derived(slice.primary.heading || "Stacking plan");
@@ -43,7 +44,7 @@
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
-  contentClass="mx-auto max-w-[1165px] px-4 py-16 md:px-0"
+  contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%]"
 >
   <table
     class="w-full border-collapse text-left text-[14px] leading-[22px] text-primary md:text-[16px] md:leading-[26px]"

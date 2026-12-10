@@ -1658,6 +1658,16 @@ export interface PropertyWithinSliceDefaultPrimary {
 	video: prismic.LinkToMediaField<prismic.FieldState, never>;
 	
 	/**
+	 * captions (WebVTT file, optional) field in *PropertyWithin → Default → Primary*
+	 *
+	 * - **Field Type**: Link to Media
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: property_within.default.primary.captions
+	 * - **Documentation**: https://prismic.io/docs/fields/link-to-media
+	 */
+	captions: prismic.LinkToMediaField<prismic.FieldState, never>;
+	
+	/**
 	 * poster (optional) field in *PropertyWithin → Default → Primary*
 	 *
 	 * - **Field Type**: Image

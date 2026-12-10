@@ -41,6 +41,13 @@
             "select": "media"
           }
         },
+        "captions": {
+          "type": "Link",
+          "config": {
+            "label": "captions (WebVTT file, optional)",
+            "select": "media"
+          }
+        },
         "poster": {
           "type": "Image",
           "config": {

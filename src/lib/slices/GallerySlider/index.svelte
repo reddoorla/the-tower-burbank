@@ -25,6 +25,8 @@
 
   const slides = $derived(slice.primary.slides ?? []);
   const interval = $derived(slice.primary.interval_ms ?? 0);
+  // The model's default ground applies when the field is empty; "none" leaves the page's own.
+  const ground = $derived(slice.primary.ground ?? "band-rise-10");
 
   // The live site hides the overlay arrows under 648px. Slider keeps dots
   // whenever arrows are hidden, so a phone visitor still has a non-swipe control.
@@ -35,7 +37,7 @@
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
-  sectionClass={slice.primary.ground === "none" ? "" : (slice.primary.ground ?? "")}
+  sectionClass={ground === "none" ? "" : ground}
   contentClass="w-full"
 >
   {#if slides.length > 0}
@@ -51,17 +53,19 @@
     >
       {#snippet children({ index })}
         {@const slide = slides[index]}
-        <div class="flex flex-col md:h-[388px] md:flex-row">
+        <!-- Two halves of a 1165px row (582px each from 1165 up); below that they
+             share the width, so the row never runs past the viewport. -->
+        <div class="flex flex-col md:mx-auto md:h-[388px] md:max-w-[1165px] md:flex-row">
           <PrismicImage
             field={slide.image}
             fallbackAlt=""
             widths={cappedWidths(slide.image)}
             sizes="(min-width: 768px) 582px, 100vw"
             loading="lazy"
-            class="h-[239px] w-full object-cover md:h-[388px] md:w-[582px] md:shrink-0"
+            class="h-[239px] w-full object-cover md:h-[388px] md:w-1/2 md:min-w-0"
           />
           <div
-            class="flex flex-col justify-center bg-white px-[29px] py-10 md:w-[582px] md:shrink-0 md:px-[46px] md:py-0"
+            class="flex flex-col justify-center bg-white px-[29px] py-10 md:w-1/2 md:min-w-0 md:px-[46px] md:py-0"
           >
             <img
               src="/rules/line-black.png"

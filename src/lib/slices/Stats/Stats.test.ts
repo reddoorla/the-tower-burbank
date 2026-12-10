@@ -62,4 +62,32 @@ describe("Stats slice", () => {
     render(Stats, { props: withPrimary({ anchor: "opportunity" }) });
     expect(document.getElementById("opportunity")?.tagName).toBe("SECTION");
   });
+
+  it("shows every leading figure that has no label, not only the first", () => {
+    const { getByText } = render(Stats, {
+      props: withPrimary({
+        figures: [
+          { label: "", value: "First unlabelled figure" },
+          { label: "", value: "Second unlabelled figure" },
+          { label: "TOTAL", value: "490,000 SF" },
+        ],
+      }),
+    });
+    expect(getByText("First unlabelled figure")).toBeTruthy();
+    expect(getByText("Second unlabelled figure")).toBeTruthy();
+    expect(getByText("490,000 SF")).toBeTruthy();
+  });
+
+  it("renders a null ground exactly as the model's default ground", () => {
+    const withNull = render(Stats, { props: withPrimary({ ground: null }) });
+    const nullBand = withNull.container.querySelector("section")!.className;
+    cleanup();
+    const withDefault = render(Stats, { props: withPrimary({ ground: "band-rise-40" }) });
+    expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
+  });
+
+  it("renders no heading element when the heading is blank", () => {
+    const { queryByRole } = render(Stats, { props: withPrimary({ heading: null }) });
+    expect(queryByRole("heading")).toBeNull();
+  });
 });

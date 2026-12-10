@@ -17,6 +17,7 @@
         eyebrow?: string | null;
         logo: ImageField;
         video: LinkField;
+        captions?: LinkField;
         poster?: ImageField;
         video_title?: string | null;
         body: RichTextField;
@@ -33,8 +34,14 @@
     slice.primary.video.link_type === "Media" ? slice.primary.video.url : undefined,
   );
   const hasPoster = $derived(isFilled.image(slice.primary.poster));
-  // The video's accessible name: the editor's title, else the eyebrow.
-  const videoTitle = $derived(slice.primary.video_title || slice.primary.eyebrow || "");
+  const captionsUrl = $derived(
+    slice.primary.captions?.link_type === "Media" ? slice.primary.captions.url : undefined,
+  );
+  // The video's accessible name: the editor's title, else the eyebrow, else a
+  // fixed name. Never empty: an empty aria-label names nothing.
+  const videoTitle = $derived(
+    slice.primary.video_title || slice.primary.eyebrow || "Property film",
+  );
 </script>
 
 <!-- "A Property Within": a centred eyebrow and outlined logo over a video
@@ -45,7 +52,7 @@
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass="band-rise-soft text-primary"
-  contentClass="mx-auto max-w-[1165px] px-4 py-16 md:px-0"
+  contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%]"
 >
   {#if slice.primary.eyebrow}
     <h2
@@ -76,7 +83,10 @@
   />
 
   {#if hasVideo}
-    <!-- No autoplay, no loop, not muted: a visitor starts it. -->
+    <!-- No autoplay, no loop, not muted: a visitor starts it. The captions track
+         is optional (the editor's captions file, see model.json): a film with no
+         dialogue, or no file yet, has none to give. -->
+    <!-- svelte-ignore a11y_media_has_caption -->
     <video
       class="aspect-video w-full"
       src={videoUrl}
@@ -86,7 +96,11 @@
       preload="metadata"
       title={videoTitle}
       aria-label={videoTitle}
-    ></video>
+    >
+      {#if captionsUrl}
+        <track kind="captions" src={captionsUrl} srclang="en" label="English" default />
+      {/if}
+    </video>
   {/if}
 
   <div class="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
