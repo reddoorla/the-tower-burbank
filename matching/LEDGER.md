@@ -10,3 +10,11 @@ has been quietly widened and nothing records who widened it, or why.
 
 - [deviation | floor | mask | a11y] `<region or selector>` — what differs, why
   it is accepted, and the evidence: a spec citation, a census row, a gate run.
+
+## 2026-12-10, the band set (P1-145, branch `claude/band-set`)
+
+- [deviation] `burbank_map` (live band 11) — the map works. Live, the page calls `google.maps.KmlLayer`, which Maps JS 3.66 removed: the map sits on Google's sample centre off Sydney (-34.397, 150.644, zoom 8) with no pins, and the legend tabs do nothing after the first. The rebuild draws the same 8 layers (376 placemarks, `scripts/kmz-to-geojson.mjs` from `matching/spec/capture/files/www.google.com/`) with MapLibre on OpenFreeMap positron, framed on the portfolio's 9 buildings. Accepted on the operator's answer (c) in the workspace's `decisions/2026-12-10-2142-p1-145-tower-map-and-turso.md`. The tiles are OpenFreeMap's light grey, not Google's grey style; the pins are the theme's navy with the Tower's own in slate.
+- [a11y] `burbank_map` legend tabs — inactive tabs are white on slate `#52667e` (5.9:1), not white on `#919fad` as live (2.8:1, below AA for 14px text; a serious axe finding). The active tab keeps the live `#4b4b6e` on white.
+- [deviation] `burbank_map` tenant, dining and service logo panels (20 images) — not built. Live they are `display:none` until tabs 1-3 are clicked, which is broken, so a visitor never sees them today. The map's pins now carry those places by name. A client question for `docs/launch-handoff.md`.
+- [deviation] `video_hero` `photo_pair` (live band 0) — the right photo stays inside its band. Live it is `100vh` in a `90vh` band and hangs 90px into band 1 at 1440 (inventory finding 7); at 390 it is hidden behind band 1 except a ~20px strip. The rebuild gives both photos the band's height.
+- [deviation] `stats` (live band 7) — the figures panel is text (`TOTAL 490,000 SF`, `AVAILABLE 3,000 SF to 19,300 SF`, `Contiguous to 38,500`, carried as written), not the image `Tower-Info.png`. A screen reader and a search engine now read it.

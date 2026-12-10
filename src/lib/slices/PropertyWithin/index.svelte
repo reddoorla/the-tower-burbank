@@ -1,0 +1,103 @@
+<script lang="ts">
+  import RichTextBody from "$lib/components/RichTextBody.svelte";
+  import ContentBand from "$lib/components/ContentBand.svelte";
+  import PresentedByBlock from "$lib/components/PresentedByBlock.svelte";
+  import { PrismicImage } from "@prismicio/svelte";
+  import { isFilled, type ImageField, type LinkField, type RichTextField } from "@prismicio/client";
+  import { cappedWidths } from "@reddoorla/maintenance/images";
+
+  // Inline prop types keep this slice's contract readable; they mirror the
+  // model.json fields (the generated Content types are not consulted here).
+  type Props = {
+    slice: {
+      slice_type: string;
+      variation?: string;
+      primary: {
+        anchor?: string | null;
+        eyebrow?: string | null;
+        logo: ImageField;
+        video: LinkField;
+        poster?: ImageField;
+        video_title?: string | null;
+        body: RichTextField;
+        presented_label?: string | null;
+        partners?: { logo: ImageField; link?: LinkField }[];
+      };
+    };
+  };
+  let { slice }: Props = $props();
+
+  const hasLogo = $derived(isFilled.image(slice.primary.logo));
+  const hasVideo = $derived(isFilled.link(slice.primary.video));
+  const videoUrl = $derived(
+    slice.primary.video.link_type === "Media" ? slice.primary.video.url : undefined,
+  );
+  const hasPoster = $derived(isFilled.image(slice.primary.poster));
+  // The video's accessible name: the editor's title, else the eyebrow.
+  const videoTitle = $derived(slice.primary.video_title || slice.primary.eyebrow || "");
+</script>
+
+<!-- "A Property Within": a centred eyebrow and outlined logo over a video
+     with visible controls (never autoplay), then the copy beside the
+     "presented by" partners. Phone stacks the two columns. -->
+<ContentBand
+  sliceType={slice.slice_type}
+  variation={slice.variation}
+  id={slice.primary.anchor || undefined}
+  sectionClass="band-rise-soft text-primary"
+  contentClass="mx-auto max-w-[1165px] px-4 py-16 md:px-0"
+>
+  {#if slice.primary.eyebrow}
+    <h2
+      class="text-center font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
+    >
+      {slice.primary.eyebrow}
+    </h2>
+  {/if}
+
+  {#if hasLogo}
+    <PrismicImage
+      field={slice.primary.logo}
+      fallbackAlt=""
+      widths={cappedWidths(slice.primary.logo)}
+      sizes="(min-width: 768px) 700px, calc(100vw - 2rem)"
+      loading="lazy"
+      class="mx-auto mt-6 h-auto w-full max-w-[700px]"
+    />
+  {/if}
+
+  <img
+    src="/rules/line-black.png"
+    alt=""
+    aria-hidden="true"
+    width="50"
+    height="9"
+    class="mx-auto my-8 block"
+  />
+
+  {#if hasVideo}
+    <!-- No autoplay, no loop, not muted: a visitor starts it. -->
+    <video
+      class="aspect-video w-full"
+      src={videoUrl}
+      poster={hasPoster ? slice.primary.poster?.url : undefined}
+      controls
+      playsinline
+      preload="metadata"
+      title={videoTitle}
+      aria-label={videoTitle}
+    ></video>
+  {/if}
+
+  <div class="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
+    <div
+      class="richtext-block text-[18px] leading-[30px] font-light md:text-[20px] md:leading-[36px]"
+    >
+      <RichTextBody field={slice.primary.body} />
+    </div>
+    <PresentedByBlock
+      label={slice.primary.presented_label ?? ""}
+      partners={slice.primary.partners ?? []}
+    />
+  </div>
+</ContentBand>

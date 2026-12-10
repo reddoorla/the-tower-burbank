@@ -1,0 +1,59 @@
+{
+  "id": "burbank_map",
+  "type": "SharedSlice",
+  "name": "BurbankMap",
+  "description": "The Burbank Portfolio map: legend tabs over the portfolio's layers, and the property list",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "MapLibre map of the portfolio and nearby amenities, with the property list",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": { "label": "anchor", "placeholder": "e.g. contact, for /#contact" }
+        },
+        "map_label": {
+          "type": "Text",
+          "config": {
+            "label": "map label",
+            "placeholder": "Accessible name, e.g. Map of The Burbank Portfolio and nearby amenities"
+          }
+        },
+        "highlight": {
+          "type": "Text",
+          "config": {
+            "label": "highlight",
+            "placeholder": "This site's placemark name in the portfolio layer, e.g. The Tower"
+          }
+        },
+        "properties": {
+          "type": "Group",
+          "config": {
+            "label": "properties",
+            "repeat": true,
+            "fields": {
+              "name": { "type": "Text", "config": { "label": "name", "placeholder": "The Tower" } },
+              "address": {
+                "type": "StructuredText",
+                "config": {
+                  "label": "address",
+                  "placeholder": "One line per paragraph",
+                  "multi": "paragraph"
+                }
+              },
+              "link": {
+                "type": "Link",
+                "config": { "label": "link", "placeholder": "Website", "allowTargetBlank": true }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

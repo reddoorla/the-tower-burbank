@@ -1,0 +1,19 @@
+[
+  {
+    "slice_type": "photo_band",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "anchor": "amenities",
+      "image": {
+        "dimensions": { "width": 1920, "height": 1280 },
+        "alt": "Lobby of The Tower with blue sofas, pendant lamps and a mural",
+        "copyright": null,
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "id": "mock",
+        "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+      }
+    },
+    "items": []
+  }
+]

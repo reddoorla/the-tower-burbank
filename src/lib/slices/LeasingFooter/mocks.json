@@ -1,0 +1,64 @@
+[
+  {
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "logo": {
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "dimensions": {
+          "width": 150,
+          "height": 18
+        },
+        "alt": "The Tower",
+        "copyright": null,
+        "id": "mock",
+        "edit": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1,
+          "background": "transparent"
+        }
+      },
+      "team_label": "Leasing Team",
+      "contacts": [
+        {
+          "name": "Todd Doney",
+          "phone_display": "213.613.3330",
+          "phone_href": "213.593.1360",
+          "email": "Todd.Doney@cbre.com",
+          "license": "Lic. 00852254"
+        },
+        {
+          "name": "Doug Marlow",
+          "phone_display": "818.502.6707",
+          "phone_href": "818.502.6707",
+          "email": "Doug.Marlow@cbre.com",
+          "license": "Lic. 00950434"
+        }
+      ],
+      "within_label": "A Property Within",
+      "within_logo": {
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "dimensions": {
+          "width": 300,
+          "height": 18
+        },
+        "alt": "The Burbank Portfolio",
+        "copyright": null,
+        "id": "mock",
+        "edit": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1,
+          "background": "transparent"
+        }
+      },
+      "within_link": {
+        "link_type": "Web",
+        "url": "https://www.theburbankportfolio.com/",
+        "target": "_blank"
+      }
+    },
+    "items": []
+  }
+]

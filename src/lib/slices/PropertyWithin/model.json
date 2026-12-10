@@ -1,0 +1,101 @@
+{
+  "id": "property_within",
+  "type": "SharedSlice",
+  "name": "PropertyWithin",
+  "description": "A Property Within: eyebrow, outlined logo, video, copy and presented-by partners",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Centred eyebrow and logo over a video, then copy beside the presented-by partners",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. amenities (optional)"
+          }
+        },
+        "eyebrow": {
+          "type": "Text",
+          "config": {
+            "label": "eyebrow",
+            "placeholder": "e.g. a property within"
+          }
+        },
+        "logo": {
+          "type": "Image",
+          "config": {
+            "label": "logo (outlined wordmark)",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "video": {
+          "type": "Link",
+          "config": {
+            "label": "video",
+            "select": "media"
+          }
+        },
+        "poster": {
+          "type": "Image",
+          "config": {
+            "label": "poster (optional)",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "video_title": {
+          "type": "Text",
+          "config": {
+            "label": "video_title (accessible name of the video)",
+            "placeholder": "e.g. The Burbank Portfolio film"
+          }
+        },
+        "body": {
+          "type": "StructuredText",
+          "config": {
+            "label": "body",
+            "multi": "paragraph,strong,em,hyperlink"
+          }
+        },
+        "presented_label": {
+          "type": "Text",
+          "config": {
+            "label": "presented_label",
+            "placeholder": "e.g. presented by"
+          }
+        },
+        "partners": {
+          "type": "Group",
+          "config": {
+            "label": "partners",
+            "repeat": true,
+            "fields": {
+              "logo": {
+                "type": "Image",
+                "config": {
+                  "label": "logo",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "link": {
+                "type": "Link",
+                "config": {
+                  "label": "link",
+                  "allowTargetBlank": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

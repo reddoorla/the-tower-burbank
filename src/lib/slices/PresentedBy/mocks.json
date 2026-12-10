@@ -1,0 +1,51 @@
+[
+  {
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "label": "presented by",
+      "partners": [
+        {
+          "logo": {
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "dimensions": {
+              "width": 140,
+              "height": 36
+            },
+            "alt": "worthe",
+            "copyright": null,
+            "id": "mock",
+            "edit": {
+              "x": 0,
+              "y": 0,
+              "zoom": 1,
+              "background": "transparent"
+            }
+          },
+          "link": null
+        },
+        {
+          "logo": {
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "dimensions": {
+              "width": 160,
+              "height": 63
+            },
+            "alt": "Blackstone",
+            "copyright": null,
+            "id": "mock",
+            "edit": {
+              "x": 0,
+              "y": 0,
+              "zoom": 1,
+              "background": "transparent"
+            }
+          },
+          "link": null
+        }
+      ],
+      "ground": "band-rise-soft"
+    },
+    "items": []
+  }
+]

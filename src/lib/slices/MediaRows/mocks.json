@@ -1,0 +1,60 @@
+[
+  {
+    "slice_type": "media_rows",
+    "slice_label": null,
+    "variation": "default",
+    "version": "initial",
+    "primary": {
+      "anchor": null,
+      "eyebrow": "local amenities",
+      "heading": "A city full of possibilities",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "Burbank offers a wide range of opportunities from its network of world-renowned studios, accessible airport, and recreational activities.",
+          "spans": []
+        }
+      ],
+      "ground": "band-rise-soft",
+      "rows": [
+        {
+          "image": {
+            "dimensions": { "width": 582, "height": 438 },
+            "alt": "A film studio backlot",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "fit": "contain",
+          "text": "Be part of the community among the biggest names in entertainment."
+        },
+        {
+          "image": {
+            "dimensions": { "width": 582, "height": 388 },
+            "alt": "Mountains and coastline within an hour of Burbank",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "fit": "cover",
+          "text": "Fly, surf, ski, all within an hour away. Plus every business partner is around the corner."
+        },
+        {
+          "image": {
+            "dimensions": { "width": 582, "height": 388 },
+            "alt": "Two women sharing coffee in Burbank",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "fit": "contain",
+          "text": "Day or night, Burbank delights with vibrant energy and one-of-a-kind character."
+        }
+      ]
+    },
+    "items": []
+  }
+]

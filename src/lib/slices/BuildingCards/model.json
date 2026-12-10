@@ -1,0 +1,78 @@
+{
+  "id": "building_cards",
+  "type": "SharedSlice",
+  "name": "BuildingCards",
+  "description": "Cards for each building: photo, name, address, square footage and a link",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A heading over a 1, 2 or 3 column grid of building cards",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. buildings (optional)"
+          }
+        },
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "heading",
+            "placeholder": "e.g. The Buildings"
+          }
+        },
+        "cards": {
+          "type": "Group",
+          "config": {
+            "label": "cards",
+            "repeat": true,
+            "fields": {
+              "image": {
+                "type": "Image",
+                "config": {
+                  "label": "image",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "name": {
+                "type": "Text",
+                "config": {
+                  "label": "name",
+                  "placeholder": "e.g. The Pinnacle I"
+                }
+              },
+              "address": {
+                "type": "StructuredText",
+                "config": {
+                  "label": "address",
+                  "multi": "paragraph"
+                }
+              },
+              "square_feet": {
+                "type": "Text",
+                "config": {
+                  "label": "square_feet",
+                  "placeholder": "e.g. 120,000 SF (leave empty if unknown)"
+                }
+              },
+              "link": {
+                "type": "Link",
+                "config": {
+                  "label": "link",
+                  "allowTargetBlank": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

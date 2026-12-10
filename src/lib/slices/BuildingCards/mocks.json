@@ -1,0 +1,86 @@
+[
+  {
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "heading": "The Buildings",
+      "cards": [
+        {
+          "image": {
+            "dimensions": {
+              "width": 1200,
+              "height": 800
+            },
+            "alt": "The Pinnacle I office building",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": {
+              "x": 0,
+              "y": 0,
+              "zoom": 1,
+              "background": "transparent"
+            }
+          },
+          "name": "The Pinnacle I",
+          "address": [
+            {
+              "type": "paragraph",
+              "text": "3400 West Olive Ave",
+              "spans": []
+            },
+            {
+              "type": "paragraph",
+              "text": "Burbank, CA 91505",
+              "spans": []
+            }
+          ],
+          "square_feet": "",
+          "link": {
+            "link_type": "Web",
+            "url": "https://www.thepinnacleburbank.com/",
+            "target": "_blank"
+          }
+        },
+        {
+          "image": {
+            "dimensions": {
+              "width": 1200,
+              "height": 800
+            },
+            "alt": "The Pinnacle II office building",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": {
+              "x": 0,
+              "y": 0,
+              "zoom": 1,
+              "background": "transparent"
+            }
+          },
+          "name": "The Pinnacle II",
+          "address": [
+            {
+              "type": "paragraph",
+              "text": "3300 West Olive Ave",
+              "spans": []
+            },
+            {
+              "type": "paragraph",
+              "text": "Burbank, CA 91505",
+              "spans": []
+            }
+          ],
+          "square_feet": "",
+          "link": {
+            "link_type": "Web",
+            "url": "https://www.thepinnacleburbank.com/",
+            "target": "_blank"
+          }
+        }
+      ]
+    },
+    "items": []
+  }
+]

@@ -55,3 +55,6 @@ src/lib/site-pages.test.ts
 
 # The Blux reference, kept as served (matching/spec/README.md).
 matching/spec/
+
+# Converted by scripts/kmz-to-geojson.mjs and byte-compared by its test.
+static/maps/

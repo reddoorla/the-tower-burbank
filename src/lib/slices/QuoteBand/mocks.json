@@ -1,0 +1,13 @@
+[
+  {
+    "slice_type": "quote_band",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "anchor": "burbank",
+      "quote": "Be part of the community among the biggest names in entertainment.",
+      "ground": "band-quote"
+    },
+    "items": []
+  }
+]

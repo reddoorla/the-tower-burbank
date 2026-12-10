@@ -15,11 +15,23 @@
 
   /* Neutral placeholder palette — replace per project (docs/STARTER.md). Every
      value is distinct on purpose so a forgotten token is visible, not silent. */
-  --color-light: #e5e7eb;
-  --color-primary: #111827;
-  --color-dark: #1f2937;
-  --color-secondary: #6b7280;
-  --color-accent: #2563eb;
+  /* The Tower (TBP Burbank). Captured from the live Blux site 2026-12-10
+     (band inventory "Page frame"): body text #1e3b51, link #52667e, nav and
+     active-tab text #4b4b6e, the warm grey #afada8 the gradients end on (`stone`).
+     Every band reads these tokens; a sister site swaps this block only. */
+  /* `light` is the template's pale ground (fields, panels): a tint of the
+     stone grey, since #afada8 itself fails 3:1 under a secondary border. */
+  --color-light: #eeedeb;
+  --color-primary: #1e3b51;
+  --color-dark: #4b4b6e;
+  --color-secondary: #52667e;
+  --color-accent: #52667e;
+  /* Band grounds: gradients run slate to stone. `stone-2` is the second warm
+     grey two bands use (#adaba6). `tab` is the map legend's inactive tab. */
+  --color-slate: #52667e;
+  --color-stone: #afada8;
+  --color-stone-2: #adaba6;
+  --color-tab: #919fad;
 
   /* Tailwind 4.3 writes 13 of its palette entries with a `none` hue — every
      neutral, zinc-50 and mauve-50, e.g. neutral-900 is `oklch(20.5% 0 none)`.
@@ -47,8 +59,12 @@
      static/fonts (preload the body face in app.html) or load a kit, then
      point these at the loaded family names. Until then the system stack
      applies. `font-heading` / `font-body` utilities come from these tokens. */
-  --font-heading: ui-sans-serif, system-ui, sans-serif;
-  --font-body: ui-sans-serif, system-ui, sans-serif;
+  /* Montserrat, self-hosted (static/fonts, OFL). The live site's display face
+     is Blux's Typekit `ysxc` 600, which is Montserrat SemiBold (its name
+     table, matching/spec/capture), so one variable file carries 300-600. */
+  --font-heading: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat", ui-sans-serif, system-ui, sans-serif;
 
   /* Easings are `--ease-*`, the one namespace v4 builds `ease-*` from. This
      was `--transition-fast-slow`, a v3 name: `ease-fast-slow` compiled to
@@ -228,6 +244,58 @@ main > section.hero-band:first-child {
   }
 }
 
+/* Montserrat variable (wght 100-900), latin and latin-ext subsets, copied
+   from the capture (fonts.gstatic.com v31). */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url("/fonts/montserrat-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 300 600;
+  font-display: swap;
+  src: url("/fonts/montserrat-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Band grounds, built only from the theme tokens. Directions and stops are
+   the live site's (band inventory "Band table"). */
+@utility band-diagonal {
+  background-image: linear-gradient(45deg, var(--color-slate) 0%, var(--color-stone) 100%);
+}
+@utility band-diagonal-2 {
+  background-image: linear-gradient(45deg, var(--color-slate) 0%, var(--color-stone-2) 100%);
+}
+@utility band-quote {
+  background-image: linear-gradient(135deg, var(--color-slate) 0%, var(--color-stone-2) 100%);
+}
+@utility band-fade-down {
+  background-image: linear-gradient(180deg, var(--color-stone) 0%, var(--color-background) 100%);
+}
+@utility band-rise-10 {
+  background-image: linear-gradient(180deg, var(--color-background) 10%, var(--color-stone) 100%);
+}
+@utility band-rise-40 {
+  background-image: linear-gradient(180deg, var(--color-background) 40%, var(--color-stone) 100%);
+}
+@utility band-rise-soft {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) 10%,
+    color-mix(in srgb, var(--color-stone) 59%, transparent) 100%
+  );
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -236,6 +304,8 @@ main > section.hero-band:first-child {
 
   body {
     font-family: var(--font-body);
+    font-weight: 300;
+    color: var(--color-primary);
     max-width: 100vw;
     overflow-x: clip;
     overflow-y: auto;

@@ -1,0 +1,65 @@
+import { cleanup, render } from "@testing-library/svelte";
+import { afterEach, describe, it, expect } from "vitest";
+import type { ComponentProps } from "svelte";
+import Stats from "./index.svelte";
+import mocks from "./mocks.json";
+
+type Slice = ComponentProps<typeof Stats>["slice"];
+const baseSlice = mocks[0] as unknown as Slice;
+
+const withPrimary = (overrides: Partial<Slice["primary"]>) => ({
+  slice: { ...baseSlice, primary: { ...baseSlice.primary, ...overrides } },
+});
+
+afterEach(() => cleanup());
+
+describe("Stats slice", () => {
+  it("renders the heading as a level-2 heading", () => {
+    const { getByRole } = render(Stats, { props: withPrimary({}) });
+    expect(getByRole("heading", { level: 2 }).textContent).toBe("A One-of-a-Kind Opportunity");
+  });
+
+  it("renders each row label verbatim, with line breaks kept as separate lines", () => {
+    const { getByText } = render(Stats, { props: withPrimary({}) });
+    expect(getByText("Signage Opportunity")).toBeTruthy();
+    expect(getByText("32 floors of panoramic views")).toBeTruthy();
+    expect(getByText(/SOPHISTICATED,\s*MODERN WORKPLACE/)).toBeTruthy();
+    expect(getByText("LEED GOLD CERTIFIED")).toBeTruthy();
+  });
+
+  it("treats the row icons as decorative", () => {
+    const { container, getByAltText } = render(Stats, { props: withPrimary({}) });
+    const decorative = Array.from(container.querySelectorAll("img")).filter(
+      (img) => img.getAttribute("alt") === "",
+    );
+    // Four row icons plus the two rules; the illustration carries its own alt.
+    expect(decorative.length).toBeGreaterThanOrEqual(4);
+    expect(getByAltText("Illustration of The Tower Burbank")).toBeTruthy();
+  });
+
+  it("renders the figures as a description list of label and value pairs", () => {
+    const { getAllByRole } = render(Stats, { props: withPrimary({}) });
+    expect(getAllByRole("term").map((t) => t.textContent)).toEqual(["TOTAL", "AVAILABLE"]);
+    expect(getAllByRole("definition").map((d) => d.textContent)).toEqual([
+      "490,000 SF",
+      "3,000 SF to 19,300 SF",
+      "Contiguous to 38,500",
+    ]);
+  });
+
+  it("files an unlabelled figure under the term before it, so every group has a term", () => {
+    const { container } = render(Stats, { props: withPrimary({}) });
+    const groups = [...container.querySelectorAll("dl > div")];
+    expect(groups.every((g) => g.querySelector("dt"))).toBe(true);
+    const available = groups.find((g) => g.querySelector("dt")?.textContent === "AVAILABLE");
+    expect([...available!.querySelectorAll("dd")].map((d) => d.textContent)).toEqual([
+      "3,000 SF to 19,300 SF",
+      "Contiguous to 38,500",
+    ]);
+  });
+
+  it("anchors the band with its id", () => {
+    render(Stats, { props: withPrimary({ anchor: "opportunity" }) });
+    expect(document.getElementById("opportunity")?.tagName).toBe("SECTION");
+  });
+});

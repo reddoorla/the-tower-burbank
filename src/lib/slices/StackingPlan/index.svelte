@@ -1,0 +1,80 @@
+<script lang="ts">
+  import ContentBand from "$lib/components/ContentBand.svelte";
+
+  // Inline prop types keep this slice's contract readable; they mirror the
+  // model.json fields (the generated Content types are not consulted here).
+  type Status = "available" | "leased" | "coming_soon";
+  type Floor = {
+    floor?: string | null;
+    suite?: string | null;
+    square_feet?: string | null;
+    status?: Status | null;
+    note?: string | null;
+  };
+  type Props = {
+    slice: {
+      slice_type: string;
+      variation?: string;
+      primary: {
+        anchor?: string | null;
+        heading?: string | null;
+        floors?: Floor[];
+      };
+    };
+  };
+  let { slice }: Props = $props();
+
+  // Status is always written out as text, so it never rests on colour alone.
+  const statusLabels: Record<Status, string> = {
+    available: "Available",
+    leased: "Leased",
+    coming_soon: "Coming soon",
+  };
+  const statusText = (status: string | null | undefined): string =>
+    statusLabels[status as Status] ?? (status ? status.replace(/_/g, " ") : "Available");
+
+  const floors = $derived(slice.primary.floors ?? []);
+  const caption = $derived(slice.primary.heading || "Stacking plan");
+</script>
+
+<!-- The stacking plan as a real table: floors top to bottom in the order the
+     editor gave, with the heading as the table's caption. -->
+<ContentBand
+  sliceType={slice.slice_type}
+  variation={slice.variation}
+  id={slice.primary.anchor || undefined}
+  contentClass="mx-auto max-w-[1165px] px-4 py-16 md:px-0"
+>
+  <table
+    class="w-full border-collapse text-left text-[14px] leading-[22px] text-primary md:text-[16px] md:leading-[26px]"
+  >
+    <caption
+      class="mb-6 text-left font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
+    >
+      {caption}
+    </caption>
+    <thead>
+      <tr class="border-b border-primary text-[15px] font-medium tracking-[1.5px] uppercase">
+        <th scope="col" class="py-3 pr-4 font-medium">Floor</th>
+        <th scope="col" class="py-3 pr-4 font-medium">Suite</th>
+        <th scope="col" class="py-3 pr-4 font-medium">Square feet</th>
+        <th scope="col" class="py-3 font-medium">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each floors as row, i (i)}
+        <tr class="border-b border-primary/30 font-light">
+          <td class="py-3 pr-4">{row.floor ?? ""}</td>
+          <td class="py-3 pr-4">{row.suite ?? ""}</td>
+          <td class="py-3 pr-4">{row.square_feet ?? ""}</td>
+          <td class="py-3">
+            {statusText(row.status)}
+            {#if row.note}
+              <span class="block text-secondary">{row.note}</span>
+            {/if}
+          </td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
+</ContentBand>

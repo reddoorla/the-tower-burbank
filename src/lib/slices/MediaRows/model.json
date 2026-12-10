@@ -1,0 +1,87 @@
+{
+  "id": "media_rows",
+  "type": "SharedSlice",
+  "name": "MediaRows",
+  "description": "An eyebrow, heading and body, then rows of photo beside a white text panel",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Eyebrow, heading and body, then rows of photo (cover or contain) beside a white panel with a rule and a paragraph",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. local"
+          }
+        },
+        "eyebrow": {
+          "type": "Text",
+          "config": {
+            "label": "eyebrow",
+            "placeholder": "e.g. local amenities"
+          }
+        },
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "heading",
+            "placeholder": "e.g. A city full of possibilities"
+          }
+        },
+        "body": {
+          "type": "StructuredText",
+          "config": {
+            "label": "body",
+            "multi": "paragraph,strong,em,hyperlink"
+          }
+        },
+        "ground": {
+          "type": "Select",
+          "config": {
+            "label": "ground (theme token)",
+            "options": ["band-rise-soft", "none"],
+            "default_value": "band-rise-soft"
+          }
+        },
+        "rows": {
+          "type": "Group",
+          "config": {
+            "label": "rows",
+            "repeat": true,
+            "fields": {
+              "image": {
+                "type": "Image",
+                "config": {
+                  "label": "image",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "fit": {
+                "type": "Select",
+                "config": {
+                  "label": "fit",
+                  "options": ["cover", "contain"],
+                  "default_value": "cover"
+                }
+              },
+              "text": {
+                "type": "Text",
+                "config": {
+                  "label": "text",
+                  "placeholder": "e.g. Be part of the community"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+<script lang="ts">
+  import ContentBand from "$lib/components/ContentBand.svelte";
+  import { animateIn } from "$lib/actions/animateIn";
+  import { PrismicImage } from "@prismicio/svelte";
+  import type { ImageField } from "@prismicio/client";
+  import { cappedWidths } from "@reddoorla/maintenance/images";
+
+  type Props = {
+    slice: {
+      slice_type: string;
+      variation?: string;
+      primary: {
+        anchor?: string | null;
+        heading?: string | null;
+        rows: { icon: ImageField; label: { type: string; text: string; spans?: unknown[] }[] }[];
+        illustration: ImageField;
+        figures: { label?: string | null; value?: string | null }[];
+        ground?: string | null;
+      };
+    };
+  };
+  let { slice }: Props = $props();
+
+  // A label is one paragraph whose editor line breaks are "\n"; each becomes a <br>.
+  const linesOf = (label: { text: string }[] | null | undefined) =>
+    (label?.[0]?.text ?? "").split("\n");
+
+  // A figure with no label continues the one before it (the Tower's
+  // "Contiguous to 38,500" qualifies AVAILABLE), so it becomes a second <dd>
+  // in that group: a <dl> group without a <dt> is invalid. A leading
+  // unlabelled figure has nothing to continue and renders as a paragraph.
+  const figureGroups = $derived(
+    (slice.primary.figures ?? []).reduce<{ label: string; values: string[] }[]>((groups, f) => {
+      const value = f.value ?? "";
+      if (!value && !f.label) return groups;
+      if (f.label || groups.length === 0) groups.push({ label: f.label ?? "", values: [value] });
+      else groups[groups.length - 1].values.push(value);
+      return groups;
+    }, []),
+  );
+</script>
+
+<ContentBand
+  sliceType={slice.slice_type}
+  variation={slice.variation}
+  id={slice.primary.anchor || undefined}
+  sectionClass={slice.primary.ground ?? ""}
+  contentClass="grid w-full md:grid-cols-2"
+>
+  <div use:animateIn class="px-4 py-16 md:py-20 md:pl-[86px] md:pr-[87px]">
+    <h2
+      class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
+    >
+      {slice.primary.heading}
+    </h2>
+    <img
+      src="/rules/line-black.png"
+      alt=""
+      aria-hidden="true"
+      width="50"
+      height="9"
+      class="mt-6 mb-8 h-[9px] w-[50px]"
+    />
+
+    <div class="flex flex-col gap-8">
+      {#each slice.primary.rows as row, i (i)}
+        <div class="flex items-center gap-6">
+          <PrismicImage
+            field={row.icon}
+            alt=""
+            widths={cappedWidths(row.icon)}
+            sizes="120px"
+            loading="lazy"
+            class="h-[120px] w-[120px] shrink-0 md:h-[109px] md:w-[109px]"
+          />
+          <p class="text-[15px] leading-[26px] font-medium uppercase tracking-[1.5px] text-primary">
+            {#each linesOf(row.label) as line, j (j)}
+              {#if j > 0}<br />{/if}{line}
+            {/each}
+          </p>
+        </div>
+      {/each}
+    </div>
+  </div>
+
+  <div use:animateIn class="px-4 pb-16 md:px-0 md:pb-0">
+    <PrismicImage
+      field={slice.primary.illustration}
+      fallbackAlt=""
+      widths={cappedWidths(slice.primary.illustration)}
+      sizes="(min-width: 768px) 720px, 100vw"
+      loading="lazy"
+      class="h-auto w-full object-contain md:h-[904px] md:w-[720px]"
+    />
+
+    {#if slice.primary.figures?.length}
+      <img
+        src="/rules/line-black.png"
+        alt=""
+        aria-hidden="true"
+        width="50"
+        height="9"
+        class="mt-8 h-[9px] w-[50px]"
+      />
+      {#each figureGroups.filter((g) => !g.label) as lead, i (i)}
+        <p class="mt-6 text-[28px] leading-[40px] font-light text-primary">{lead.values[0]}</p>
+      {/each}
+      <dl class="mt-6 flex flex-wrap gap-x-12 gap-y-6 text-primary">
+        {#each figureGroups.filter((g) => g.label) as group, i (i)}
+          <div>
+            <dt class="text-sm font-semibold uppercase tracking-[1.5px]">{group.label}</dt>
+            {#each group.values as value, j (j)}
+              <dd class="text-[28px] leading-[40px] font-light">{value}</dd>
+            {/each}
+          </div>
+        {/each}
+      </dl>
+    {/if}
+  </div>
+</ContentBand>
