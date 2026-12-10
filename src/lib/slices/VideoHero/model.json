@@ -9,7 +9,7 @@
       "name": "Default",
       "docURL": "...",
       "version": "initial",
-      "description": "Muted, looping, playsinline background video with a poster; under reduced motion only the poster shows",
+      "description": "Muted, looping, playsinline background video with a poster; it starts on the client only when reduced motion is not requested, and has a pause button",
       "imageUrl": "",
       "primary": {
         "video": {
@@ -31,6 +31,15 @@
           "type": "Text",
           "config": {
             "label": "heading"
+          }
+        },
+        "heading_level": {
+          "type": "Select",
+          "config": {
+            "label": "heading level",
+            "placeholder": "",
+            "options": ["h1", "h2"],
+            "default_value": "h2"
           }
         },
         "anchor": {

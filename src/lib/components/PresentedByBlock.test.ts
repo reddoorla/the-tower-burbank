@@ -44,6 +44,46 @@ describe("PresentedByBlock", () => {
     expect(getByRole("img", { name: "Blackstone" })).toBeTruthy();
   });
 
+  it("names a linked logo that has no alt text after its link's host", () => {
+    const { getByRole } = render(PresentedByBlock, {
+      props: {
+        label: "presented by",
+        partners: [{ logo: logo("", 160, 63), link: web("https://www.blackstone.example/") }],
+      },
+    });
+    expect(getByRole("link", { name: "www.blackstone.example" }).getAttribute("href")).toBe(
+      "https://www.blackstone.example/",
+    );
+  });
+
+  it("names a linked logo that has no alt text and no web address", () => {
+    // A document link has no address in the model; the link is still named.
+    const { container } = render(PresentedByBlock, {
+      props: {
+        label: "presented by",
+        partners: [
+          {
+            logo: logo("", 160, 63),
+            link: {
+              link_type: "Document",
+              id: "doc",
+              type: "page",
+              tags: [],
+            } as unknown as LinkField,
+          },
+        ],
+      },
+    });
+    expect(container.querySelector("a")!.getAttribute("aria-label")).toBe("Partner website");
+  });
+
+  it("keeps a linked logo's own alt text as its name", () => {
+    const { getByRole } = render(PresentedByBlock, {
+      props: { label: "presented by", partners },
+    });
+    expect(getByRole("link", { name: "worthe" })).toBeTruthy();
+  });
+
   it("wraps a logo in a link only when its link is filled", () => {
     const { getByRole, getAllByRole } = render(PresentedByBlock, {
       props: { label: "presented by", partners },

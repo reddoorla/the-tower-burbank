@@ -4,7 +4,7 @@
   import { isFilled, type ImageField, type LinkField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
   import ContentBand from "$lib/components/ContentBand.svelte";
-  import { prefersReducedMotion } from "$lib/transitions";
+  import { reducedMotion } from "$lib/transitions";
 
   // Inline prop type: the generated Content types do not know this slice yet.
   type Props = {
@@ -16,6 +16,7 @@
         video?: LinkField;
         poster?: ImageField;
         heading?: string | null;
+        heading_level?: "h1" | "h2" | null;
         image_left?: ImageField;
         image_right?: ImageField;
       };
@@ -23,18 +24,54 @@
   };
   let { slice }: Props = $props();
 
-  // matchMedia does not exist during server render, so the reduced-motion
-  // check runs in onMount. When it is set the video is never mounted (it does
-  // not autoplay) and the poster stands in for it.
-  let reduced = $state(false);
+  // The video has no autoplay attribute, so the server HTML never starts it:
+  // the browser cannot know the visitor's motion preference until the page is
+  // running. The client starts it from onMount, only when reduced motion is
+  // not requested, and follows the preference for as long as the band is on
+  // the page (WCAG 2.2.2). The visitor can always pause it, and a resume on
+  // the preference changing never overrides a pause the visitor chose.
+  let videoEl: HTMLVideoElement | undefined = $state();
+  let playing = $state(false);
+  let pausedByVisitor = false;
+
+  function play() {
+    if (!videoEl) return;
+    playing = true;
+    // Promise.resolve: a browser that refuses playback rejects; the poster stays.
+    void Promise.resolve(videoEl.play()).catch(() => {
+      playing = false;
+    });
+  }
+  function pause() {
+    videoEl?.pause();
+    playing = false;
+  }
+  function toggle() {
+    if (playing) {
+      pausedByVisitor = true;
+      pause();
+    } else {
+      pausedByVisitor = false;
+      play();
+    }
+  }
+
   onMount(() => {
-    reduced = prefersReducedMotion();
+    // Subscribed, not sampled: the first call decides whether to start, and
+    // every later call follows the OS setting while the band is mounted.
+    return reducedMotion.subscribe((reduce) => {
+      if (reduce) pause();
+      else if (!pausedByVisitor) play();
+    });
   });
 
   let p = $derived(slice.primary);
   let videoUrl = $derived(isFilled.link(p.video) ? p.video.url : null);
   let posterUrl = $derived(isFilled.image(p.poster) ? p.poster.url : null);
   let hasHeading = $derived(!!p.heading?.trim());
+  // One h1 per page is the editor's call: FeatureSplit and this band both
+  // default to h2 (docs/band-set.md "Headings").
+  let headingTag = $derived(p.heading_level === "h1" ? "h1" : "h2");
 </script>
 
 {#if slice.variation === "photo_pair"}
@@ -83,20 +120,23 @@
     sliceType={slice.slice_type}
     variation={slice.variation}
     id={p.anchor || undefined}
-    sectionClass="relative isolate min-h-[90vh] overflow-hidden bg-black text-white"
+    sectionClass="relative isolate min-h-[90vh] overflow-hidden bg-ink text-white"
     contentClass="relative flex min-h-[90vh] w-full items-end"
   >
     {#snippet background()}
-      {#if videoUrl && !reduced}
+      {#if videoUrl}
         <video
+          bind:this={videoEl}
           src={videoUrl}
           poster={posterUrl ?? undefined}
           muted
-          autoplay
           loop
           playsinline
+          preload="metadata"
           aria-hidden={hasHeading ? undefined : "true"}
           class="absolute inset-0 h-full w-full object-cover"
+          onplay={() => (playing = true)}
+          onpause={() => (playing = false)}
         ></video>
       {:else if isFilled.image(p.poster)}
         <PrismicImage
@@ -109,15 +149,26 @@
         />
       {/if}
       {#if hasHeading}
-        <div class="absolute inset-0 bg-black/20" aria-hidden="true"></div>
+        <div class="absolute inset-0 bg-scrim/20" aria-hidden="true"></div>
       {/if}
     {/snippet}
     {#if hasHeading}
-      <h1
+      <svelte:element
+        this={headingTag}
         class="relative z-10 px-4 pb-10 text-[44px] leading-[60px] font-light md:px-[60px] md:pb-[60px]"
       >
         {p.heading}
-      </h1>
+      </svelte:element>
+    {/if}
+    {#if videoUrl}
+      <button
+        type="button"
+        class="absolute top-4 right-4 z-10 border border-white px-3 py-1 text-[14px] leading-[24px] tracking-[1.5px] text-white uppercase md:top-[30px] md:right-[30px]"
+        aria-label={playing ? "Pause background video" : "Play background video"}
+        onclick={toggle}
+      >
+        {playing ? "Pause" : "Play"}
+      </button>
     {/if}
   </ContentBand>
 {/if}

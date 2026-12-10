@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render } from "@testing-library/svelte";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { tick, type ComponentProps } from "svelte";
 import VideoHero from "./index.svelte";
 import mocks from "./mocks.json";
@@ -16,21 +16,50 @@ function withPrimary(slice: Slice, primary: Partial<Slice["primary"]>): Slice {
   return { ...slice, primary: { ...slice.primary, ...primary } };
 }
 
-function stubMatchMedia(matches: boolean) {
+// A matchMedia whose answer can change mid-test, and which delivers `change`
+// to the listeners the app registered, as a browser does when the OS setting
+// is toggled.
+function stubMatchMedia(initial: boolean) {
+  let matches = initial;
+  const listeners = new Set<(event: MediaQueryListEvent) => void>();
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
-    matches,
+    get matches() {
+      return matches;
+    },
     media: query,
     onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+    addEventListener: (type: string, fn: (event: MediaQueryListEvent) => void) => {
+      if (type === "change") listeners.add(fn);
+    },
+    removeEventListener: (type: string, fn: (event: MediaQueryListEvent) => void) => {
+      if (type === "change") listeners.delete(fn);
+    },
     addListener: vi.fn(),
     removeListener: vi.fn(),
     dispatchEvent: vi.fn(),
   })) as unknown as typeof window.matchMedia;
+  return {
+    change(next: boolean) {
+      matches = next;
+      for (const fn of [...listeners]) fn({ matches: next } as MediaQueryListEvent);
+    },
+  };
 }
+
+// jsdom has no media pipeline: play() and pause() are not implemented. Stub
+// them so the tests can see when the component asks for playback.
+let play: ReturnType<typeof vi.fn>;
+let pause: ReturnType<typeof vi.fn>;
+beforeEach(() => {
+  play = vi.fn().mockResolvedValue(undefined);
+  pause = vi.fn();
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play as never);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(pause as never);
+});
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   Reflect.deleteProperty(window, "matchMedia");
 });
 
@@ -51,28 +80,80 @@ describe("VideoHero default variation", () => {
     expect(container.querySelector("h1")).toBeNull();
   });
 
-  it("renders a filled heading as the hero h1, over an un-hidden video", () => {
+  it("renders a filled heading as an h2 by default", () => {
     const slice = withPrimary(mockFor("default"), { heading: "Above the rest" });
-    const { container, getByRole } = render(VideoHero, { props: { slice } });
-    expect(getByRole("heading", { level: 1, name: "Above the rest" })).toBeTruthy();
+    const { container, getByRole, queryByRole } = render(VideoHero, { props: { slice } });
+    expect(getByRole("heading", { level: 2, name: "Above the rest" })).toBeTruthy();
+    expect(queryByRole("heading", { level: 1 })).toBeNull();
     expect(container.querySelector("video")!.getAttribute("aria-hidden")).toBeNull();
   });
 
-  it("drops the video and shows the poster under reduced motion", async () => {
+  it("renders the heading as the page h1 when the editor picks h1", () => {
+    const slice = withPrimary(mockFor("default"), {
+      heading: "Above the rest",
+      heading_level: "h1",
+    });
+    const { getByRole, queryByRole } = render(VideoHero, { props: { slice } });
+    expect(getByRole("heading", { level: 1, name: "Above the rest" })).toBeTruthy();
+    expect(queryByRole("heading", { level: 2 })).toBeNull();
+  });
+
+  it("does not start the video when reduced motion is requested", async () => {
     stubMatchMedia(true);
     const { container } = render(VideoHero, { props: { slice: mockFor("default") } });
     await tick();
-    expect(container.querySelector("video")).toBeNull();
-    const poster = container.querySelector("img");
-    expect(poster).not.toBeNull();
-    expect(poster!.getAttribute("src")).toContain("mock.jpg");
+    expect(container.querySelector("video")).not.toBeNull();
+    expect(play).not.toHaveBeenCalled();
   });
 
-  it("keeps the video when the user has not asked for reduced motion", async () => {
+  it("starts the video when the user has not asked for reduced motion", async () => {
     stubMatchMedia(false);
     const { container } = render(VideoHero, { props: { slice: mockFor("default") } });
     await tick();
     expect(container.querySelector("video")).not.toBeNull();
+    expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("pauses the video when reduced motion is switched on mid-session", async () => {
+    const media = stubMatchMedia(false);
+    render(VideoHero, { props: { slice: mockFor("default") } });
+    await tick();
+    expect(play).toHaveBeenCalledTimes(1);
+    media.change(true);
+    expect(pause).toHaveBeenCalled();
+  });
+
+  it("resumes when reduced motion is switched off, unless the visitor paused it", async () => {
+    const media = stubMatchMedia(false);
+    const { getByRole } = render(VideoHero, { props: { slice: mockFor("default") } });
+    await tick();
+    media.change(true);
+    media.change(false);
+    expect(play).toHaveBeenCalledTimes(2);
+
+    await fireEvent.click(getByRole("button", { name: "Pause background video" }));
+    media.change(true);
+    media.change(false);
+    expect(play).toHaveBeenCalledTimes(2);
+  });
+
+  it("has a named pause button that toggles to play and back", async () => {
+    stubMatchMedia(false);
+    const { getByRole } = render(VideoHero, { props: { slice: mockFor("default") } });
+    await tick();
+    const pauseButton = getByRole("button", { name: "Pause background video" });
+    await fireEvent.click(pauseButton);
+    expect(pause).toHaveBeenCalledTimes(1);
+    const playButton = getByRole("button", { name: "Play background video" });
+    expect(playButton.textContent?.trim()).toBe("Play");
+    await fireEvent.click(playButton);
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(getByRole("button", { name: "Pause background video" })).toBeTruthy();
+  });
+
+  it("offers the pause button only when there is a video", () => {
+    const { queryByRole } = render(VideoHero, { props: { slice: mockFor("photo_pair") } });
+    expect(queryByRole("button")).toBeNull();
   });
 });
 

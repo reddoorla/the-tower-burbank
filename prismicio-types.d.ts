@@ -2463,6 +2463,17 @@ export interface VideoHeroSliceDefaultPrimary {
 	heading: prismic.KeyTextField;
 	
 	/**
+	 * heading level field in *VideoHero → Default → Primary*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: h2
+	 * - **API ID Path**: video_hero.default.primary.heading_level
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	heading_level: prismic.SelectField<"h1" | "h2", "filled">;
+	
+	/**
 	 * anchor field in *VideoHero → Default → Primary*
 	 *
 	 * - **Field Type**: Text
@@ -2477,7 +2488,7 @@ export interface VideoHeroSliceDefaultPrimary {
  * Default variation for VideoHero Slice
  *
  * - **API ID**: `default`
- * - **Description**: Muted, looping, playsinline background video with a poster; under reduced motion only the poster shows
+ * - **Description**: Muted, looping, playsinline background video with a poster; it starts on the client only when reduced motion is not requested, and has a pause button
  * - **Documentation**: https://prismic.io/docs/slices
  */
 export type VideoHeroSliceDefault = prismic.SharedSliceVariation<"default", Simplify<VideoHeroSliceDefaultPrimary>, never>;

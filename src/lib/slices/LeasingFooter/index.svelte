@@ -35,7 +35,20 @@
   const telHref = (value: string) => `tel:${value.replace(/\s+/g, "")}`;
   const mailHref = (value: string) => `mailto:${value.trim()}`;
 
-  const contacts = $derived((slice.primary.contacts ?? []).filter((c) => c.name));
+  // A contact with no name still shows its phone and email: only a contact
+  // with nothing at all is dropped.
+  const contacts = $derived(
+    (slice.primary.contacts ?? []).filter((c) => c.name || c.phone_display || c.email || c.license),
+  );
+  // A linked logo with no alt text would give the link no name: the link's host names it.
+  const linkName = (link: LinkField): string => {
+    const url = "url" in link && typeof link.url === "string" ? link.url : "";
+    try {
+      return new URL(url).host || "Property website";
+    } catch {
+      return "Property website";
+    }
+  };
   const hasLogo = $derived(isFilled.image(slice.primary.logo));
   const hasWithin = $derived(isFilled.image(slice.primary.within_logo));
   const withinLinked = $derived(isFilled.link(slice.primary.within_link));
@@ -83,11 +96,16 @@
       <div class="flex flex-col gap-8">
         {#each contacts as contact, i (i)}
           <address class="text-[16px] leading-[27px] font-light tracking-[0.5px] not-italic">
-            <p class="text-primary">{contact.name}</p>
+            {#if contact.name}
+              <p class="text-primary">{contact.name}</p>
+            {/if}
             {#if contact.phone_display}
               {#if contact.phone_href}
                 <p>
-                  <a class="text-secondary underline" href={telHref(contact.phone_href)}>
+                  <a
+                    class="inline-flex min-h-[24px] items-center text-secondary underline"
+                    href={telHref(contact.phone_href)}
+                  >
                     {contact.phone_display}
                   </a>
                 </p>
@@ -97,7 +115,10 @@
             {/if}
             {#if contact.email}
               <p>
-                <a class="text-secondary underline" href={mailHref(contact.email)}>
+                <a
+                  class="inline-flex min-h-[24px] items-center text-secondary underline"
+                  href={mailHref(contact.email)}
+                >
                   {contact.email}
                 </a>
               </p>
@@ -118,7 +139,13 @@
           {/if}
           {#if hasWithin}
             {#if withinLinked}
-              <PrismicLink field={slice.primary.within_link} class="inline-block">
+              <PrismicLink
+                field={slice.primary.within_link}
+                class="inline-flex min-h-[24px] items-center"
+                aria-label={slice.primary.within_logo.alt
+                  ? undefined
+                  : linkName(slice.primary.within_link)}
+              >
                 <PrismicImage
                   field={slice.primary.within_logo}
                   fallbackAlt=""

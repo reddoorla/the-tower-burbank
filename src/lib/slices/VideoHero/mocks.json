@@ -20,6 +20,7 @@
         "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
       },
       "heading": null,
+      "heading_level": "h2",
       "anchor": null
     },
     "items": []

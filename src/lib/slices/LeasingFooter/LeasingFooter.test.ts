@@ -23,6 +23,9 @@ const fromMock = (v: unknown): unknown => {
 
 const base = fromMock(mocks[0]) as { primary: Record<string, unknown> };
 const slice = { ...base, slice_type: "leasing_footer" } as never;
+// The same slice with some primary fields replaced.
+const withPrimary = (primary: Record<string, unknown>) =>
+  ({ ...base, slice_type: "leasing_footer", primary: { ...base.primary, ...primary } }) as never;
 
 describe("LeasingFooter slice", () => {
   it("renders a labelled section, not a second footer landmark", () => {
@@ -68,5 +71,37 @@ describe("LeasingFooter slice", () => {
     const within = getByRole("link", { name: "The Burbank Portfolio" });
     expect(within.getAttribute("href")).toBe("https://www.theburbankportfolio.com/");
     expect(getByRole("img", { name: "The Burbank Portfolio" })).toBeTruthy();
+  });
+
+  it("names a linked property logo that has no alt text after its link's host", () => {
+    const withinLogo = base.primary.within_logo as Record<string, unknown>;
+    const linked = withPrimary({
+      within_logo: { ...withinLogo, alt: "" },
+      within_link: { link_type: "Web", url: "https://www.theburbankportfolio.com/" },
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: linked } });
+    expect(getByRole("link", { name: "www.theburbankportfolio.com" })).toBeTruthy();
+  });
+
+  it("renders a contact's phone and email when the contact has no name", () => {
+    const nameless = withPrimary({
+      contacts: [
+        {
+          name: null,
+          phone_display: "213.555.0100",
+          phone_href: "213.555.0100",
+          email: "leasing@example.com",
+          license: null,
+        },
+      ],
+    });
+    const { getByRole, container } = render(LeasingFooter, { props: { slice: nameless } });
+    expect(getByRole("link", { name: "213.555.0100" }).getAttribute("href")).toBe(
+      "tel:213.555.0100",
+    );
+    expect(getByRole("link", { name: "leasing@example.com" }).getAttribute("href")).toBe(
+      "mailto:leasing@example.com",
+    );
+    expect(container.querySelectorAll("address")).toHaveLength(1);
   });
 });

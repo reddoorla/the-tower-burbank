@@ -19,6 +19,17 @@
   } = $props();
 
   const visible = $derived(partners.filter((p) => isFilled.image(p.logo)));
+
+  // A linked logo whose alt text is empty gives its link no name. The model
+  // has no partner name, so the link is named by the host it goes to.
+  const linkName = (link: LinkField): string => {
+    const url = "url" in link && typeof link.url === "string" ? link.url : "";
+    try {
+      return new URL(url).host || "Partner website";
+    } catch {
+      return "Partner website";
+    }
+  };
 </script>
 
 <div class="flex flex-col gap-6">
@@ -35,7 +46,11 @@
       {#each visible as partner, i (i)}
         <li>
           {#if isFilled.link(partner.link)}
-            <PrismicLink field={partner.link} class="inline-block">
+            <PrismicLink
+              field={partner.link}
+              class="inline-block"
+              aria-label={partner.logo.alt ? undefined : linkName(partner.link)}
+            >
               <PrismicImage
                 field={partner.logo}
                 fallbackAlt=""

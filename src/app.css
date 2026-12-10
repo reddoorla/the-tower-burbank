@@ -32,6 +32,10 @@
   --color-stone: #afada8;
   --color-stone-2: #adaba6;
   --color-tab: #919fad;
+  /* Ink and scrim: the black behind a full-bleed video and the dimming laid
+     over it. Named tokens, so a sister site's theme sets its own. */
+  --color-ink: #000000;
+  --color-scrim: #000000;
 
   /* Tailwind 4.3 writes 13 of its palette entries with a `none` hue — every
      neutral, zinc-50 and mauve-50, e.g. neutral-900 is `oklch(20.5% 0 none)`.
