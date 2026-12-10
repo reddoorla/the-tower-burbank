@@ -1,0 +1,27 @@
+{
+  "ref": "https://www.thetowerburbank.com",
+  "cand": "http://localhost:5173",
+  "matrix": [
+    1440,
+    834,
+    390
+  ],
+  "threshold": 0.1,
+  "maxHeightDelta": 0.05,
+  "refMark": "26c9ecb9-bc35-4562-8155-fadfee8df2b2",
+  "candMark": "_app/immutable",
+  "selfHosts": [
+    "the-tower-burbank.netlify.app"
+  ],
+  "pages": {
+    "home": {
+      "uid": "home",
+      "ref": "/",
+      "cand": "/dev/match/home",
+      "published": "/",
+      "anchors": [],
+      "spec": "home",
+      "group": "nav"
+    }
+  }
+}
