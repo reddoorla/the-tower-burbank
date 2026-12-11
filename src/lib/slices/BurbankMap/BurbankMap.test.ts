@@ -12,6 +12,7 @@ import {
   PORTFOLIO_BOUNDS,
   highlightPaint,
   layersFor,
+  mapPaint,
   type MapTabId,
 } from "./map-config";
 
@@ -126,6 +127,63 @@ describe("the map's text alternative and property list", () => {
       "listitem",
     );
     expect(items).toHaveLength(3);
+  });
+
+  it("names a link with no property name without a dangling colon", () => {
+    const unnamed = {
+      ...mocks[0],
+      primary: {
+        ...mocks[0].primary,
+        properties: [{ name: null, address: [], link: mocks[0].primary.properties[2].link }],
+      },
+    } as never;
+    const { getByRole } = render(BurbankMap, { props: { slice: unnamed } });
+    const link = getByRole("link", { name: /Visit Website/ });
+    expect(link.textContent?.trim()).toBe("Visit Website");
+  });
+});
+
+describe("the map's paint colours", () => {
+  // The theme's own values, read from the @theme block of app.css.
+  const theme = (() => {
+    const css = readFileSync(resolve("src/app.css"), "utf8");
+    const block = /@theme\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+    return Object.fromEntries(
+      [...block.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()]),
+    ) as Record<string, string>;
+  })();
+
+  it("has the theme tokens the map paints with", () => {
+    for (const token of [
+      "--color-primary",
+      "--color-secondary",
+      "--color-white",
+      "--color-light",
+    ]) {
+      expect(theme[token], token).toBeTruthy();
+    }
+  });
+
+  it("reads every paint colour from its own token, not from a literal", () => {
+    expect(mapPaint((name) => `value of ${name}`)).toEqual({
+      pin: "value of --color-primary",
+      own: "value of --color-secondary",
+      ring: "value of --color-white",
+      background: "value of --color-light",
+    });
+  });
+
+  it("paints the theme's own values", () => {
+    expect(mapPaint((name) => theme[name])).toEqual({
+      pin: theme["--color-primary"],
+      own: theme["--color-secondary"],
+      ring: theme["--color-white"],
+      background: theme["--color-light"],
+    });
+  });
+
+  it("refuses a missing token rather than painting a fallback colour", () => {
+    expect(() => mapPaint(() => "")).toThrow(/--color-/);
   });
 });
 

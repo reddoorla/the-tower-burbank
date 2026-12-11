@@ -82,3 +82,28 @@ export const PORTFOLIO_BOUNDS: [[number, number], [number, number]] = [
   [-118.3457323, 34.1524747],
   [-118.3308346, 34.192775],
 ];
+
+/** The theme tokens the map paints with. Every paint colour is one of these
+ *  tokens' values; there is no literal colour to fall back to. */
+export const MAP_PAINT_TOKENS = {
+  pin: "--color-primary",
+  own: "--color-secondary",
+  ring: "--color-white",
+  background: "--color-light",
+} as const;
+
+/** The map's paint colours, each read through `read` (the value of a theme
+ *  token). A token the theme does not set is an error: a literal would not
+ *  follow the theme, and a silent default hides the gap. */
+export function mapPaint(
+  read: (token: string) => string,
+): Record<keyof typeof MAP_PAINT_TOKENS, string> {
+  const out = {} as Record<keyof typeof MAP_PAINT_TOKENS, string>;
+  for (const key of Object.keys(MAP_PAINT_TOKENS) as (keyof typeof MAP_PAINT_TOKENS)[]) {
+    const token = MAP_PAINT_TOKENS[key];
+    const value = read(token).trim();
+    if (!value) throw new Error(`the map paints with ${token}, which the theme does not set`);
+    out[key] = value;
+  }
+  return out;
+}

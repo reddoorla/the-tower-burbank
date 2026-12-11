@@ -67,6 +67,17 @@ const decode = (s) =>
     .join("")
     .trim();
 
+/** The Document's own name: a <name> outside its Placemarks, Styles,
+ *  ExtendedData and descriptions, so it is found whatever order the tags come in. */
+function documentName(kml) {
+  const doc = /<Document\b[^>]*>([\s\S]*)<\/Document>/.exec(kml)?.[1] ?? "";
+  const own = doc.replace(
+    /<(Placemark|Style|StyleMap|ExtendedData|description)\b[^>]*>[\s\S]*?<\/\1>/g,
+    "",
+  );
+  return decode(/<name>([\s\S]*?)<\/name>/.exec(own)?.[1] ?? "");
+}
+
 /** The layer slug the map's tabs refer to, e.g. "Food and Drink" → "food-and-drink". */
 export const slugify = (name) =>
   name
@@ -78,11 +89,12 @@ export function kmlToGeoJson(kml) {
   // One KMZ is one layer. A whole-map export is a Document of Folders; merging
   // them would draw every folder under the map's title, so refuse it.
   if (/<Folder\b/.test(kml)) {
-    const title = decode(/<Document\b[^>]*>\s*<name>([\s\S]*?)<\/name>/.exec(kml)?.[1] ?? "");
-    throw new Error(`${title || "(unnamed)"}: contains a <Folder>; export one layer per file`);
+    throw new Error(
+      `${documentName(kml) || "(unnamed)"}: contains a <Folder>; export one layer per file`,
+    );
   }
-  // The layer's name is the Document's, whatever attributes its tag carries.
-  const layerName = decode(/<Document\b[^>]*>\s*<name>([\s\S]*?)<\/name>/.exec(kml)?.[1] ?? "");
+  // The layer's name is the Document's own name, whatever attributes or children it has.
+  const layerName = documentName(kml);
   if (!layerName) throw new Error("a layer has no name: its Document needs a <name>");
   const color = /<Style id="icon-\d+-([0-9A-F]{6})/.exec(kml)?.[1];
   const features = [];
@@ -92,15 +104,31 @@ export function kmlToGeoJson(kml) {
     const head = body.replace(/<description>[\s\S]*?<\/description>/g, "");
     const name = decode(/<name>([\s\S]*?)<\/name>/.exec(head)?.[1] ?? "");
     const description = /<description>([\s\S]*?)<\/description>/.exec(body);
-    const coords =
-      /<Point>\s*(?:<altitudeMode>[^<]*<\/altitudeMode>\s*)?<coordinates>\s*([^<]+?)\s*<\/coordinates>/.exec(
-        body,
-      );
+    // A Point may carry other elements (altitudeMode, extrude) before its coordinates.
+    const point = /<Point\b[^>]*>([\s\S]*?)<\/Point>/.exec(body);
+    const coords = point && /<coordinates>([\s\S]*?)<\/coordinates>/.exec(point[1]);
     if (!name) throw new Error(`${layerName}: a placemark has no name`);
-    if (!coords) throw new Error(`${layerName}: placemark "${name}" is not a Point`);
-    const [lng, lat] = coords[1].split(",").map(Number);
-    if (!Number.isFinite(lng) || !Number.isFinite(lat)) {
-      throw new Error(`${layerName}: placemark "${name}" has bad coordinates`);
+    if (!point) throw new Error(`${layerName}: placemark "${name}" is not a Point`);
+    // lng,lat[,alt]. An empty part is not 0 (Number("") is 0), and the ranges are the globe's.
+    const parts = (coords?.[1] ?? "")
+      .trim()
+      .split(",")
+      .map((part) => part.trim());
+    const [lng, lat] = parts.map(Number);
+    const valid =
+      (parts.length === 2 || parts.length === 3) &&
+      parts[0] !== "" &&
+      parts[1] !== "" &&
+      Number.isFinite(lng) &&
+      Number.isFinite(lat) &&
+      lng >= -180 &&
+      lng <= 180 &&
+      lat >= -90 &&
+      lat <= 90;
+    if (!valid) {
+      throw new Error(
+        `${layerName}: placemark "${name}" has bad coordinates "${(coords?.[1] ?? "").trim()}"`,
+      );
     }
     const properties = { name };
     if (description) properties.description = decode(description[1]);

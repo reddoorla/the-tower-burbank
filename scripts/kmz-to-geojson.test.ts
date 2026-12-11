@@ -136,4 +136,30 @@ describe("kmz-to-geojson", () => {
     ]);
     expect(readdirSync(out)).toContain("the-burbank-portfolio.geojson");
   });
+
+  // An empty part is not 0: Number("") is 0, so `-118.3,` would pin a
+  // placemark at latitude 0. Longitude is in [-180, 180], latitude in [-90, 90].
+  it.each([
+    ["an empty latitude", "-118.3,"],
+    ["an empty longitude", ",34.1"],
+    ["a longitude past 180", "-181,34.1"],
+    ["a latitude past 90", "-118.3,91"],
+  ])("refuses a placemark with %s", (_label, coords) => {
+    const kml = `<kml><Document><name>X</name><Placemark><name>Bad</name><Point><coordinates>${coords}</coordinates></Point></Placemark></Document></kml>`;
+    expect(() => kmlToGeoJson(kml)).toThrow(/bad coordinates/);
+  });
+
+  // KML allows other elements inside a Point, such as extrude; they are not an
+  // error, and the coordinates are still read.
+  it("accepts a Point with an extrude element before its coordinates", () => {
+    const kml = `<kml><Document><name>X</name><Placemark><name>A</name><Point><extrude>1</extrude><altitudeMode>clampToGround</altitudeMode><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(kmlToGeoJson(kml).features[0].geometry.coordinates).toEqual([-118.3, 34.1]);
+  });
+
+  // The Document's name is its own <name>, wherever it sits among the
+  // Document's other children (a description or a Style may come first).
+  it("reads the layer name when the Document's name is not its first child", () => {
+    const kml = `<kml><Document id="d1"><description>Notes</description><Style id="s1"><IconStyle/></Style><name>Hotels</name><Placemark><name>A</name><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(kmlToGeoJson(kml).name).toBe("Hotels");
+  });
 });

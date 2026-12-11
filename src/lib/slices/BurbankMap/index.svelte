@@ -18,6 +18,7 @@
     fallbackStyle,
     highlightPaint,
     layersFor,
+    mapPaint,
     type MapTabId,
   } from "./map-config";
 
@@ -67,8 +68,11 @@
   }
 
   function closePopup() {
+    // A popup that held focus takes it with it; the canvas keeps the keyboard user's place.
+    const held = popup?.getElement()?.contains(document.activeElement) ?? false;
     popup?.remove();
     popup = undefined;
+    if (held) map?.getCanvas().focus();
   }
 
   /** Show only the active tab's layers, and close a popup the tab hides.
@@ -138,11 +142,9 @@
           ]);
           if (cancelled || !container) return;
           maplibregl.setWorkerUrl(maplibreWorkerUrl);
+          // Every paint colour is a theme token's value (throws if one is unset).
           const css = getComputedStyle(container);
-          const pin = css.getPropertyValue("--color-primary").trim();
-          const own = css.getPropertyValue("--color-secondary").trim();
-          const ring = css.getPropertyValue("--color-white").trim() || "white";
-          const background = css.getPropertyValue("--color-light").trim() || "white";
+          const paint = mapPaint((token) => css.getPropertyValue(token));
           let created: MapLibreMap;
           try {
             created = new maplibregl.Map({
@@ -175,7 +177,7 @@
           created.on("error", () => {
             if (styleReady || fellBack) return;
             fellBack = true;
-            created.setStyle(fallbackStyle(background));
+            created.setStyle(fallbackStyle(paint.background));
           });
 
           function addLayers() {
@@ -187,9 +189,9 @@
                 type: "circle",
                 source: layer,
                 paint: {
-                  ...highlightPaint(slice.primary.highlight ?? "", pin, own),
+                  ...highlightPaint(slice.primary.highlight ?? "", paint.pin, paint.own),
                   "circle-stroke-width": 2,
-                  "circle-stroke-color": ring,
+                  "circle-stroke-color": paint.ring,
                 },
               });
               created.on("click", layer, (e) => {
@@ -245,7 +247,7 @@
       This browser cannot draw the map, which needs WebGL 2. The properties are listed below.
     </p>
   {:else if mounted}
-    <div bind:this={container} class="relative h-[600px] w-full bg-white"></div>
+    <div bind:this={container} data-map class="relative h-[600px] w-full bg-white"></div>
 
     <div role="group" aria-label="Show on the map" class="flex flex-wrap">
       {#each MAP_TABS as tab (tab.id)}
@@ -301,7 +303,7 @@
               field={property.link}
               class="inline-block min-h-6 text-[18px] leading-[28px] font-normal text-secondary underline"
             >
-              Visit Website<span class="sr-only">: {property.name}</span>
+              Visit Website{#if property.name}<span class="sr-only">: {property.name}</span>{/if}
             </PrismicLink>
           {/if}
         </li>
@@ -324,9 +326,16 @@
   /* The canvas is a Tab stop. The global focus outline falls outside it and
      the container clips that, so the ring is drawn inside the canvas's edge. */
   :global(.maplibregl-canvas:focus-visible),
-  :global(.maplibregl-ctrl button:focus-visible) {
+  :global(.maplibregl-ctrl button:focus-visible),
+  :global(.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button:focus-visible) {
     outline: 2px solid var(--color-primary);
     outline-offset: -3px;
     box-shadow: inset 0 0 0 1px var(--color-white);
+  }
+
+  /* MapLibre's hint is a 40% scrim, which leaves its light text at 2.85:1 over
+     the palest ground. The ink token at 70% keeps it at 4.5:1 or better. */
+  :global(.maplibregl-canvas-container > .maplibregl-cooperative-gesture-screen) {
+    background: color-mix(in srgb, var(--color-ink) 70%, transparent);
   }
 </style>
