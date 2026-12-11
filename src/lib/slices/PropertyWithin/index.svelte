@@ -5,6 +5,7 @@
   import { PrismicImage } from "@prismicio/svelte";
   import { isFilled, type ImageField, type LinkField, type RichTextField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
+  import { videoUrlOf } from "$lib/video-link";
 
   // Inline prop types keep this slice's contract readable; they mirror the
   // model.json fields (the generated Content types are not consulted here).
@@ -29,9 +30,9 @@
   let { slice }: Props = $props();
 
   const hasLogo = $derived(isFilled.image(slice.primary.logo));
-  const videoUrl = $derived(
-    slice.primary.video?.link_type === "Media" ? slice.primary.video.url : undefined,
-  );
+  // Only a link that is a video gets a <video> ($lib/video-link): a PDF or other
+  // media file in the field draws no player that can only fail.
+  const videoUrl = $derived(videoUrlOf(slice.primary.video) ?? undefined);
   const hasPoster = $derived(isFilled.image(slice.primary.poster));
   const captionsUrl = $derived(
     slice.primary.captions?.link_type === "Media" ? slice.primary.captions.url : undefined,

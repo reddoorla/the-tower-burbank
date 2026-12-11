@@ -33,14 +33,18 @@
   // The two phone numbers are separate fields on purpose: the visible number
   // and the number the link dials are not always the same, so neither is
   // derived from the other. The tel: value keeps only digits and a leading +,
-  // and an extension ("ext. 2", "x2") becomes RFC 3966's ;ext=2. An editor may
-  // paste the scheme too; strip it so the prefix is never doubled.
-  const telHref = (value: string) => {
+  // and an extension ("ext. 2", "Extension 2", "x2", "#2") becomes RFC 3966's
+  // ;ext=2. An editor may paste the scheme too; strip it so the prefix is never
+  // doubled. A field with no digits in its number ("Call for info") has nothing
+  // to dial, so it gives no link at all (null).
+  const telHref = (value: string): string | null => {
     const [main = "", ext = ""] = value
       .trim()
       .replace(/^tel:/i, "")
-      .split(/\s*(?:ext\.?|x)\s*(?=\d)/i);
+      .trim()
+      .split(/\s*(?:extension|ext\.?|x|#)\s*(?=\d)/i);
     const number = main.replace(/(?!^\+)\D/g, "");
+    if (!/\d/.test(number)) return null;
     const digits = ext.replace(/\D/g, "");
     return `tel:${number}${digits ? `;ext=${digits}` : ""}`;
   };
@@ -125,11 +129,12 @@
               <p class="text-primary">{contact.name}</p>
             {/if}
             {#if shownPhone(contact)}
-              {#if dialled(contact.phone_href)}
+              {@const dial = telHref(contact.phone_href ?? "")}
+              {#if dial}
                 <p>
                   <a
                     class="inline-flex min-h-[24px] items-center text-secondary underline"
-                    href={telHref(contact.phone_href ?? "")}
+                    href={dial}
                   >
                     {shownPhone(contact)}
                   </a>

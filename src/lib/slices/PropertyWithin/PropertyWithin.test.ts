@@ -81,6 +81,24 @@ describe("PropertyWithin slice", () => {
     expect(container.querySelector("video")).toBeNull();
   });
 
+  it("renders no video element when the media link is a PDF, not a film", () => {
+    const brochure = {
+      ...base,
+      slice_type: "property_within",
+      primary: {
+        ...base.primary,
+        video: {
+          link_type: "Media",
+          kind: "document",
+          name: "brochure.pdf",
+          url: "https://example.test/brochure.pdf",
+        },
+      },
+    } as never;
+    const { container } = render(PropertyWithin, { props: { slice: brochure } });
+    expect(container.querySelector("video")).toBeNull();
+  });
+
   it("renders no caption track when no captions file is given", () => {
     const { container } = render(PropertyWithin, { props: { slice } });
     expect(container.querySelector("video track")).toBeNull();

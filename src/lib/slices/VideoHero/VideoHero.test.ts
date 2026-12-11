@@ -189,6 +189,28 @@ describe("VideoHero photo_pair variation", () => {
     expect(imgs[1].getAttribute("loading")).toBe("eager");
   });
 
+  it("renders only the filled photo when the other is empty", () => {
+    const slice = withPrimary(mockFor("photo_pair"), { image_left: {} as never });
+    const { container } = render(VideoHero, { props: { slice } });
+    const imgs = container.querySelectorAll("img");
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0].getAttribute("alt")).toBe("The Tower seen from the street");
+    // No empty column is left behind for the missing photo: one column, one photo.
+    const columns = container.querySelector("section > div")!.children;
+    expect(columns).toHaveLength(1);
+    expect(columns[0].querySelector("img")).not.toBeNull();
+  });
+
+  it("renders nothing at all when neither photo is filled", () => {
+    const slice = withPrimary(mockFor("photo_pair"), {
+      image_left: {} as never,
+      image_right: {} as never,
+    });
+    const { container } = render(VideoHero, { props: { slice } });
+    expect(container.querySelector("section")).toBeNull();
+    expect(container.querySelector("img")).toBeNull();
+  });
+
   it("gives the first photo the high fetch priority", () => {
     const { container } = render(VideoHero, { props: { slice: mockFor("photo_pair") } });
     const imgs = container.querySelectorAll("img");

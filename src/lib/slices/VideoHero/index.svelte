@@ -71,6 +71,9 @@
   });
 
   let p = $derived(slice.primary);
+  let leftPhoto = $derived(isFilled.image(p.image_left));
+  let rightPhoto = $derived(isFilled.image(p.image_right));
+  let bothPhotos = $derived(leftPhoto && rightPhoto);
   // A non-video file in the field shows the poster instead ($lib/video-link).
   let videoUrl = $derived(videoUrlOf(p.video));
   let posterUrl = $derived(isFilled.image(p.poster) ? p.poster.url : null);
@@ -84,40 +87,44 @@
   <!-- Two photos, one per half at desktop and stacked below 768px. Both sit
        above the fold, so both load eagerly; the first gets the high fetch
        priority. The right photo is kept inside its own 90vh band (the live
-       page lets it spill 90px into the next band). -->
-  <ContentBand
-    sliceType={slice.slice_type}
-    variation={slice.variation}
-    id={p.anchor || undefined}
-    sectionClass="overflow-hidden"
-    contentClass="flex flex-col md:flex-row"
-  >
-    <div class="relative min-h-[90vh] w-full md:w-1/2">
-      {#if isFilled.image(p.image_left)}
-        <PrismicImage
-          field={p.image_left}
-          fallbackAlt=""
-          widths={cappedWidths(p.image_left)}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          loading="eager"
-          fetchpriority="high"
-          class="absolute inset-0 h-full w-full object-cover"
-        />
+       page lets it spill 90px into the next band). An empty photo leaves no
+       column behind: a lone photo takes the full width, and no photo at all
+       draws no band. -->
+  {#if leftPhoto || rightPhoto}
+    <ContentBand
+      sliceType={slice.slice_type}
+      variation={slice.variation}
+      id={p.anchor || undefined}
+      sectionClass="overflow-hidden"
+      contentClass="flex flex-col md:flex-row"
+    >
+      {#if leftPhoto}
+        <div class="relative min-h-[90vh] w-full {bothPhotos ? 'md:w-1/2' : ''}">
+          <PrismicImage
+            field={p.image_left}
+            fallbackAlt=""
+            widths={cappedWidths(p.image_left)}
+            sizes={bothPhotos ? "(min-width: 768px) 50vw, 100vw" : "100vw"}
+            loading="eager"
+            fetchpriority="high"
+            class="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
       {/if}
-    </div>
-    <div class="relative min-h-[90vh] w-full md:w-1/2">
-      {#if isFilled.image(p.image_right)}
-        <PrismicImage
-          field={p.image_right}
-          fallbackAlt=""
-          widths={cappedWidths(p.image_right)}
-          sizes="(min-width: 768px) 50vw, 100vw"
-          loading="eager"
-          class="absolute inset-0 h-full w-full object-cover"
-        />
+      {#if rightPhoto}
+        <div class="relative min-h-[90vh] w-full {bothPhotos ? 'md:w-1/2' : ''}">
+          <PrismicImage
+            field={p.image_right}
+            fallbackAlt=""
+            widths={cappedWidths(p.image_right)}
+            sizes={bothPhotos ? "(min-width: 768px) 50vw, 100vw" : "100vw"}
+            loading="eager"
+            class="absolute inset-0 h-full w-full object-cover"
+          />
+        </div>
       {/if}
-    </div>
-  </ContentBand>
+    </ContentBand>
+  {/if}
 {:else}
   <!-- A muted, looping, inline video with its poster. The video is always
        decorative (aria-hidden): the heading, when there is one, is the content,

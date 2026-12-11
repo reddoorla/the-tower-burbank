@@ -240,7 +240,7 @@
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass="bg-background"
-  contentClass="max-w-[1280px] px-[4%] pb-20"
+  contentClass="max-w-[1280px] px-4 md:px-[4%] pb-20"
 >
   {#if mounted && unsupported}
     <p class="py-6 text-[18px] leading-[28px] font-normal text-primary">

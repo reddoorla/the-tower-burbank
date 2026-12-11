@@ -211,6 +211,93 @@ describe("LeasingFooter slice", () => {
     );
   });
 
+  it("keeps a non-leading plus out of the dialled number", () => {
+    const inline = withPrimary({
+      contacts: [
+        {
+          name: "Todd Doney",
+          phone_display: "818+555-0102",
+          phone_href: "818+555-0102",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: inline } });
+    expect(getByRole("link", { name: "818+555-0102" }).getAttribute("href")).toBe("tel:8185550102");
+  });
+
+  it("renders no tel: link for a phone field with no digits, keeping the text", () => {
+    const words = withPrimary({
+      contacts: [
+        {
+          name: "Todd Doney",
+          phone_display: "Call for info",
+          phone_href: "Call for info",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByText, container } = render(LeasingFooter, { props: { slice: words } });
+    expect(getByText("Call for info")).toBeTruthy();
+    expect(container.querySelector('a[href^="tel:"]')).toBeNull();
+  });
+
+  it("writes an extension spelled out as ;ext=, not as digits run on", () => {
+    const spelled = withPrimary({
+      contacts: [
+        {
+          name: "Todd Doney",
+          phone_display: "818.555.1212 Extension 4",
+          phone_href: "818.555.1212 Extension 4",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: spelled } });
+    expect(getByRole("link", { name: "818.555.1212 Extension 4" }).getAttribute("href")).toBe(
+      "tel:8185551212;ext=4",
+    );
+  });
+
+  it("writes an extension given with a # as ;ext=", () => {
+    const hashed = withPrimary({
+      contacts: [
+        {
+          name: "Todd Doney",
+          phone_display: "818-555-1212 #4",
+          phone_href: "818-555-1212 #4",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: hashed } });
+    expect(getByRole("link", { name: "818-555-1212 #4" }).getAttribute("href")).toBe(
+      "tel:8185551212;ext=4",
+    );
+  });
+
+  it("keeps the plus of a number pasted after a tel: scheme with a space", () => {
+    const spaced = withPrimary({
+      contacts: [
+        {
+          name: "Todd Doney",
+          phone_display: "+1 818 555 1212",
+          phone_href: "tel: +1 818 555 1212",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: spaced } });
+    expect(getByRole("link", { name: "+1 818 555 1212" }).getAttribute("href")).toBe(
+      "tel:+18185551212",
+    );
+  });
+
   it("takes the region name from the team label, falling back to Leasing team", () => {
     const named = withPrimary({ team_label: "Sales Office" });
     const { getByRole, unmount } = render(LeasingFooter, { props: { slice: named } });

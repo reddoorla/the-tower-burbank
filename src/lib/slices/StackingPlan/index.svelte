@@ -34,14 +34,19 @@
   const statusText = (status: string | null | undefined): string =>
     status ? (statusLabels[status as Status] ?? status.replace(/_/g, " ")) : "";
 
-  // A floor with nothing in any of its fields is a blank row: it is left out.
+  // A floor with nothing in its floor, suite, area or note is a blank row, and is
+  // left out. Status does not count: Prismic fills it with a default ("available")
+  // on a row an editor has not touched, so it says nothing about the row.
   const floors = $derived(
     (slice.primary.floors ?? []).filter((f) =>
-      [f.floor, f.suite, f.square_feet, f.status, f.note].some((v) => (v ?? "").trim() !== ""),
+      [f.floor, f.suite, f.square_feet, f.note].some((v) => (v ?? "").trim() !== ""),
     ),
   );
   const caption = $derived(slice.primary.heading || "Stacking plan");
-  const titleId = $derived(`${slice.primary.anchor || "stacking-plan"}-title`);
+  // A generated id, unique per instance: two plans on one page must not share
+  // one, and an anchor with a space in it would break aria-labelledby.
+  const uid = $props.id();
+  const titleId = $derived(`${uid}-title`);
 </script>
 
 <!-- The stacking plan as a real table: floors top to bottom in the order the

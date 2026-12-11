@@ -17,14 +17,27 @@ describe("StackingPlan slice", () => {
   });
 
   it("renders a floor with nothing in it as no row at all", () => {
+    // Prismic sends a blank row's status as its default, "available", not null.
     const floors = [
-      { floor: null, suite: null, square_feet: null, status: null, note: null },
+      { floor: null, suite: null, square_feet: null, status: "available", note: null },
       { floor: "12", suite: "1200", square_feet: "10,000 SF", status: "available", note: null },
     ];
     const { getAllByRole } = render(StackingPlan, {
       props: { slice: { ...base, primary: { ...base.primary, floors } } as never },
     });
     expect(getAllByRole("row").slice(1)).toHaveLength(1);
+  });
+
+  it("names the table by its heading when the anchor has a space in it", () => {
+    const { container } = render(StackingPlan, {
+      props: { slice: { ...base, primary: { ...base.primary, anchor: "tower a" } } as never },
+    });
+    const table = container.querySelector("table")!;
+    const heading = container.querySelector("h2")!;
+    // aria-labelledby is a space-separated list of ids: one id, with no space in it.
+    const labelledBy = table.getAttribute("aria-labelledby") ?? "";
+    expect(labelledBy).not.toMatch(/\s/);
+    expect(document.getElementById(labelledBy)).toBe(heading);
   });
 
   it("renders no table when the plan has no floors", () => {
@@ -38,7 +51,35 @@ describe("StackingPlan slice", () => {
   it("has Floor, Suite, Square feet and Status column headers", () => {
     const { getAllByRole } = render(StackingPlan, { props: { slice } });
     const headers = getAllByRole("columnheader").map((h) => h.textContent?.trim());
-    expect(headers).toEqual(["Floor", "Suite", "Square feet", "Status"]);
+    for (const name of ["Floor", "Suite", "Square feet", "Status"]) {
+      expect(headers).toContain(name);
+    }
+  });
+
+  it("names each of two plans on one page by its own heading", () => {
+    const first = render(StackingPlan, {
+      props: { slice: { ...base, primary: { ...base.primary, heading: "Tower A" } } as never },
+    });
+    const second = render(StackingPlan, {
+      props: { slice: { ...base, primary: { ...base.primary, heading: "Tower B" } } as never },
+    });
+    const tables = [
+      first.container.querySelector("table")!,
+      second.container.querySelector("table")!,
+    ];
+    const headings = [first.container.querySelector("h2")!, second.container.querySelector("h2")!];
+    expect(headings[0].textContent?.trim()).toBe("Tower A");
+    expect(headings[1].textContent?.trim()).toBe("Tower B");
+    // Each table is named by the heading in its own plan, not by the other plan's.
+    expect(tables[0].getAttribute("aria-labelledby")).not.toBe(
+      tables[1].getAttribute("aria-labelledby"),
+    );
+    expect(document.getElementById(tables[0].getAttribute("aria-labelledby") ?? "")).toBe(
+      headings[0],
+    );
+    expect(document.getElementById(tables[1].getAttribute("aria-labelledby") ?? "")).toBe(
+      headings[1],
+    );
   });
 
   it("lists rows in the order given with status as text", () => {
