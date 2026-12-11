@@ -14,7 +14,7 @@ const withPrimary = (primary: Record<string, unknown>) =>
 describe("LeasingFooter slice", () => {
   it("renders a labelled section, not a second footer landmark", () => {
     const { getByRole, container } = render(LeasingFooter, { props: { slice } });
-    expect(getByRole("region", { name: "Leasing team" })).toBeTruthy();
+    expect(getByRole("region", { name: "Leasing Team" })).toBeTruthy();
     expect(container.querySelector("footer")).toBeNull();
   });
 
@@ -23,14 +23,12 @@ describe("LeasingFooter slice", () => {
     // The Todd Doney mismatch is the mock's own data: the shown number and the
     // dialled number are different and must both survive as written.
     const todd = getByRole("link", { name: "213.613.3330" });
-    expect(todd.getAttribute("href")).toBe("tel:213.593.1360");
+    expect(todd.getAttribute("href")).toBe("tel:2135931360");
   });
 
   it("renders a tel: link for a phone whose shown and dialled numbers agree", () => {
     const { getByRole } = render(LeasingFooter, { props: { slice } });
-    expect(getByRole("link", { name: "818.502.6707" }).getAttribute("href")).toBe(
-      "tel:818.502.6707",
-    );
+    expect(getByRole("link", { name: "818.502.6707" }).getAttribute("href")).toBe("tel:8185026707");
   });
 
   it("does not double a tel: or mailto: prefix that an editor pasted into the field", () => {
@@ -39,16 +37,14 @@ describe("LeasingFooter slice", () => {
         {
           name: null,
           phone_display: "213.555.0100",
-          phone_href: "tel:213.555.0100",
+          phone_href: "tel:2135550100",
           email: "mailto:leasing@example.com",
           license: null,
         },
       ],
     });
     const { getByRole } = render(LeasingFooter, { props: { slice: pasted } });
-    expect(getByRole("link", { name: "213.555.0100" }).getAttribute("href")).toBe(
-      "tel:213.555.0100",
-    );
+    expect(getByRole("link", { name: "213.555.0100" }).getAttribute("href")).toBe("tel:2135550100");
     expect(getByRole("link", { name: "leasing@example.com" }).getAttribute("href")).toBe(
       "mailto:leasing@example.com",
     );
@@ -101,9 +97,7 @@ describe("LeasingFooter slice", () => {
       ],
     });
     const { getByRole, container } = render(LeasingFooter, { props: { slice: nameless } });
-    expect(getByRole("link", { name: "213.555.0100" }).getAttribute("href")).toBe(
-      "tel:213.555.0100",
-    );
+    expect(getByRole("link", { name: "213.555.0100" }).getAttribute("href")).toBe("tel:2135550100");
     expect(getByRole("link", { name: "leasing@example.com" }).getAttribute("href")).toBe(
       "mailto:leasing@example.com",
     );
@@ -142,7 +136,7 @@ describe("LeasingFooter slice", () => {
     });
     const { getByRole, container } = render(LeasingFooter, { props: { slice: dialOnly } });
     const link = getByRole("link", { name: "213.555.0199" });
-    expect(link.getAttribute("href")).toBe("tel:213.555.0199");
+    expect(link.getAttribute("href")).toBe("tel:2135550199");
     expect(container.querySelectorAll("address")).toHaveLength(1);
   });
 
@@ -159,8 +153,71 @@ describe("LeasingFooter slice", () => {
       ],
     });
     const { getByRole } = render(LeasingFooter, { props: { slice: named } });
-    expect(getByRole("link", { name: "213.555.0199" }).getAttribute("href")).toBe(
-      "tel:213.555.0199",
+    expect(getByRole("link", { name: "213.555.0199" }).getAttribute("href")).toBe("tel:2135550199");
+  });
+
+  it("keeps the portfolio link when there is a label but no logo, on the label itself", () => {
+    const labelOnly = withPrimary({
+      within_logo: { ...(base.primary.within_logo as object), url: "", dimensions: undefined },
+      within_label: "A Property Within",
+      within_link: { link_type: "Web", url: "https://www.theburbankportfolio.com/" },
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: labelOnly } });
+    const link = getByRole("link", { name: "A Property Within" });
+    expect(link.getAttribute("href")).toBe("https://www.theburbankportfolio.com/");
+  });
+
+  it("drops a whitespace or bare-scheme email instead of rendering an empty mailto link", () => {
+    for (const email of ["  ", "mailto:"]) {
+      const { container, unmount } = render(LeasingFooter, {
+        props: {
+          slice: withPrimary({
+            contacts: [
+              { name: "Todd Doney", phone_display: "", phone_href: "", email, license: null },
+            ],
+          }),
+        },
+      });
+      expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
+      unmount();
+    }
+  });
+
+  it("writes a dialled extension as ;ext= and keeps only digits and a leading +", () => {
+    const ext = withPrimary({
+      contacts: [
+        {
+          name: "Todd Doney",
+          phone_display: "818.555.0100 ext. 2",
+          phone_href: "818.555.0100 ext. 2",
+          email: null,
+          license: null,
+        },
+        {
+          name: "Doug Marlow",
+          phone_display: "+1 818 555 0101",
+          phone_href: "+1 818 555 0101",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: ext } });
+    expect(getByRole("link", { name: "818.555.0100 ext. 2" }).getAttribute("href")).toBe(
+      "tel:8185550100;ext=2",
     );
+    expect(getByRole("link", { name: "+1 818 555 0101" }).getAttribute("href")).toBe(
+      "tel:+18185550101",
+    );
+  });
+
+  it("takes the region name from the team label, falling back to Leasing team", () => {
+    const named = withPrimary({ team_label: "Sales Office" });
+    const { getByRole, unmount } = render(LeasingFooter, { props: { slice: named } });
+    expect(getByRole("region", { name: "Sales Office" })).toBeTruthy();
+    unmount();
+    const unlabelled = withPrimary({ team_label: "" });
+    const { getByRole: byRole2 } = render(LeasingFooter, { props: { slice: unlabelled } });
+    expect(byRole2("region", { name: "Leasing team" })).toBeTruthy();
   });
 });

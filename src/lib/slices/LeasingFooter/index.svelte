@@ -32,11 +32,24 @@
 
   // The two phone numbers are separate fields on purpose: the visible number
   // and the number the link dials are not always the same, so neither is
-  // derived from the other. Only the tel: value loses its spaces.
-  // An editor may paste the scheme too; strip it so the prefix is never doubled.
-  const telHref = (value: string) =>
-    `tel:${value.trim().replace(/^tel:/i, "").replace(/\s+/g, "")}`;
-  const plainEmail = (value: string) => value.trim().replace(/^mailto:/i, "");
+  // derived from the other. The tel: value keeps only digits and a leading +,
+  // and an extension ("ext. 2", "x2") becomes RFC 3966's ;ext=2. An editor may
+  // paste the scheme too; strip it so the prefix is never doubled.
+  const telHref = (value: string) => {
+    const [main = "", ext = ""] = value
+      .trim()
+      .replace(/^tel:/i, "")
+      .split(/\s*(?:ext\.?|x)\s*(?=\d)/i);
+    const number = main.replace(/(?!^\+)\D/g, "");
+    const digits = ext.replace(/\D/g, "");
+    return `tel:${number}${digits ? `;ext=${digits}` : ""}`;
+  };
+  // An email that is blank once its mailto: scheme is removed is no address.
+  const plainEmail = (value: string) =>
+    value
+      .trim()
+      .replace(/^mailto:/i, "")
+      .trim();
   // The number as an editor would read it: the shown number, else the dialled one
   // with its tel: scheme taken off.
   const dialled = (value: string | null | undefined) =>
@@ -48,7 +61,9 @@
   // A contact with no name still shows its phone and email: only a contact
   // with nothing at all is dropped.
   const contacts = $derived(
-    (slice.primary.contacts ?? []).filter((c) => c.name || shownPhone(c) || c.email || c.license),
+    (slice.primary.contacts ?? []).filter(
+      (c) => c.name || shownPhone(c) || plainEmail(c.email ?? "") || c.license,
+    ),
   );
   // A linked logo with no alt text would give the link no name: the link's host names it.
   const linkName = (link: LinkField): string => {
@@ -67,7 +82,7 @@
 <!-- The leasing-team footer. The site layout already owns the <footer>
      landmark, so this is a labelled <section>, with each contact an <address>. -->
 <section
-  aria-label="Leasing team"
+  aria-label={slice.primary.team_label?.trim() || "Leasing team"}
   id={slice.primary.anchor || undefined}
   data-slice-type={slice.slice_type}
   data-slice-variation={slice.variation}
@@ -123,13 +138,13 @@
                 <p class="text-secondary">{shownPhone(contact)}</p>
               {/if}
             {/if}
-            {#if contact.email}
+            {#if plainEmail(contact.email ?? "")}
               <p>
                 <a
                   class="inline-flex min-h-[24px] items-center text-secondary underline"
-                  href={mailHref(contact.email)}
+                  href={mailHref(contact.email ?? "")}
                 >
-                  {plainEmail(contact.email)}
+                  {plainEmail(contact.email ?? "")}
                 </a>
               </p>
             {/if}
@@ -143,9 +158,21 @@
       {#if slice.primary.within_label || hasWithin}
         <div class="mt-[100px] flex flex-col gap-4">
           {#if slice.primary.within_label}
-            <p class="text-[16px] leading-[27px] font-light tracking-[0.5px] text-primary">
-              {slice.primary.within_label}
-            </p>
+            {#if withinLinked && !hasWithin}
+              <!-- With no logo, the label is the portfolio link itself. -->
+              <p class="text-[16px] leading-[27px] font-light tracking-[0.5px] text-primary">
+                <PrismicLink
+                  field={slice.primary.within_link}
+                  class="inline-flex min-h-[24px] items-center underline"
+                >
+                  {slice.primary.within_label}
+                </PrismicLink>
+              </p>
+            {:else}
+              <p class="text-[16px] leading-[27px] font-light tracking-[0.5px] text-primary">
+                {slice.primary.within_label}
+              </p>
+            {/if}
           {/if}
           {#if hasWithin}
             {#if withinLinked}

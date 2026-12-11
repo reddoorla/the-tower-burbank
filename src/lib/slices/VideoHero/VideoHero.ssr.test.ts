@@ -17,4 +17,10 @@ describe("VideoHero server render", () => {
     expect(startTag).toContain("poster=");
     expect(startTag).not.toMatch(/\sautoplay(?=[\s=>/])/);
   });
+
+  it("renders no Play button before the page runs, so with no JS it does nothing", () => {
+    const slice = mocks.find((m) => m.variation === "default");
+    const { body } = render(VideoHero, { props: { slice: slice as never } });
+    expect(body).not.toContain("background video");
+  });
 });

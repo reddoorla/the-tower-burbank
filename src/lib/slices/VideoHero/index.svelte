@@ -55,7 +55,12 @@
     }
   }
 
+  // The Play/Pause control is drawn only once the page runs: with no JS it
+  // would render as a button that does nothing.
+  let mounted = $state(false);
+
   onMount(() => {
+    mounted = true;
     // Subscribed, not sampled: the first call decides whether to start, and
     // every later call follows the OS setting while the band is mounted.
     return reducedMotion.subscribe((reduce) => {
@@ -65,7 +70,16 @@
   });
 
   let p = $derived(slice.primary);
-  let videoUrl = $derived(isFilled.link(p.video) ? p.video.url : null);
+  // A media link is a video only when it is one: by its kind, or by a video
+  // file extension (Prismic files an uploaded mp4 under kind "document"). Any
+  // other file in the field shows the poster instead.
+  const VIDEO_FILE = /\.(mp4|m4v|webm|ogv|mov)(?=$|[?#])/i;
+  let videoUrl = $derived.by(() => {
+    const link = p.video;
+    if (!link || !isFilled.link(link) || !("url" in link) || !link.url) return null;
+    const isVideo = ("kind" in link && link.kind === "video") || VIDEO_FILE.test(String(link.url));
+    return isVideo ? link.url : null;
+  });
   let posterUrl = $derived(isFilled.image(p.poster) ? p.poster.url : null);
   let hasHeading = $derived(!!p.heading?.trim());
   // One h1 per page is the editor's call: FeatureSplit and this band both
@@ -150,8 +164,10 @@
     {/snippet}
     {#if hasHeading}
       <!-- The heading's own dark layer: 70% ink at the bottom and 60% at the top
-           keeps white text at 5.9:1 or better over any footage, even white. -->
-      <div class="relative isolate z-10 w-full">
+           keeps white text at 5.9:1 or better over any footage, even white. The
+           heading keeps a 60px inset from the edge at tablet and up, so the band
+           is full-bleed (data-bleed, docs/design.md R1). -->
+      <div class="relative isolate z-10 w-full" data-bleed>
         <div
           class="absolute inset-0 -z-10 bg-linear-to-t from-ink/70 to-ink/60"
           aria-hidden="true"
@@ -164,7 +180,7 @@
         </svelte:element>
       </div>
     {/if}
-    {#if videoUrl}
+    {#if videoUrl && mounted}
       <button
         type="button"
         class="absolute top-4 right-4 z-10 border border-white bg-ink/60 px-3 py-1 text-[14px] leading-[24px] tracking-[1.5px] text-white uppercase focus-visible:shadow-[0_0_0_4px_var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-white md:top-[30px] md:right-[30px]"

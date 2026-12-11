@@ -216,4 +216,27 @@ describe("VideoHero anchor", () => {
     expect(scrim).not.toBeNull();
     expect(scrim).not.toBe(getByRole("heading"));
   });
+
+  it("shows the poster, not a video, when the media link is not a video file", () => {
+    const base = mockFor("default");
+    const pdf = withPrimary(base, {
+      video: {
+        link_type: "Media",
+        kind: "document",
+        name: "brochure.pdf",
+        url: "https://the-tower-burbank.cdn.prismic.io/mock/brochure.pdf",
+      } as never,
+    });
+    const { container } = render(VideoHero, { props: { slice: pdf } });
+    expect(container.querySelector("video")).toBeNull();
+    expect(container.querySelector("img")).not.toBeNull();
+    expect(container.querySelector("button")).toBeNull();
+  });
+
+  it("renders the Play button only once the page is running, never as a dead control", () => {
+    const { queryByRole } = render(VideoHero, { props: { slice: mockFor("default") } });
+    // testing-library mounts the component, so the button is there after mount
+    // (labelled Play or Pause, depending on whether the video has started).
+    expect(queryByRole("button", { name: /background video$/ })).not.toBeNull();
+  });
 });
