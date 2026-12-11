@@ -4,6 +4,7 @@
   import { isFilled, type ImageField, type LinkField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
   import ContentBand from "$lib/components/ContentBand.svelte";
+  import { videoUrlOf } from "$lib/video-link";
   import { reducedMotion } from "$lib/transitions";
 
   type Props = {
@@ -70,16 +71,8 @@
   });
 
   let p = $derived(slice.primary);
-  // A media link is a video only when it is one: by its kind, or by a video
-  // file extension (Prismic files an uploaded mp4 under kind "document"). Any
-  // other file in the field shows the poster instead.
-  const VIDEO_FILE = /\.(mp4|m4v|webm|ogv|mov)(?=$|[?#])/i;
-  let videoUrl = $derived.by(() => {
-    const link = p.video;
-    if (!link || !isFilled.link(link) || !("url" in link) || !link.url) return null;
-    const isVideo = ("kind" in link && link.kind === "video") || VIDEO_FILE.test(String(link.url));
-    return isVideo ? link.url : null;
-  });
+  // A non-video file in the field shows the poster instead ($lib/video-link).
+  let videoUrl = $derived(videoUrlOf(p.video));
   let posterUrl = $derived(isFilled.image(p.poster) ? p.poster.url : null);
   let hasHeading = $derived(!!p.heading?.trim());
   // One h1 per page is the editor's call: FeatureSplit and this band both
