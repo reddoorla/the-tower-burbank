@@ -1,6 +1,7 @@
 import { describe, expect, it, afterEach, vi } from "vitest";
 import { createExpression } from "@maplibre/maplibre-gl-style-spec";
 import { render, cleanup, fireEvent, within, waitFor } from "@testing-library/svelte";
+import { tick } from "svelte";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import BurbankMap from "./index.svelte";
@@ -24,10 +25,33 @@ const layerFile = (slug: string) =>
   };
 
 describe("BurbankMap slice", () => {
-  it("names the map region and lands the anchor on the section", () => {
-    const { container, getByRole } = render(BurbankMap, { props: { slice } });
-    expect(getByRole("region", { name: /Burbank Portfolio/ })).toBeTruthy();
+  it("lands the anchor on the section", () => {
+    const { container } = render(BurbankMap, { props: { slice } });
     expect(container.querySelector("section#contact")).not.toBeNull();
+  });
+
+  // A document link the page loader could not resolve is "filled" but has no
+  // url; PrismicLink would render it as <a href="">. The property stays, its
+  // link does not.
+  it("renders no link for a document link the loader could not resolve", async () => {
+    const broken = {
+      ...mocks[0],
+      primary: {
+        ...mocks[0].primary,
+        properties: [
+          {
+            name: "Gone",
+            address: [],
+            link: { link_type: "Document", id: "x", type: "page", uid: "gone", isBroken: true },
+          },
+        ],
+      },
+    } as never;
+    const { getByRole } = render(BurbankMap, { props: { slice: broken } });
+    await tick();
+    const list = getByRole("list", { name: "Properties on this map" });
+    expect(within(list).getByRole("heading", { level: 3 }).textContent?.trim()).toBe("Gone");
+    expect(list.querySelectorAll("a")).toHaveLength(0);
   });
 
   it("lists every property with its address lines and a named website link", () => {
@@ -46,6 +70,7 @@ describe("BurbankMap slice", () => {
 
   it("starts on the portfolio tab, and a click moves the one active tab", async () => {
     const { getByRole } = render(BurbankMap, { props: { slice } });
+    await tick();
     const portfolio = getByRole("button", { name: /The Burbank Portfolio/ });
     const dining = getByRole("button", { name: /Retail And Dining/ });
     expect(portfolio.getAttribute("aria-pressed")).toBe("true");
@@ -69,6 +94,7 @@ describe("the map's text alternative and property list", () => {
   it("lists the active tab's placemark names as text, and the list follows the tab", async () => {
     serveLayers();
     const { getByRole, findByText } = render(BurbankMap, { props: { slice } });
+    await tick();
     const portfolioNames = layerFile("the-burbank-portfolio").features.map(
       (f) => f.properties.name,
     );

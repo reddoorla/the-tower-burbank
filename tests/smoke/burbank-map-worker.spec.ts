@@ -20,10 +20,9 @@ test(
       return url.search === "" && /maplibre-gl-worker[^/]*\.mjs$/.test(url.pathname);
     });
     await page.goto("/dev/bands");
-    await page
-      .getByRole("region", { name: /Burbank Portfolio/ })
-      .first()
-      .scrollIntoViewIfNeeded();
+    // The map is made only after the page runs, and the browser names it only
+    // once it exists, so the tabs below it are what scrolls the load to start.
+    await page.getByRole("group", { name: "Show on the map" }).scrollIntoViewIfNeeded();
     const response = await worker;
     expect(response.status(), response.url()).toBe(200);
     // A 200 alone proves little: a dev server's SPA fallback answers any unknown

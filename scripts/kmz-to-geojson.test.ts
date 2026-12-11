@@ -71,6 +71,49 @@ describe("kmz-to-geojson", () => {
     expect(kmlToGeoJson(kml).features[0].properties.name).toBe("Caf\u00e9 &amp; A &amp; B");
   });
 
+  // A My Maps export names its Document with an attribute (`<Document id="d1">`)
+  // and then the layer name is taken as "". The layer name must be read from
+  // any Document tag, and an empty name must stop the conversion, not write a
+  // file called ".geojson".
+  it("reads the layer name from a Document tag that carries an attribute", () => {
+    const kml = `<kml><Document id="d1"><name>Hotels</name><Placemark><name>A</name><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(kmlToGeoJson(kml).name).toBe("Hotels");
+  });
+
+  it("refuses a layer with no name rather than writing an unnamed file", () => {
+    const kml = `<kml><Document><name>   </name><Placemark><name>A</name><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(() => kmlToGeoJson(kml)).toThrow(/no name/);
+  });
+
+  // A whole-map export is a Document of Folders, one layer per Folder. Merging
+  // them into one layer would draw every folder under the map's title, so the
+  // converter refuses it and names the problem.
+  it("refuses a whole-map export with folders rather than merging them into one layer", () => {
+    const kml = `<kml><Document><name>My Map</name><Folder><name>Hotels</name><Placemark><name>A</name><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Folder></Document></kml>`;
+    expect(() => kmlToGeoJson(kml)).toThrow(/Folder/);
+  });
+
+  // A Point may carry altitudeMode before its coordinates; KML allows it.
+  it("accepts a Point whose altitudeMode comes before its coordinates", () => {
+    const kml = `<kml><Document><name>X</name><Placemark><name>A</name><Point><altitudeMode>clampToGround</altitudeMode><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    const fc = kmlToGeoJson(kml);
+    expect(fc.features[0].geometry.coordinates).toEqual([-118.3, 34.1]);
+  });
+
+  // A <name> inside a description's CDATA is description text, not the
+  // placemark's name, whichever comes first in the placemark.
+  it("takes the placemark's own name, not a <name> quoted inside its description", () => {
+    const kml = `<kml><Document><name>X</name><Placemark><description><![CDATA[<name>Wrong</name>]]></description><name>Right</name><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(kmlToGeoJson(kml).features[0].properties.name).toBe("Right");
+  });
+
+  // An unnamed placemark would be a feature with name "", a blank label on the
+  // map and an empty list item. Refuse it, naming the layer.
+  it("refuses a placemark with no name, naming its layer", () => {
+    const kml = `<kml><Document><name>Hotels</name><Placemark><Point><coordinates>-118.3,34.1,0</coordinates></Point></Placemark></Document></kml>`;
+    expect(() => kmlToGeoJson(kml)).toThrow(/Hotels.*no name/);
+  });
+
   it("refuses a placemark whose coordinates are not numbers", () => {
     const kml = `<kml><Document><name>X</name><Placemark><name>Bad</name><Point><coordinates>abc,34.1,0</coordinates></Point></Placemark></Document></kml>`;
     expect(() => kmlToGeoJson(kml)).toThrow(/bad coordinates/);

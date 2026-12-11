@@ -75,13 +75,28 @@ export const slugify = (name) =>
     .replace(/^-|-$/g, "");
 
 export function kmlToGeoJson(kml) {
-  const layerName = decode(/<Document>\s*<name>([\s\S]*?)<\/name>/.exec(kml)?.[1] ?? "");
+  // One KMZ is one layer. A whole-map export is a Document of Folders; merging
+  // them would draw every folder under the map's title, so refuse it.
+  if (/<Folder\b/.test(kml)) {
+    const title = decode(/<Document\b[^>]*>\s*<name>([\s\S]*?)<\/name>/.exec(kml)?.[1] ?? "");
+    throw new Error(`${title || "(unnamed)"}: contains a <Folder>; export one layer per file`);
+  }
+  // The layer's name is the Document's, whatever attributes its tag carries.
+  const layerName = decode(/<Document\b[^>]*>\s*<name>([\s\S]*?)<\/name>/.exec(kml)?.[1] ?? "");
+  if (!layerName) throw new Error("a layer has no name: its Document needs a <name>");
   const color = /<Style id="icon-\d+-([0-9A-F]{6})/.exec(kml)?.[1];
   const features = [];
   for (const [, body] of kml.matchAll(/<Placemark\b[^>]*>([\s\S]*?)<\/Placemark>/g)) {
-    const name = decode(/<name>([\s\S]*?)<\/name>/.exec(body)?.[1] ?? "");
+    // A <name> quoted inside a description is text: look for the placemark's
+    // own name with descriptions removed.
+    const head = body.replace(/<description>[\s\S]*?<\/description>/g, "");
+    const name = decode(/<name>([\s\S]*?)<\/name>/.exec(head)?.[1] ?? "");
     const description = /<description>([\s\S]*?)<\/description>/.exec(body);
-    const coords = /<Point>\s*<coordinates>\s*([^<]+?)\s*<\/coordinates>/.exec(body);
+    const coords =
+      /<Point>\s*(?:<altitudeMode>[^<]*<\/altitudeMode>\s*)?<coordinates>\s*([^<]+?)\s*<\/coordinates>/.exec(
+        body,
+      );
+    if (!name) throw new Error(`${layerName}: a placemark has no name`);
     if (!coords) throw new Error(`${layerName}: placemark "${name}" is not a Point`);
     const [lng, lat] = coords[1].split(",").map(Number);
     if (!Number.isFinite(lng) || !Number.isFinite(lat)) {
