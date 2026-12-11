@@ -50,4 +50,9 @@ describe("SectionTitle", () => {
     const { queryByRole } = render(SectionTitle, { props: { slice } });
     expect(queryByRole("heading")).toBeNull();
   });
+  it("renders no heading element when the heading is only whitespace", () => {
+    const slice = withPrimary(mockAt(0), { heading: "   " });
+    const { queryByRole } = render(SectionTitle, { props: { slice } });
+    expect(queryByRole("heading")).toBeNull();
+  });
 });

@@ -4,6 +4,7 @@
   import { PrismicImage, PrismicLink } from "@prismicio/svelte";
   import { isFilled, type ImageField, type LinkField, type RichTextField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
+  import { linkHasAddress } from "$lib/link-has-address";
 
   // Inline prop types keep this slice's contract readable; they mirror the
   // model.json fields (the generated Content types are not consulted here).
@@ -77,7 +78,7 @@
         {#if card.square_feet}
           <p class="mt-2 text-[18px] leading-[28px] font-light text-primary">{card.square_feet}</p>
         {/if}
-        {#if isFilled.link(card.link)}
+        {#if linkHasAddress(card.link)}
           <PrismicLink
             field={card.link}
             class="mt-4 inline-block text-[18px] leading-[28px] font-light text-secondary underline"

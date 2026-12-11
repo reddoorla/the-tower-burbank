@@ -32,11 +32,14 @@
   // "Contiguous to 38,500" qualifies AVAILABLE), so it becomes a second <dd>
   // in that group: a <dl> group without a <dt> is invalid. A leading
   // unlabelled figure has nothing to continue and renders as a paragraph.
+  // A figure with no value is left out whole: a term with no description is an
+  // empty <dt>, and a value-less description is an empty <dd>.
   const figureGroups = $derived(
     (slice.primary.figures ?? []).reduce<{ label: string; values: string[] }[]>((groups, f) => {
-      const value = f.value ?? "";
-      if (!value && !f.label) return groups;
-      if (f.label || groups.length === 0) groups.push({ label: f.label ?? "", values: [value] });
+      const value = (f.value ?? "").trim();
+      if (!value) return groups;
+      const label = (f.label ?? "").trim();
+      if (label || groups.length === 0) groups.push({ label, values: [value] });
       else groups[groups.length - 1].values.push(value);
       return groups;
     }, []),
@@ -50,12 +53,15 @@
   sectionClass={ground}
   contentClass="grid w-full md:grid-cols-2"
 >
-  <div use:animateIn class="px-4 py-16 md:py-20 md:pl-[86px] md:pr-[87px]">
-    {#if slice.primary.heading}
+  <div
+    use:animateIn
+    class="px-4 py-16 md:py-20 md:pr-[clamp(24px,calc(6.25vw-4px),87px)] md:pl-[clamp(24px,calc(6.25vw-4px),86px)]"
+  >
+    {#if slice.primary.heading?.trim()}
       <h2
         class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
       >
-        {slice.primary.heading}
+        {slice.primary.heading?.trim()}
       </h2>
     {/if}
     <img

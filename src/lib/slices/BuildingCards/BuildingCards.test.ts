@@ -51,4 +51,32 @@ describe("BuildingCards slice", () => {
     const { getByText } = render(BuildingCards, { props: { slice: withSf } });
     expect(getByText("120,000 SF")).toBeTruthy();
   });
+  it("renders no link for a building whose document link is broken", () => {
+    const broken = {
+      ...base,
+      primary: {
+        ...base.primary,
+        cards: [
+          {
+            ...(base.primary.cards as object[])[0],
+            link: { link_type: "Document", id: "x", type: "page", uid: "gone", isBroken: true },
+          },
+        ],
+      },
+    } as never;
+    const { queryByRole, container, getByRole } = render(BuildingCards, {
+      props: { slice: broken },
+    });
+    expect(queryByRole("link", { name: /View building/ })).toBeNull();
+    expect(container.querySelector('a[href=""]')).toBeNull();
+    // The card itself still shows its building.
+    expect(getByRole("heading", { level: 3, name: "The Pinnacle I" })).toBeTruthy();
+  });
+
+  it("renders each card photo with its Prismic alt text", () => {
+    const alt = (base.primary.cards as { image: { alt: string } }[])[0].image.alt;
+    expect(alt).toBeTruthy();
+    const { getByAltText } = render(BuildingCards, { props: { slice } });
+    expect(getByAltText(alt)).toBeTruthy();
+  });
 });

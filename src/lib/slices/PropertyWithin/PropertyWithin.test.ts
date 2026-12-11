@@ -108,4 +108,25 @@ describe("PropertyWithin slice", () => {
     expect(section).not.toBeNull();
     expect(section!.id).toBe("property");
   });
+  it("renders with no video field at all, without throwing", () => {
+    const noVideo = {
+      ...base,
+      slice_type: "property_within",
+      primary: { ...base.primary, video: undefined },
+    } as never;
+    const { container } = render(PropertyWithin, { props: { slice: noVideo } });
+    expect(container.querySelector("video")).toBeNull();
+  });
+
+  it("renders the outlined property logo with its Prismic alt text", () => {
+    const alt = (base.primary.logo as { alt: string }).alt;
+    expect(alt).toBeTruthy();
+    const { getByRole } = render(PropertyWithin, { props: { slice } });
+    expect(getByRole("img", { name: alt })).toBeTruthy();
+  });
+
+  it("serves its mock film from this site, so the fixture page needs no third-party host", () => {
+    const src = (base.primary.video as { url: string }).url;
+    expect(src.startsWith("/")).toBe(true);
+  });
 });

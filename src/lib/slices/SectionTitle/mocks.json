@@ -17,7 +17,7 @@
     "slice_label": null,
     "variation": "default",
     "primary": {
-      "anchor": "contact",
+      "anchor": "contact-title",
       "heading": "COME BE A PART OF IT.",
       "show_rule": false,
       "height": "tall",

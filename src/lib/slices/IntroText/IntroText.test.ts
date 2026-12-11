@@ -45,4 +45,9 @@ describe("IntroText", () => {
     const { container } = render(IntroText, { props: { slice } });
     expect(container.querySelector("section")!.id).toBe("intro");
   });
+  it("renders without throwing when the body field is missing", () => {
+    const slice = withPrimary(mockAt(0), { body: undefined as never });
+    const { getByAltText } = render(IntroText, { props: { slice } });
+    expect(getByAltText("The Tower logo")).toBeTruthy();
+  });
 });

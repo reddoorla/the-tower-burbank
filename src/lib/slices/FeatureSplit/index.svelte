@@ -12,7 +12,7 @@
       primary: {
         anchor?: string | null;
         eyebrow?: string | null;
-        eyebrow_level?: "h1" | "h2" | null;
+        eyebrow_level?: "h1" | "none" | null;
         show_rule?: boolean | null;
         heading?: { type: string; text: string }[] | null;
         heading_size?: "large" | "xlarge" | null;
@@ -29,7 +29,9 @@
   let hasHeading = $derived((p.heading ?? []).some((block) => block.text.trim() !== ""));
   let imageRight = $derived(p.image_side !== "left");
   let xlarge = $derived(p.heading_size === "xlarge");
-  let eyebrowTag = $derived(p.eyebrow_level === "h1" ? "h1" : "h2");
+  // The eyebrow is a paragraph unless the editor makes it the page h1: a heading
+  // with no words of its own would otherwise come before the real h2.
+  let eyebrowTag = $derived(p.eyebrow_level === "h1" ? "h1" : "p");
   // White text sits on these grounds, so they are the `-ink` variants: the light
   // end is stone-deep, not stone (app.css; ground-contrast.test.ts gates them).
   let groundClass = $derived(

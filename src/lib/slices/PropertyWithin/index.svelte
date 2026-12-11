@@ -16,7 +16,7 @@
         anchor?: string | null;
         eyebrow?: string | null;
         logo: ImageField;
-        video: LinkField;
+        video?: LinkField;
         captions?: LinkField;
         poster?: ImageField;
         video_title?: string | null;
@@ -30,7 +30,7 @@
 
   const hasLogo = $derived(isFilled.image(slice.primary.logo));
   const videoUrl = $derived(
-    slice.primary.video.link_type === "Media" ? slice.primary.video.url : undefined,
+    slice.primary.video?.link_type === "Media" ? slice.primary.video.url : undefined,
   );
   const hasPoster = $derived(isFilled.image(slice.primary.poster));
   const captionsUrl = $derived(

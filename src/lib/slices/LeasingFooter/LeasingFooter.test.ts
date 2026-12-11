@@ -109,4 +109,58 @@ describe("LeasingFooter slice", () => {
     );
     expect(container.querySelectorAll("address")).toHaveLength(1);
   });
+  it("renders the property logo without a link when its document link is broken", () => {
+    const broken = withPrimary({
+      within_link: { link_type: "Document", id: "x", type: "page", uid: "gone", isBroken: true },
+    });
+    const { getByRole, queryByRole, container } = render(LeasingFooter, {
+      props: { slice: broken },
+    });
+    expect(getByRole("img", { name: "The Burbank Portfolio" })).toBeTruthy();
+    expect(queryByRole("link", { name: "The Burbank Portfolio" })).toBeNull();
+    expect(container.querySelector('a[href=""]')).toBeNull();
+  });
+
+  it("renders the top logo with its Prismic alt text", () => {
+    const { getByRole } = render(LeasingFooter, { props: { slice } });
+    const alt = (base.primary.logo as { alt: string }).alt;
+    expect(alt).toBeTruthy();
+    expect(getByRole("img", { name: alt })).toBeTruthy();
+  });
+
+  it("keeps a contact whose only detail is the dialled number, showing it cleaned as the text", () => {
+    const dialOnly = withPrimary({
+      contacts: [
+        {
+          name: null,
+          phone_display: "",
+          phone_href: "tel: 213.555.0199",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByRole, container } = render(LeasingFooter, { props: { slice: dialOnly } });
+    const link = getByRole("link", { name: "213.555.0199" });
+    expect(link.getAttribute("href")).toBe("tel:213.555.0199");
+    expect(container.querySelectorAll("address")).toHaveLength(1);
+  });
+
+  it("shows the dialled number as the text when a named contact has no display number", () => {
+    const named = withPrimary({
+      contacts: [
+        {
+          name: "Doug Marlow",
+          phone_display: "",
+          phone_href: "213.555.0199",
+          email: null,
+          license: null,
+        },
+      ],
+    });
+    const { getByRole } = render(LeasingFooter, { props: { slice: named } });
+    expect(getByRole("link", { name: "213.555.0199" }).getAttribute("href")).toBe(
+      "tel:213.555.0199",
+    );
+  });
 });

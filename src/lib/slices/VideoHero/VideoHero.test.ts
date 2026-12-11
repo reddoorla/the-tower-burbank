@@ -203,4 +203,17 @@ describe("VideoHero anchor", () => {
     const { container } = render(VideoHero, { props: { slice } });
     expect(container.querySelector("section")!.id).toBe("vision");
   });
+  it("gives the default variation a heading, so the shipped mock exercises the heading scrim", () => {
+    const { getByRole } = render(VideoHero, { props: { slice: mockFor("default") } });
+    expect(getByRole("heading")).toBeTruthy();
+  });
+
+  it("puts the scrim behind the heading block itself, so the text sits on its own dark layer", () => {
+    const slice = withPrimary(mockFor("default"), { heading: "Above the rest" });
+    const { getByRole } = render(VideoHero, { props: { slice } });
+    const block = getByRole("heading").parentElement!;
+    const scrim = block.querySelector(':scope > [aria-hidden="true"]');
+    expect(scrim).not.toBeNull();
+    expect(scrim).not.toBe(getByRole("heading"));
+  });
 });

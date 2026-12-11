@@ -29,7 +29,7 @@
     "primary": {
       "anchor": null,
       "eyebrow": null,
-      "eyebrow_level": "h2",
+      "eyebrow_level": "none",
       "show_rule": false,
       "heading": [
         {

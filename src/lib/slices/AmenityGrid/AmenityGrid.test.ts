@@ -87,4 +87,36 @@ describe("AmenityGrid slice", () => {
     const labels = getAllByRole("heading", { level: 3 }).map((h) => h.textContent?.trim());
     expect(labels).toEqual(["Coffee bar", "recreation", "valet service", "EV Charging"]);
   });
+  it("renders no 162px cell for an amenity with neither an icon nor a label", () => {
+    const { container } = render(AmenityGrid, {
+      props: {
+        slice: {
+          ...mock.slice,
+          primary: {
+            ...mock.slice.primary,
+            amenities: [...mock.slice.primary.amenities, { icon: null, label: "" } as never],
+          },
+        },
+      },
+    });
+    // Each cell holds one icon, so the grid has one child per icon and none empty.
+    const grid = container.querySelector("img")!.parentElement!.parentElement!;
+    expect(grid.children).toHaveLength(5);
+    for (const cell of grid.children) expect(cell.querySelector("img")).not.toBeNull();
+  });
+
+  it("renders no empty label heading for a label that is only whitespace", () => {
+    const [first, ...rest] = mock.slice.primary.amenities;
+    const { getAllByRole } = render(AmenityGrid, {
+      props: {
+        slice: {
+          ...mock.slice,
+          primary: { ...mock.slice.primary, amenities: [{ ...first, label: "   " }, ...rest] },
+        },
+      },
+    });
+    const labels = getAllByRole("heading", { level: 3 }).map((h) => h.textContent?.trim());
+    expect(labels).not.toContain("");
+    expect(labels).toHaveLength(4);
+  });
 });

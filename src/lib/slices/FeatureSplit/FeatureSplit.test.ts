@@ -28,13 +28,6 @@ describe("FeatureSplit", () => {
     expect(getByRole("heading", { level: 1, name: "the tower" })).toBeTruthy();
   });
 
-  it("renders the eyebrow as h2 when eyebrow_level is h2", () => {
-    const slice = withPrimary(mockAt(0), { eyebrow_level: "h2" });
-    const { getByRole, queryByRole } = render(FeatureSplit, { props: { slice } });
-    expect(getByRole("heading", { level: 2, name: "the tower" })).toBeTruthy();
-    expect(queryByRole("heading", { level: 1 })).toBeNull();
-  });
-
   it("renders the photo with its Prismic alt text", () => {
     const { getByAltText } = render(FeatureSplit, { props: { slice: mockAt(1) } });
     expect(getByAltText("Tower facade with palm trees and a green wall")).toBeTruthy();
@@ -57,5 +50,19 @@ describe("FeatureSplit", () => {
     const slice = withPrimary(mockAt(0), { anchor: "amenities" });
     const { container } = render(FeatureSplit, { props: { slice } });
     expect(container.querySelector("section")!.id).toBe("amenities");
+  });
+  it("renders the eyebrow as a paragraph when eyebrow_level is none, the default", () => {
+    const slice = withPrimary(mockAt(1), { eyebrow: "the tower", eyebrow_level: null });
+    const { getByText, queryByRole } = render(FeatureSplit, { props: { slice } });
+    expect(getByText("the tower").tagName).toBe("P");
+    expect(queryByRole("heading", { name: "the tower" })).toBeNull();
+  });
+
+  it("renders the eyebrow as a paragraph, never an empty heading, when eyebrow_level is none", () => {
+    const slice = withPrimary(mockAt(0), { eyebrow_level: "none" as never });
+    const { getByText, queryByRole } = render(FeatureSplit, { props: { slice } });
+    expect(getByText("the tower").tagName).toBe("P");
+    expect(queryByRole("heading", { level: 1 })).toBeNull();
+    expect(queryByRole("heading", { level: 2, name: "the tower" })).toBeNull();
   });
 });

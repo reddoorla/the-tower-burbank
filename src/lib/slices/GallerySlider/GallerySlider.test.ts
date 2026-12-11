@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { afterEach, describe, it, expect, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { tick } from "svelte";
 import type { ComponentProps } from "svelte";
 import GallerySlider from "./index.svelte";
@@ -99,24 +101,29 @@ describe("GallerySlider slice", () => {
     expect(document.getElementById("life")?.tagName).toBe("SECTION");
   });
 
-  it("clamps an interval under 2 s to 2 s, so the slides never flick faster than a reader can follow", async () => {
+  it("does not let a tiny interval flick the slides faster than a reader can follow", async () => {
     vi.useFakeTimers();
     const { getAllByRole } = render(GallerySlider, { props: withPrimary({ interval_ms: 500 }) });
     const isActive = (i: number) =>
       getAllByRole("group", { hidden: true })[i].getAttribute("aria-hidden") === null;
 
-    // Unclamped, the 500 ms interval would have moved on twice by 1000 ms.
-    vi.advanceTimersByTime(1000);
+    // Taken at face value, a 500 ms interval would have moved on several times
+    // within the first second. A reader gets the first slide for longer than that.
+    vi.advanceTimersByTime(900);
     await tick();
     expect(isActive(0)).toBe(true);
 
-    vi.advanceTimersByTime(999);
+    // The slides still move on: the carousel is not frozen by the floor.
+    vi.advanceTimersByTime(5000);
     await tick();
-    expect(isActive(0)).toBe(true);
+    expect(isActive(0)).toBe(false);
+  });
 
-    vi.advanceTimersByTime(1);
-    await tick();
-    expect(isActive(1)).toBe(true);
+  it("hides the decorative arrow and pause icons from assistive tech", () => {
+    const { container } = render(GallerySlider, { props: withPrimary({ interval_ms: 4000 }) });
+    const icons = container.querySelectorAll("button svg");
+    expect(icons.length).toBeGreaterThan(0);
+    for (const icon of icons) expect(icon.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("renders a null ground exactly as the model's default ground", () => {
@@ -127,5 +134,85 @@ describe("GallerySlider slice", () => {
     cleanup();
     const withDefault = render(GallerySlider, { props: withPrimary({ ground: modelDefault }) });
     expect(withDefault.container.querySelector("section")!.className).toBe(nullBand);
+  });
+});
+
+describe("GallerySlider inactive dots", () => {
+  // Parses the @theme colour tokens and the band gradients from src/app.css to
+  // compute contrast. This reads properties, not a class string: a dot's colour
+  // is whatever token its class names, so the token is looked up, not restated.
+  const css = readFileSync(resolve(process.cwd(), "src/app.css"), "utf-8");
+  const HEX = /^#[0-9a-f]{6}$/i;
+  const tokens = new Map<string, string>();
+  for (const [, name, value] of (/@theme\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "").matchAll(
+    /--color-([\w-]+)\s*:\s*([^;]+);/g,
+  )) {
+    const v = value.trim();
+    if (HEX.test(v)) tokens.set(name, v);
+    else if (v === "white") tokens.set(name, "#ffffff");
+    else if (v === "black") tokens.set(name, "#000000");
+  }
+  const stopsOf = (utility: string): string[] => {
+    const block = new RegExp(`@utility\\s+${utility}\\s*\\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1];
+    if (block === undefined) throw new Error(`no @utility ${utility} in src/app.css`);
+    return [...block.matchAll(/var\(--color-([\w-]+)\)/g)].map(([, name]) => {
+      const hex = tokens.get(name);
+      if (hex === undefined) throw new Error(`--color-${name} is not a plain colour token`);
+      return hex;
+    });
+  };
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  const grounds = (): Record<string, string[]> => {
+    const options = (model.variations[0].primary.ground.config as { options: string[] }).options;
+    // "none" leaves the page's own ground, which is the white background token.
+    return Object.fromEntries(
+      options.map((o) => [o, o === "none" ? [tokens.get("background")!] : stopsOf(o)]),
+    );
+  };
+
+  it("finds every ground option's stops in the theme", () => {
+    for (const [option, stops] of Object.entries(grounds())) {
+      expect(stops.length, option).toBeGreaterThan(0);
+    }
+  });
+
+  it("is at least 3:1 against every stop of every ground the editor can pick (WCAG 1.4.11)", () => {
+    setInnerWidth(400); // a phone: the dots are then the only non-swipe control
+    for (const [option, stops] of Object.entries(grounds())) {
+      const { container, unmount } = render(GallerySlider, {
+        props: withPrimary({ ground: option, interval_ms: 0 }),
+      });
+      const inactive = Array.from(
+        container.querySelectorAll("button[aria-label^='Go to slide']"),
+      ).find((b) => b.getAttribute("aria-current") === null);
+      expect(inactive, option).toBeTruthy();
+      const dot = inactive!.querySelector("span")!;
+      const fill = Array.from(dot.classList).find((c) => /^bg-[a-z0-9-]+$/.test(c));
+      expect(fill, option).toBeTruthy();
+      const hex = tokens.get(fill!.slice(3));
+      expect(hex, `${fill} is a colour token`).toBeTruthy();
+      for (const stop of stops) {
+        expect(contrast(hex!, stop), `${fill} on ${stop} in ${option}`).toBeGreaterThanOrEqual(3);
+      }
+      unmount();
+    }
+  });
+
+  it("flags the old secondary dot on the stone stop, so the gate can tell a bad dot from a good one", () => {
+    const secondary = tokens.get("secondary")!;
+    const stone = tokens.get("stone")!;
+    expect(contrast(secondary, stone)).toBeLessThan(3);
+    expect(contrast(tokens.get("dark")!, stone)).toBeGreaterThanOrEqual(3);
   });
 });

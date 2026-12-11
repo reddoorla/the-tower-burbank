@@ -25,7 +25,7 @@ describe("PhotoBand", () => {
 
   it("puts the anchor id on the section", () => {
     const { container } = render(PhotoBand, { props: { slice: mockAt(0) } });
-    expect(container.querySelector("section")!.id).toBe("amenities");
+    expect(container.querySelector("section")!.id).toBe("lobby");
   });
 
   it("renders no section when the image is empty", () => {

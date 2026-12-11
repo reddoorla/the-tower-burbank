@@ -42,7 +42,7 @@
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass={ground === "none" ? "" : ground}
-  contentClass="w-full"
+  contentClass="w-full max-w-[1280px] px-4 md:px-[4%]"
 >
   {#if slides.length > 0}
     <Slider
@@ -54,6 +54,7 @@
       showDots={false}
       {showArrows}
       transitionClass="duration-500 ease-in-out"
+      dotClass="bg-dark group-hover:bg-primary group-active:bg-primary"
     >
       {#snippet children({ index })}
         {@const slide = slides[index]}

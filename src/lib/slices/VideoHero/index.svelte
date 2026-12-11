@@ -147,20 +147,22 @@
           class="absolute inset-0 h-full w-full object-cover"
         />
       {/if}
-      {#if hasHeading}
-        <div
-          class="absolute inset-0 bg-linear-to-t from-ink/70 via-scrim/20 to-scrim/20"
-          aria-hidden="true"
-        ></div>
-      {/if}
     {/snippet}
     {#if hasHeading}
-      <svelte:element
-        this={headingTag}
-        class="relative z-10 px-4 pb-10 text-[44px] leading-[60px] font-light wrap-anywhere md:px-[60px] md:pb-[60px]"
-      >
-        {p.heading}
-      </svelte:element>
+      <!-- The heading's own dark layer: 70% ink at the bottom and 60% at the top
+           keeps white text at 5.9:1 or better over any footage, even white. -->
+      <div class="relative isolate z-10 w-full">
+        <div
+          class="absolute inset-0 -z-10 bg-linear-to-t from-ink/70 to-ink/60"
+          aria-hidden="true"
+        ></div>
+        <svelte:element
+          this={headingTag}
+          class="px-4 pt-10 pb-10 text-[44px] leading-[60px] font-light wrap-anywhere md:px-[60px] md:pt-[60px] md:pb-[60px]"
+        >
+          {p.heading}
+        </svelte:element>
+      </div>
     {/if}
     {#if videoUrl}
       <button

@@ -106,4 +106,25 @@ describe("Stats slice", () => {
     const { queryByRole } = render(Stats, { props: withPrimary({ heading: null }) });
     expect(queryByRole("heading")).toBeNull();
   });
+  it("renders no empty value for a labelled figure with a blank value", () => {
+    const slice = {
+      ...baseSlice,
+      primary: {
+        ...baseSlice.primary,
+        figures: [...baseSlice.primary.figures, { label: "PENDING", value: "" }],
+      },
+    } as Slice;
+    const { container } = render(Stats, { props: { slice } });
+    for (const dd of container.querySelectorAll("dd")) {
+      expect(dd.textContent?.trim()).not.toBe("");
+    }
+    const terms = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent);
+    expect(terms).not.toContain("PENDING");
+  });
+
+  it("renders no heading element when the heading is only whitespace", () => {
+    const slice = { ...baseSlice, primary: { ...baseSlice.primary, heading: "   " } } as Slice;
+    const { queryByRole } = render(Stats, { props: { slice } });
+    expect(queryByRole("heading")).toBeNull();
+  });
 });

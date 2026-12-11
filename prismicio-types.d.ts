@@ -664,11 +664,11 @@ export interface FeatureSplitSliceDefaultPrimary {
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*
-	 * - **Default Value**: h2
+	 * - **Default Value**: none
 	 * - **API ID Path**: feature_split.default.primary.eyebrow_level
 	 * - **Documentation**: https://prismic.io/docs/fields/select
 	 */
-	eyebrow_level: prismic.SelectField<"h1" | "h2", "filled">;
+	eyebrow_level: prismic.SelectField<"h1" | "none", "filled">;
 	
 	/**
 	 * show rule field in *FeatureSplit → Default → Primary*

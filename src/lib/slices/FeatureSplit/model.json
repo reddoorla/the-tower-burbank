@@ -23,8 +23,8 @@
           "config": {
             "label": "eyebrow level",
             "placeholder": "",
-            "options": ["h1", "h2"],
-            "default_value": "h2"
+            "options": ["h1", "none"],
+            "default_value": "none"
           }
         },
         "show_rule": {

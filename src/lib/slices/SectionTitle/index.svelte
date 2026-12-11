@@ -40,13 +40,13 @@
       class="mb-[30px] block h-auto w-[50px]"
     />
   {/if}
-  {#if p.heading}
+  {#if p.heading?.trim()}
     <h2
       class="font-light text-[36px] leading-[48px] text-primary md:text-[44px] md:leading-[60px] {p.uppercase
         ? 'tracking-[1.5px] uppercase'
         : 'tracking-[1px]'}"
     >
-      {p.heading}
+      {p.heading?.trim()}
     </h2>
   {/if}
 </ContentBand>

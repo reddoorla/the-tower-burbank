@@ -4,7 +4,7 @@
     "slice_label": null,
     "variation": "default",
     "primary": {
-      "anchor": "amenities",
+      "anchor": "lobby",
       "image": {
         "dimensions": { "width": 1920, "height": 1280 },
         "alt": "Lobby of The Tower with blue sofas, pendant lamps and a mural",

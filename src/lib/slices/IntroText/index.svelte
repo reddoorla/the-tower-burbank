@@ -13,7 +13,7 @@
       variation: string;
       primary: {
         anchor?: string | null;
-        body: RichTextField;
+        body?: RichTextField;
         logo?: ImageField;
         caption?: string | null;
       };
@@ -37,7 +37,7 @@
     <div
       class="max-w-[600px] text-[18px] leading-[30px] font-light text-primary md:text-[20px] md:leading-[36px]"
     >
-      <RichTextBody field={p.body} />
+      <RichTextBody field={p.body ?? []} />
     </div>
   </div>
 

@@ -2,6 +2,7 @@
   import { PrismicImage, PrismicLink } from "@prismicio/svelte";
   import { isFilled, type ImageField, type LinkField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
+  import { linkHasAddress } from "$lib/link-has-address";
 
   // Inline prop types keep this slice's contract readable; they mirror the
   // model.json fields (the generated Content types are not consulted here).
@@ -36,12 +37,18 @@
   const telHref = (value: string) =>
     `tel:${value.trim().replace(/^tel:/i, "").replace(/\s+/g, "")}`;
   const plainEmail = (value: string) => value.trim().replace(/^mailto:/i, "");
+  // The number as an editor would read it: the shown number, else the dialled one
+  // with its tel: scheme taken off.
+  const dialled = (value: string | null | undefined) =>
+    (value ?? "").trim().replace(/^tel:/i, "").trim();
+  const shownPhone = (c: { phone_display?: string | null; phone_href?: string | null }) =>
+    (c.phone_display ?? "").trim() || dialled(c.phone_href);
   const mailHref = (value: string) => `mailto:${plainEmail(value)}`;
 
   // A contact with no name still shows its phone and email: only a contact
   // with nothing at all is dropped.
   const contacts = $derived(
-    (slice.primary.contacts ?? []).filter((c) => c.name || c.phone_display || c.email || c.license),
+    (slice.primary.contacts ?? []).filter((c) => c.name || shownPhone(c) || c.email || c.license),
   );
   // A linked logo with no alt text would give the link no name: the link's host names it.
   const linkName = (link: LinkField): string => {
@@ -54,7 +61,7 @@
   };
   const hasLogo = $derived(isFilled.image(slice.primary.logo));
   const hasWithin = $derived(isFilled.image(slice.primary.within_logo));
-  const withinLinked = $derived(isFilled.link(slice.primary.within_link));
+  const withinLinked = $derived(linkHasAddress(slice.primary.within_link));
 </script>
 
 <!-- The leasing-team footer. The site layout already owns the <footer>
@@ -102,18 +109,18 @@
             {#if contact.name}
               <p class="text-primary">{contact.name}</p>
             {/if}
-            {#if contact.phone_display}
-              {#if contact.phone_href}
+            {#if shownPhone(contact)}
+              {#if dialled(contact.phone_href)}
                 <p>
                   <a
                     class="inline-flex min-h-[24px] items-center text-secondary underline"
-                    href={telHref(contact.phone_href)}
+                    href={telHref(contact.phone_href ?? "")}
                   >
-                    {contact.phone_display}
+                    {shownPhone(contact)}
                   </a>
                 </p>
               {:else}
-                <p class="text-secondary">{contact.phone_display}</p>
+                <p class="text-secondary">{shownPhone(contact)}</p>
               {/if}
             {/if}
             {#if contact.email}
