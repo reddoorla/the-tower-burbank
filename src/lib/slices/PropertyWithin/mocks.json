@@ -1,0 +1,101 @@
+[
+  {
+    "slice_type": "property_within",
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "eyebrow": "a property within",
+      "logo": {
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "dimensions": {
+          "width": 700,
+          "height": 43
+        },
+        "alt": "The Burbank Portfolio",
+        "copyright": null,
+        "id": "mock",
+        "edit": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1,
+          "background": "transparent"
+        }
+      },
+      "video": {
+        "link_type": "Media",
+        "name": "tbp-film.mp4",
+        "kind": "document",
+        "url": "/media/hermetic-loop.mp4",
+        "size": "67469703",
+        "width": 1280,
+        "height": 720
+      },
+      "poster": {
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "dimensions": {
+          "width": 1280,
+          "height": 720
+        },
+        "alt": "",
+        "copyright": null,
+        "id": "mock",
+        "edit": {
+          "x": 0,
+          "y": 0,
+          "zoom": 1,
+          "background": "transparent"
+        }
+      },
+      "video_title": "The Burbank Portfolio film",
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "A collection of 13 buildings offering premier office space among the biggest names in entertainment. Explore 3,200,000 SF of endless possibilities.",
+          "spans": []
+        }
+      ],
+      "presented_label": "presented by",
+      "partners": [
+        {
+          "logo": {
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "dimensions": {
+              "width": 140,
+              "height": 36
+            },
+            "alt": "worthe",
+            "copyright": null,
+            "id": "mock",
+            "edit": {
+              "x": 0,
+              "y": 0,
+              "zoom": 1,
+              "background": "transparent"
+            }
+          },
+          "link": null
+        },
+        {
+          "logo": {
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "dimensions": {
+              "width": 160,
+              "height": 63
+            },
+            "alt": "Blackstone",
+            "copyright": null,
+            "id": "mock",
+            "edit": {
+              "x": 0,
+              "y": 0,
+              "zoom": 1,
+              "background": "transparent"
+            }
+          },
+          "link": null
+        }
+      ]
+    },
+    "items": []
+  }
+]

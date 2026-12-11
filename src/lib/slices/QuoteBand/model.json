@@ -1,0 +1,40 @@
+{
+  "id": "quote_band",
+  "type": "SharedSlice",
+  "name": "QuoteBand",
+  "description": "A centred quote on a gradient band, with a white rule beneath it (the Tower's band 8)",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A centred quote in a blockquote, with the white rule under it",
+      "imageUrl": "",
+      "primary": {
+        "quote": {
+          "type": "Text",
+          "config": {
+            "label": "quote"
+          }
+        },
+        "ground": {
+          "type": "Select",
+          "config": {
+            "label": "ground",
+            "placeholder": "",
+            "options": ["band-quote", "band-diagonal"],
+            "default_value": "band-quote"
+          }
+        },
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "feature_split",
+  "type": "SharedSlice",
+  "name": "FeatureSplit",
+  "description": "Half text on a gradient ground, half photo (or an empty white half when there is no photo): eyebrow, optional rule, heading",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Eyebrow, optional white rule, and a heading on a gradient; the photo sits on the side named by image_side",
+      "imageUrl": "",
+      "primary": {
+        "eyebrow": {
+          "type": "Text",
+          "config": {
+            "label": "eyebrow"
+          }
+        },
+        "eyebrow_level": {
+          "type": "Select",
+          "config": {
+            "label": "eyebrow level",
+            "placeholder": "",
+            "options": ["h1", "none"],
+            "default_value": "none"
+          }
+        },
+        "show_rule": {
+          "type": "Boolean",
+          "config": {
+            "label": "show rule",
+            "default_value": true
+          }
+        },
+        "heading": {
+          "type": "StructuredText",
+          "config": {
+            "label": "heading",
+            "single": "heading2"
+          }
+        },
+        "heading_size": {
+          "type": "Select",
+          "config": {
+            "label": "heading size",
+            "placeholder": "",
+            "options": ["large", "xlarge"],
+            "default_value": "large"
+          }
+        },
+        "image": {
+          "type": "Image",
+          "config": {
+            "label": "image",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "image_side": {
+          "type": "Select",
+          "config": {
+            "label": "image side",
+            "placeholder": "",
+            "options": ["left", "right"],
+            "default_value": "right"
+          }
+        },
+        "ground": {
+          "type": "Select",
+          "config": {
+            "label": "ground",
+            "placeholder": "",
+            "options": ["band-diagonal", "band-diagonal-2"],
+            "default_value": "band-diagonal"
+          }
+        },
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

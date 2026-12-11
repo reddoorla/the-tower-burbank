@@ -1,0 +1,28 @@
+[
+  {
+    "slice_type": "section_title",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "heading": "Everything within reach",
+      "show_rule": true,
+      "height": "compact",
+      "uppercase": true
+    },
+    "items": []
+  },
+  {
+    "slice_type": "section_title",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "anchor": "contact-title",
+      "heading": "COME BE A PART OF IT.",
+      "show_rule": false,
+      "height": "tall",
+      "uppercase": false
+    },
+    "items": []
+  }
+]

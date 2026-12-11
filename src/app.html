@@ -3,6 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
+    <link
+      rel="preload"
+      href="%sveltekit.assets%/fonts/montserrat-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.png" />
     <meta name="viewport" content="width=device-width" />
     <!-- The no-JS half of the scroll reveal's first-paint hidden state (app.css,
@@ -27,6 +34,23 @@
         [data-reveal] {
           opacity: 1 !important;
           transform: none !important;
+        }
+        /* Slider (src/lib/components/Slider.svelte): every slide in flow and
+           shown, and no controls, since no script will ever drive them. */
+        [data-slider-fade] {
+          display: flex !important;
+          flex-direction: column;
+        }
+        [data-slider-slide] {
+          opacity: 1 !important;
+          pointer-events: auto !important;
+        }
+        [data-slider-track] {
+          transform: none !important;
+          flex-direction: column;
+        }
+        [data-slider-controls] {
+          display: none !important;
         }
       </style>
     </noscript>

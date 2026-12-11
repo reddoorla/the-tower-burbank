@@ -1,0 +1,27 @@
+[
+  {
+    "slice_type": "stacking_plan",
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "heading": "Stacking Plan",
+      "floors": [
+        {
+          "floor": "12",
+          "suite": "1200",
+          "square_feet": "10,000 SF",
+          "status": "available",
+          "note": "Example data: mock only"
+        },
+        {
+          "floor": "11",
+          "suite": "1100",
+          "square_feet": "8,500 SF",
+          "status": "leased",
+          "note": "Example data: mock only"
+        }
+      ]
+    },
+    "items": []
+  }
+]

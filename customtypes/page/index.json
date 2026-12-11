@@ -53,6 +53,54 @@
             },
             "cta_banner": {
               "type": "SharedSlice"
+            },
+            "video_hero": {
+              "type": "SharedSlice"
+            },
+            "feature_split": {
+              "type": "SharedSlice"
+            },
+            "intro_text": {
+              "type": "SharedSlice"
+            },
+            "photo_band": {
+              "type": "SharedSlice"
+            },
+            "amenity_grid": {
+              "type": "SharedSlice"
+            },
+            "gallery_slider": {
+              "type": "SharedSlice"
+            },
+            "stats": {
+              "type": "SharedSlice"
+            },
+            "quote_band": {
+              "type": "SharedSlice"
+            },
+            "property_within": {
+              "type": "SharedSlice"
+            },
+            "presented_by": {
+              "type": "SharedSlice"
+            },
+            "media_rows": {
+              "type": "SharedSlice"
+            },
+            "section_title": {
+              "type": "SharedSlice"
+            },
+            "burbank_map": {
+              "type": "SharedSlice"
+            },
+            "leasing_footer": {
+              "type": "SharedSlice"
+            },
+            "building_cards": {
+              "type": "SharedSlice"
+            },
+            "stacking_plan": {
+              "type": "SharedSlice"
             }
           }
         }

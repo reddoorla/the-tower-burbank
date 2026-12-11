@@ -54,8 +54,8 @@
     navigationClass = "",
     arrowClass = "",
     pauseClass = "",
-    dotClass = "bg-gray-500 group-hover:bg-gray-600 group-active:bg-gray-700",
-    activeDotClass = "bg-gray-800",
+    dotClass = "bg-secondary group-hover:bg-dark group-active:bg-primary",
+    activeDotClass = "bg-primary",
     class: passedClasses = "",
   }: Props = $props();
 
@@ -64,8 +64,17 @@
   let pageHidden = $state(false);
   let reducedMotion = $state(false);
   let userPaused = $state(false);
+  // Until the page runs, no slide is hidden from assistive tech and the
+  // controls are inert and invisible. The server paints the same layout the
+  // script will (so nothing shifts on hydration); with scripting off, the
+  // <noscript> style in app.html stacks every slide in flow and removes the
+  // controls, since nothing after the markup will ever run.
+  let mounted = $state(false);
 
-  onMount(() => viewport.subscribe());
+  onMount(() => {
+    mounted = true;
+    return viewport.subscribe();
+  });
 
   onMount(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -207,6 +216,7 @@
       <div
         class="flex transition-transform {transitionClass}"
         style="transform: {translateValue}; gap: {currentGap};"
+        data-slider-track
       >
         {#each Array(itemCount) as _, i (i)}
           <div
@@ -214,8 +224,8 @@
             role="group"
             aria-roledescription="slide"
             aria-label="{i + 1} of {itemCount}"
-            aria-hidden={slideVisible(i) ? undefined : "true"}
-            inert={!slideVisible(i)}
+            aria-hidden={mounted && !slideVisible(i) ? "true" : undefined}
+            inert={mounted && !slideVisible(i)}
             style={viewport.width >= 768
               ? `width: calc((100% - ${cardsPerView - 1} * ${gap}) / ${cardsPerView});`
               : ""}
@@ -225,17 +235,20 @@
         {/each}
       </div>
     {:else}
-      <div class="grid">
+      <!-- With scripting off, app.html's <noscript> style turns this grid into
+           a column so every slide shows; with it on, the slides share one cell. -->
+      <div class="grid" data-slider-fade>
         {#each Array(itemCount) as _, i (i)}
           <div
             class="col-start-1 row-start-1 transition-opacity {transitionClass} {currentSlide === i
               ? 'opacity-100'
               : 'opacity-0 pointer-events-none'}"
+            data-slider-slide
             role="group"
             aria-roledescription="slide"
             aria-label="{i + 1} of {itemCount}"
-            aria-hidden={currentSlide === i ? undefined : "true"}
-            inert={currentSlide !== i}
+            aria-hidden={mounted && currentSlide !== i ? "true" : undefined}
+            inert={mounted && currentSlide !== i}
           >
             {@render children({ index: i })}
           </div>
@@ -246,31 +259,41 @@
 
   <!-- Announce position to screen readers only when the user is driving;
        a rotating carousel announcing every few seconds is noise (APG). -->
-  <div class="sr-only" aria-live={autoRotating ? "off" : "polite"} aria-atomic="true">
-    {#if responsiveCardsPerView > 1}
-      Slides {currentSlide + 1} through {currentSlide + responsiveCardsPerView} of
-      {itemCount}
-    {:else}
-      Slide {currentSlide + 1} of {itemCount}
-    {/if}
-  </div>
+  {#if mounted}
+    <div class="sr-only" aria-live={autoRotating ? "off" : "polite"} aria-atomic="true">
+      {#if responsiveCardsPerView > 1}
+        Slides {currentSlide + 1} through {currentSlide + responsiveCardsPerView} of
+        {itemCount}
+      {:else}
+        Slide {currentSlide + 1} of {itemCount}
+      {/if}
+    </div>
+  {/if}
 
   {#if maxSlide > 0}
-    <div class="flex justify-center items-center gap-4 mt-8 {navigationClass}">
+    <!-- Rendered on the server so the row's height is reserved (no shift on
+         hydration), but inert and invisible until a script can drive it. -->
+    <div
+      class="flex justify-center items-center gap-4 mt-8 {navigationClass}"
+      style={mounted ? undefined : "visibility: hidden"}
+      inert={!mounted}
+      aria-hidden={mounted ? undefined : "true"}
+      data-slider-controls
+    >
       {#if autoplayEligible}
         <!-- First control in the carousel's tab order (APG). -->
         <button
           type="button"
           onclick={() => (userPaused = !userPaused)}
-          class="w-8 h-8 rounded-full text-gray-700 hover:bg-gray-200 transition-colors duration-200 flex items-center justify-center {pauseClass}"
+          class="w-8 h-8 rounded-full text-primary hover:bg-light transition-colors duration-200 flex items-center justify-center {pauseClass}"
           aria-label={userPaused ? "Play slides" : "Pause slides"}
         >
           {#if userPaused}
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5v14l11-7z" />
             </svg>
           {:else}
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
             </svg>
           {/if}
@@ -285,10 +308,16 @@
           onclick={prevSlide}
           onkeydown={handleKeydown}
           aria-disabled={atStart ? "true" : undefined}
-          class="w-8 h-8 rounded-full text-gray-700 hover:bg-gray-200 transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
+          class="w-8 h-8 rounded-full text-primary hover:bg-light transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
           aria-label="Previous slide"
         >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -330,10 +359,16 @@
           onclick={nextSlide}
           onkeydown={handleKeydown}
           aria-disabled={atEnd ? "true" : undefined}
-          class="w-8 h-8 rounded-full text-gray-700 hover:bg-gray-200 transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
+          class="w-8 h-8 rounded-full text-primary hover:bg-light transition-colors duration-200 flex items-center justify-center aria-disabled:opacity-40 aria-disabled:hover:bg-transparent aria-disabled:cursor-default {arrowClass}"
           aria-label="Next slide"
         >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path
               stroke-linecap="round"
               stroke-linejoin="round"

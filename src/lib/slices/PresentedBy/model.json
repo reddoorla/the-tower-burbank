@@ -1,0 +1,65 @@
+{
+  "id": "presented_by",
+  "type": "SharedSlice",
+  "name": "PresentedBy",
+  "description": "A presented-by label over partner logos, as a band of its own",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Uppercase label over a row of partner logos",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. presented-by (optional)"
+          }
+        },
+        "label": {
+          "type": "Text",
+          "config": {
+            "label": "label",
+            "placeholder": "e.g. presented by"
+          }
+        },
+        "partners": {
+          "type": "Group",
+          "config": {
+            "label": "partners",
+            "repeat": true,
+            "fields": {
+              "logo": {
+                "type": "Image",
+                "config": {
+                  "label": "logo",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "link": {
+                "type": "Link",
+                "config": {
+                  "label": "link",
+                  "allowTargetBlank": true
+                }
+              }
+            }
+          }
+        },
+        "ground": {
+          "type": "Select",
+          "config": {
+            "label": "ground (theme token)",
+            "options": ["none", "band-rise-soft"],
+            "default_value": "band-rise-soft"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}
