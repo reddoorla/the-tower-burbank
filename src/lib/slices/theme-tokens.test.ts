@@ -4,18 +4,21 @@ import type { Component } from "svelte";
 import { compile } from "svelte/compiler";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { renderVariants, type Mock } from "./slice-variants.test-helpers";
 
 /**
  * Every band takes its colour from the theme (`src/app.css` @theme and the
  * band-* utilities), never from a literal. That is what lets the five sister
  * TBP sites reuse these slices by changing one @theme block (docs/band-set.md).
  *
- * This renders every slice with each of its own mocks and reads what the
- * browser would get: the class, style and paint attributes of every element,
- * and the <style> text the render injected. A hex, rgb()/hsl()/oklch() literal,
- * a CSS named colour, a Tailwind default-palette utility (`bg-red-500`) or
- * `black` is a colour that a site's theme cannot reach. It reads rendered
- * output, not source text.
+ * This renders every slice with each of its own mocks, and each render the
+ * editor can produce from it (slice-variants.test-helpers.ts), and reads what
+ * the browser would get: the class, style and paint attributes of every
+ * element, and the <style> text the render injected. A hex, a colour function
+ * (rgb, hsl, hwb, lab, lch, oklab, oklch, color), a CSS named colour, a Tailwind
+ * default-palette utility (`bg-red-500`) or `black` is a colour that a site's
+ * theme cannot reach. It reads rendered output, not source text. The shared
+ * components a slice imports are read the same way, through their own imports.
  */
 
 const slices = import.meta.glob<{ default: Component }>("./*/index.svelte", { eager: true });
@@ -23,7 +26,7 @@ const mocks = import.meta.glob<{ default: Record<string, unknown>[] }>("./*/mock
   eager: true,
 });
 
-const HEX_OR_FUNCTION = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\(/i;
+const HEX_OR_FUNCTION = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\(/i;
 
 // CSS Color Level 4 named colours (plus `black`, `white`, which the theme names
 // too, since a style attribute cannot use a theme token).
@@ -285,27 +288,6 @@ const sources = import.meta.glob<string>("./*/index.svelte", {
   import: "default",
   eager: true,
 });
-type FieldDef = {
-  type: string;
-  config: { options?: string[]; fields?: Record<string, FieldDef> };
-};
-type Mock = Record<string, unknown>;
-
-/** Values the "filled" renders give an empty field (an image and a link with a URL). */
-const SAMPLE_IMAGE = {
-  dimensions: { width: 1600, height: 900 },
-  alt: "Sample image",
-  copyright: null,
-  url: "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
-  id: "mock",
-  edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
-};
-const SAMPLE_LINK = { link_type: "Web", url: "https://example.com/", target: "_blank" };
-
-const models = import.meta.glob<{
-  variations: { primary: Record<string, FieldDef> }[];
-}>("./*/model.json", { eager: true });
-
 /**
  * The colour literals in the CSS a component compiles to. Svelte compiles the
  * component's <style> blocks into `css.code`; reading that is reading computed
@@ -320,158 +302,6 @@ export function compiledCssLiterals(source: string, filename: string): string[] 
     .map((rule) => rule.trim());
 }
 
-/** Each top-level select option, applied to one mock in turn. */
-function selectVariants(
-  fields: Map<string, FieldDef>,
-  label: string,
-  base: Mock,
-): [string, Mock][] {
-  return [...fields]
-    .filter(([, field]) => field.type === "Select")
-    .flatMap(([name, field]) =>
-      (field.config.options ?? []).map((option): [string, Mock] => [
-        `${label} ${name}=${option}`,
-        { ...base, primary: { ...(base.primary as Mock), [name]: option } },
-      ]),
-    );
-}
-
-/** Every primary field of a slice's model, across its variations (first wins). */
-function fieldsOf(dir: string): Map<string, FieldDef> {
-  const fields = new Map<string, FieldDef>();
-  for (const variation of models[`./${dir}/model.json`]?.variations ?? []) {
-    for (const [name, field] of Object.entries(variation.primary)) {
-      if (!fields.has(name)) fields.set(name, field);
-    }
-  }
-  return fields;
-}
-
-/** A value a site's editor could fill a field with, for the "filled" renders. */
-function sampleValue(field: FieldDef): unknown {
-  switch (field.type) {
-    case "Text":
-      return "Sample text";
-    case "StructuredText":
-      return [{ type: "paragraph", text: "Sample text", spans: [] }];
-    case "Image":
-      return SAMPLE_IMAGE;
-    case "Link":
-      return SAMPLE_LINK;
-    case "Select":
-      return field.config.options?.[0] ?? null;
-    case "Group":
-      return [sampleRow(field)];
-    default:
-      return null;
-  }
-}
-
-function sampleRow(field: FieldDef): Mock {
-  return Object.fromEntries(
-    Object.entries(field.config.fields ?? {}).map(([name, sub]) => [name, sampleValue(sub)]),
-  );
-}
-
-/** The value a field takes when the editor leaves it empty. */
-function emptyValue(field: FieldDef): unknown {
-  if (field.type === "Link") return { link_type: "Any" };
-  if (field.type === "StructuredText" || field.type === "Group") return [];
-  return null;
-}
-
-function isEmptyValue(field: FieldDef, value: unknown): boolean {
-  if (field.type === "Image" || field.type === "Link")
-    return !(value as { url?: string } | null)?.url;
-  if (field.type === "Group" || field.type === "StructuredText") {
-    return !Array.isArray(value) || value.length === 0;
-  }
-  return value === null || value === undefined || value === "";
-}
-
-/**
- * The primary with every empty Text, StructuredText, Image, Link and Group
- * carrying a sample value, so the optional branches (a heading, a poster, a
- * link, a group row) render. Selects, booleans and numbers keep the mock's
- * value: their options and both values have variants of their own.
- */
-function filledPrimary(fields: Map<string, FieldDef>, primary: Mock): Mock {
-  const out: Mock = { ...primary };
-  for (const [name, field] of fields) {
-    if (["Select", "Boolean", "Number"].includes(field.type)) continue;
-    if (field.type === "Group") {
-      const rows = Array.isArray(out[name]) && out[name].length ? (out[name] as Mock[]) : [];
-      const filledRows = (rows.length ? rows : [sampleRow(field)]).map((row) =>
-        filledRow(field, row),
-      );
-      out[name] = filledRows;
-    } else if (isEmptyValue(field, out[name])) {
-      out[name] = sampleValue(field);
-    }
-  }
-  return out;
-}
-
-function filledRow(field: FieldDef, row: Mock): Mock {
-  const out: Mock = { ...row };
-  for (const [name, sub] of Object.entries(field.config.fields ?? {})) {
-    if (["Select", "Boolean", "Number"].includes(sub.type)) continue;
-    if (isEmptyValue(sub, out[name])) out[name] = sampleValue(sub);
-  }
-  return out;
-}
-
-function withPrimary(source: Mock, changes: Mock): Mock {
-  return { ...source, primary: { ...(source.primary as Mock), ...changes } };
-}
-
-/**
- * Every render a site can produce from one slice, each on its own label:
- *  - each mock as drawn, and each top-level select option on it;
- *  - a "filled" mock (filledPrimary), with each top-level select option on it;
- *  - on the filled mock: every option of every select inside a group field
- *    (applied to every row, so a status cell renders in each state);
- *  - on the filled mock: each boolean both ways;
- *  - on the filled mock: each Text, StructuredText, Image or Link emptied in
- *    turn, so a video with a poster and no video, and the other one-empty
- *    states, render.
- */
-function renderVariants(dir: string, mock: Mock, index: number): [string, Mock][] {
-  const fields = fieldsOf(dir);
-  const label = `mock ${index} (${String(mock.variation)})`;
-  const full = withPrimary(mock, filledPrimary(fields, mock.primary as Mock));
-  const out: [string, Mock][] = [
-    [label, mock],
-    ...selectVariants(fields, label, mock),
-    [`${label} filled`, full],
-    ...selectVariants(fields, `${label} filled`, full),
-  ];
-  for (const [name, field] of fields) {
-    if (field.type === "Group") {
-      for (const [sub, subField] of Object.entries(field.config.fields ?? {})) {
-        if (subField.type !== "Select") continue;
-        for (const option of subField.config.options ?? []) {
-          const rows = (full.primary as Mock)[name] as Mock[];
-          out.push([
-            `${label} filled ${name}.${sub}=${option}`,
-            withPrimary(full, { [name]: rows.map((row) => ({ ...row, [sub]: option })) }),
-          ]);
-        }
-      }
-    }
-    if (field.type === "Boolean") {
-      for (const value of [true, false]) {
-        out.push([`${label} filled ${name}=${value}`, withPrimary(full, { [name]: value })]);
-      }
-    }
-    if (["Text", "StructuredText", "Image", "Link"].includes(field.type)) {
-      out.push([`${label} filled ${name} empty`, withPrimary(full, { [name]: emptyValue(field) })]);
-    }
-  }
-  return out;
-}
-
-/** The shared components the slices import (`$lib/components`), read as source. */
 const componentSources = import.meta.glob<string>("../components/*.svelte", {
   query: "?raw",
   import: "default",
@@ -565,6 +395,19 @@ describe("the variants reach every render a site can produce", () => {
     expect(labels).toContain("mock 0 (default) filled video empty");
   });
 
+  it("gives a Number at zero and at a positive value (GallerySlider interval_ms)", () => {
+    const labels = renderVariants("GallerySlider", mockOf("GallerySlider"), 0).map(([l]) => l);
+    expect(labels).toContain("mock 0 (default) filled interval_ms=0");
+    expect(labels.some((l) => /filled interval_ms=[1-9]/.test(l))).toBe(true);
+  });
+
+  it("empties each group, and each field of a group row (StackingPlan, BuildingCards)", () => {
+    const stacking = renderVariants("StackingPlan", mockOf("StackingPlan"), 0).map(([l]) => l);
+    expect(stacking).toContain("mock 0 (default) filled floors emptied");
+    const cards = renderVariants("BuildingCards", mockOf("BuildingCards"), 0).map(([l]) => l);
+    expect(cards).toContain("mock 0 (default) filled cards.address empty");
+  });
+
   it("gives both values of each boolean (SectionTitle)", () => {
     const labels = renderVariants("SectionTitle", mockOf("SectionTitle"), 0).map(([l]) => l);
     expect(labels).toContain("mock 0 (default) filled show_rule=true");
@@ -572,21 +415,36 @@ describe("the variants reach every render a site can produce", () => {
   });
 });
 
+/** The `.svelte` components a source file imports, from `$lib/components` or beside it. */
+function componentImports(source: string): string[] {
+  return [...source.matchAll(/["'](?:\$lib\/components\/|\.\/)(\w+\.svelte)["']/g)].map(
+    (m) => m[1]!,
+  );
+}
+
 /**
- * The components a slice imports, by file name. A slice's `<style>` is checked
- * by its compiled CSS; a shared component a slice imports is the same kind of
- * markup, and its `<style>` is checked the same way. Components no slice imports
- * (ScreenWidthMedia is imported only by VimeoBanner) are outside this gate.
+ * Every component a slice renders, directly or through another component: the
+ * slices' imports, then each imported component's own imports, to a fixed
+ * point. A `<style>` in the last component of that chain is a slice's style.
  */
-const sliceComponents = new Set(
-  Object.values(sources).flatMap((source) =>
-    [...source.matchAll(/components\/(\w+\.svelte)/g)].map((m) => m[1]!),
-  ),
-);
+const reachableComponents = (() => {
+  const bySource = new Map(
+    Object.entries(componentSources).map(([path, source]) => [path.split("/").pop()!, source]),
+  );
+  const seen = new Set<string>();
+  const queue = Object.values(sources).flatMap(componentImports);
+  for (let name = queue.pop(); name !== undefined; name = queue.pop()) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const source = bySource.get(name);
+    if (source !== undefined) queue.push(...componentImports(source));
+  }
+  return seen;
+})();
 
 describe("the shared components a slice imports compile to no colour literal", () => {
   const imported = Object.keys(componentSources).filter((path) =>
-    sliceComponents.has(path.split("/").pop()!),
+    reachableComponents.has(path.split("/").pop()!),
   );
   for (const path of imported) {
     const name = path.split("/").pop()!;
@@ -607,6 +465,13 @@ describe("the shared components a slice imports compile to no colour literal", (
         name,
       ).toBe(true);
     }
+  });
+
+  it("follows an import through a component to the component it imports (known-good input)", () => {
+    // RichTextHeading is imported by RichTextBody, which the slices import; no
+    // slice names it, so only the transitive walk reaches its <style>.
+    expect(reachableComponents.has("RichTextHeading.svelte")).toBe(true);
+    expect(imported.some((path) => path.endsWith("RichTextHeading.svelte"))).toBe(true);
   });
 });
 
@@ -671,6 +536,21 @@ describe("bands read colour only from the theme", () => {
       expect(colourLiterals(el), cls).toHaveLength(1);
     }
   });
+
+  for (const fn of [
+    "hwb(0 0% 0%)",
+    "lab(50% 0 0)",
+    "lch(50% 0 0)",
+    "oklab(0.5 0 0)",
+    "oklch(50% 0 0)",
+    "color(srgb 1 0 0)",
+  ]) {
+    it(`sees ${fn} in a style attribute (known-bad input)`, () => {
+      const el = document.createElement("div");
+      el.setAttribute("style", `color: ${fn}`);
+      expect(colourLiterals(el)).toHaveLength(1);
+    });
+  }
 
   it("sees a CSS named colour in a style attribute", () => {
     const el = document.createElement("div");
