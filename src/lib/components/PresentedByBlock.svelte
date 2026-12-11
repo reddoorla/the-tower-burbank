@@ -2,6 +2,7 @@
   import { PrismicImage, PrismicLink } from "@prismicio/svelte";
   import { isFilled, type ImageField, type LinkField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
+  import { linkHasAddress } from "$lib/link-has-address";
 
   // A "presented by" block: a small uppercase label over a row of partner
   // logos. Shared by property_within (band 9a) and presented_by. Each logo is
@@ -22,8 +23,7 @@
 
   // A link with no address (a document link the page loader could not resolve)
   // has nothing to point at: the logo renders alone rather than in an <a href="">.
-  const hasAddress = (link: LinkField | undefined): link is LinkField =>
-    isFilled.link(link) && "url" in link && typeof link.url === "string" && link.url !== "";
+  const hasAddress = linkHasAddress;
 
   // A linked logo whose alt text is empty gives its link no name. The model
   // has no partner name, so the link is named by the host it goes to.
