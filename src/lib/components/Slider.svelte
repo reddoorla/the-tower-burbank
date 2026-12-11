@@ -64,8 +64,15 @@
   let pageHidden = $state(false);
   let reducedMotion = $state(false);
   let userPaused = $state(false);
+  // Until the page runs, every slide is in normal flow and visible, and no
+  // control is drawn: with JavaScript off nothing after the markup ever runs,
+  // so a hidden slide or a button that does nothing would be a dead end.
+  let mounted = $state(false);
 
-  onMount(() => viewport.subscribe());
+  onMount(() => {
+    mounted = true;
+    return viewport.subscribe();
+  });
 
   onMount(() => {
     if (typeof window.matchMedia !== "function") return;
@@ -205,8 +212,10 @@
   >
     {#if mode === "slide"}
       <div
-        class="flex transition-transform {transitionClass}"
-        style="transform: {translateValue}; gap: {currentGap};"
+        class="flex transition-transform {transitionClass} {mounted ? '' : 'flex-col'}"
+        style={mounted
+          ? `transform: ${translateValue}; gap: ${currentGap};`
+          : `gap: ${currentGap};`}
       >
         {#each Array(itemCount) as _, i (i)}
           <div
@@ -214,8 +223,8 @@
             role="group"
             aria-roledescription="slide"
             aria-label="{i + 1} of {itemCount}"
-            aria-hidden={slideVisible(i) ? undefined : "true"}
-            inert={!slideVisible(i)}
+            aria-hidden={mounted && !slideVisible(i) ? "true" : undefined}
+            inert={mounted && !slideVisible(i)}
             style={viewport.width >= 768
               ? `width: calc((100% - ${cardsPerView - 1} * ${gap}) / ${cardsPerView});`
               : ""}
@@ -225,17 +234,19 @@
         {/each}
       </div>
     {:else}
-      <div class="grid">
+      <!-- Before the page runs the slides stack in flow, all shown; the grid
+           overlays them into one cell only once a script can fade between them. -->
+      <div class={mounted ? "grid" : "flex flex-col"}>
         {#each Array(itemCount) as _, i (i)}
           <div
-            class="col-start-1 row-start-1 transition-opacity {transitionClass} {currentSlide === i
-              ? 'opacity-100'
-              : 'opacity-0 pointer-events-none'}"
+            class={mounted
+              ? `col-start-1 row-start-1 transition-opacity ${transitionClass} ${currentSlide === i ? "opacity-100" : "opacity-0 pointer-events-none"}`
+              : "w-full"}
             role="group"
             aria-roledescription="slide"
             aria-label="{i + 1} of {itemCount}"
-            aria-hidden={currentSlide === i ? undefined : "true"}
-            inert={currentSlide !== i}
+            aria-hidden={mounted && currentSlide !== i ? "true" : undefined}
+            inert={mounted && currentSlide !== i}
           >
             {@render children({ index: i })}
           </div>
@@ -246,16 +257,18 @@
 
   <!-- Announce position to screen readers only when the user is driving;
        a rotating carousel announcing every few seconds is noise (APG). -->
-  <div class="sr-only" aria-live={autoRotating ? "off" : "polite"} aria-atomic="true">
-    {#if responsiveCardsPerView > 1}
-      Slides {currentSlide + 1} through {currentSlide + responsiveCardsPerView} of
-      {itemCount}
-    {:else}
-      Slide {currentSlide + 1} of {itemCount}
-    {/if}
-  </div>
+  {#if mounted}
+    <div class="sr-only" aria-live={autoRotating ? "off" : "polite"} aria-atomic="true">
+      {#if responsiveCardsPerView > 1}
+        Slides {currentSlide + 1} through {currentSlide + responsiveCardsPerView} of
+        {itemCount}
+      {:else}
+        Slide {currentSlide + 1} of {itemCount}
+      {/if}
+    </div>
+  {/if}
 
-  {#if maxSlide > 0}
+  {#if mounted && maxSlide > 0}
     <div class="flex justify-center items-center gap-4 mt-8 {navigationClass}">
       {#if autoplayEligible}
         <!-- First control in the carousel's tab order (APG). -->

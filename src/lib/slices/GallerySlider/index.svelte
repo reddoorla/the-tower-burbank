@@ -4,7 +4,7 @@
   import Slider from "$lib/components/Slider.svelte";
   import { viewport } from "$stores/viewport.svelte";
   import { PrismicImage } from "@prismicio/svelte";
-  import type { ImageField, RichTextField } from "@prismicio/client";
+  import { asText, isFilled, type ImageField, type RichTextField } from "@prismicio/client";
   import { cappedWidths } from "@reddoorla/maintenance/images";
 
   type Props = {
@@ -23,7 +23,13 @@
   };
   let { slice }: Props = $props();
 
-  const slides = $derived(slice.primary.slides ?? []);
+  // A slide with neither a photo nor copy is an empty row an editor added: it is
+  // left out, so it never rotates into view or counts in "Slide n of N".
+  const slides = $derived(
+    (slice.primary.slides ?? []).filter(
+      (s) => isFilled.image(s.image) || asText(s.body).trim() !== "",
+    ),
+  );
   // A positive interval under 2 s is clamped to 2 s: faster slides cannot be read.
   const interval = $derived.by(() => {
     const ms = slice.primary.interval_ms ?? 0;

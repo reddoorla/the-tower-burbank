@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render } from "@testing-library/svelte";
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { tick } from "svelte";
+import { createRawSnippet, tick } from "svelte";
 import type { ComponentProps } from "svelte";
+import Slider from "$lib/components/Slider.svelte";
 import GallerySlider from "./index.svelte";
 import mocks from "./mocks.json";
 import model from "./model.json";
@@ -41,6 +42,20 @@ describe("GallerySlider slice", () => {
     );
     expect(slides[1].textContent).toContain("Energize your morning with delectable offerings");
     expect(slides[2].textContent).toContain("Think outside your office walls");
+  });
+
+  it("leaves a blank slide out, so it never rotates into view or counts in Slide n of N", () => {
+    // A slide an editor added and left empty: no photo, no copy.
+    const blank = {
+      image: { url: null, alt: null, copyright: null, dimensions: null, id: null } as never,
+      body: [] as never,
+    };
+    const slides = [baseSlice.primary.slides[0], blank, baseSlice.primary.slides[2]];
+    const { getAllByRole, getByRole } = render(GallerySlider, {
+      props: withPrimary({ slides }),
+    });
+    expect(getAllByRole("group", { hidden: true })).toHaveLength(2);
+    expect(getByRole("region").textContent).toContain("Slide 1 of 2");
   });
 
   it("gives the slide photos their alt text from the field", () => {
@@ -228,31 +243,82 @@ describe("GallerySlider inactive dots", () => {
     }
   });
 
+  // The product of every opacity-N class on the dot and on its ancestors: an
+  // opacity on any of them makes the dot translucent over the ground.
+  const opacityOf = (el: Element) => {
+    let alpha = 1;
+    for (let node: Element | null = el; node && node !== document.body; node = node.parentElement) {
+      for (const c of Array.from(node.classList)) {
+        const m = /^opacity-(\d{1,3})$/.exec(c);
+        if (m) alpha *= Number(m[1]) / 100;
+      }
+    }
+    return alpha;
+  };
+
+  // Every inactive and active dot under container must be at least 3:1 against
+  // every stop. Returns one line per failure, so an empty list is a pass.
+  const dotProblems = (container: HTMLElement, stops: string[]): string[] => {
+    const problems: string[] = [];
+    const dots = Array.from(container.querySelectorAll("button[aria-label^='Go to slide'] > span"));
+    if (dots.length < 2) problems.push(`only ${dots.length} dot(s)`);
+    for (const dot of dots) {
+      const fill = fillOf(Array.from(dot.classList));
+      if (!fill) {
+        problems.push("a dot has no background colour");
+        continue;
+      }
+      const hex = tokens.get(fill.token);
+      if (!hex) {
+        problems.push(`${fill.token} is not a colour token`);
+        continue;
+      }
+      const alpha = fill.alpha * opacityOf(dot);
+      for (const stop of stops) {
+        const painted = alpha < 1 ? blend(hex, alpha, stop) : hex;
+        const ratio = contrast(painted, stop);
+        if (ratio < 3)
+          problems.push(`${fill.token} at ${alpha.toFixed(2)} on ${stop}: ${ratio.toFixed(2)}:1`);
+      }
+    }
+    return problems;
+  };
+
   it("is at least 3:1 against every stop of every ground the editor can pick (WCAG 1.4.11)", () => {
     setInnerWidth(400); // a phone: the dots are then the only non-swipe control
     for (const [option, stops] of Object.entries(grounds())) {
       const { container, unmount } = render(GallerySlider, {
         props: withPrimary({ ground: option, interval_ms: 0 }),
       });
-      const dots = Array.from(
-        container.querySelectorAll("button[aria-label^='Go to slide'] > span"),
-      );
-      expect(dots.length, option).toBeGreaterThan(1);
-      for (const dot of dots) {
-        const fill = fillOf(Array.from(dot.classList));
-        expect(fill, `${option}: a dot has a background colour`).toBeTruthy();
-        const hex = tokens.get(fill!.token);
-        expect(hex, `${fill!.token} is a colour token`).toBeTruthy();
-        for (const stop of stops) {
-          const painted = fill!.alpha < 1 ? blend(hex!, fill!.alpha, stop) : hex!;
-          expect(
-            contrast(painted, stop),
-            `${fill!.token}/${fill!.alpha} on ${stop} in ${option}`,
-          ).toBeGreaterThanOrEqual(3);
-        }
-      }
+      expect(dotProblems(container, stops), option).toEqual([]);
       unmount();
     }
+  });
+
+  it("reads an opacity class on a dot, or on its ancestor, as translucency (known-bad cases)", () => {
+    setInnerWidth(400);
+    const stone = tokens.get("stone")!;
+    const children = createRawSnippet<[{ index: number }]>(() => ({
+      render: () => `<span>Item</span>`,
+    }));
+    const renderDots = (dotClass: string) =>
+      render(Slider, { itemCount: 3, label: "Dots", children, dotClass });
+
+    // Known good: a solid dark dot on stone passes, so the gate is not failing everything.
+    const good = renderDots("bg-dark");
+    expect(dotProblems(good.container, [stone])).toEqual([]);
+    good.unmount();
+
+    // Known bad: 40% dark on stone (1.60:1 by the published figure) must fail.
+    const dimmedDot = renderDots("bg-dark opacity-40");
+    expect(dotProblems(dimmedDot.container, [stone]).length).toBeGreaterThan(0);
+    dimmedDot.unmount();
+
+    // Known bad: the same solid dot, with an opacity-40 ancestor, must fail too.
+    const dimmedParent = renderDots("bg-dark");
+    dimmedParent.container.classList.add("opacity-40");
+    expect(dotProblems(dimmedParent.container, [stone]).length).toBeGreaterThan(0);
+    dimmedParent.unmount();
   });
 
   it("checks the active dot as well as the inactive one", () => {
