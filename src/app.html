@@ -35,6 +35,23 @@
           opacity: 1 !important;
           transform: none !important;
         }
+        /* Slider (src/lib/components/Slider.svelte): every slide in flow and
+           shown, and no controls, since no script will ever drive them. */
+        [data-slider-fade] {
+          display: flex !important;
+          flex-direction: column;
+        }
+        [data-slider-slide] {
+          opacity: 1 !important;
+          pointer-events: auto !important;
+        }
+        [data-slider-track] {
+          transform: none !important;
+          flex-direction: column;
+        }
+        [data-slider-controls] {
+          display: none !important;
+        }
       </style>
     </noscript>
     %sveltekit.head%

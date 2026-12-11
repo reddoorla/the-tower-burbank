@@ -64,9 +64,11 @@
   let pageHidden = $state(false);
   let reducedMotion = $state(false);
   let userPaused = $state(false);
-  // Until the page runs, every slide is in normal flow and visible, and no
-  // control is drawn: with JavaScript off nothing after the markup ever runs,
-  // so a hidden slide or a button that does nothing would be a dead end.
+  // Until the page runs, no slide is hidden from assistive tech and the
+  // controls are inert and invisible. The server paints the same layout the
+  // script will (so nothing shifts on hydration); with scripting off, the
+  // <noscript> style in app.html stacks every slide in flow and removes the
+  // controls, since nothing after the markup will ever run.
   let mounted = $state(false);
 
   onMount(() => {
@@ -212,10 +214,9 @@
   >
     {#if mode === "slide"}
       <div
-        class="flex transition-transform {transitionClass} {mounted ? '' : 'flex-col'}"
-        style={mounted
-          ? `transform: ${translateValue}; gap: ${currentGap};`
-          : `gap: ${currentGap};`}
+        class="flex transition-transform {transitionClass}"
+        style="transform: {translateValue}; gap: {currentGap};"
+        data-slider-track
       >
         {#each Array(itemCount) as _, i (i)}
           <div
@@ -234,14 +235,15 @@
         {/each}
       </div>
     {:else}
-      <!-- Before the page runs the slides stack in flow, all shown; the grid
-           overlays them into one cell only once a script can fade between them. -->
-      <div class={mounted ? "grid" : "flex flex-col"}>
+      <!-- With scripting off, app.html's <noscript> style turns this grid into
+           a column so every slide shows; with it on, the slides share one cell. -->
+      <div class="grid" data-slider-fade>
         {#each Array(itemCount) as _, i (i)}
           <div
-            class={mounted
-              ? `col-start-1 row-start-1 transition-opacity ${transitionClass} ${currentSlide === i ? "opacity-100" : "opacity-0 pointer-events-none"}`
-              : "w-full"}
+            class="col-start-1 row-start-1 transition-opacity {transitionClass} {currentSlide === i
+              ? 'opacity-100'
+              : 'opacity-0 pointer-events-none'}"
+            data-slider-slide
             role="group"
             aria-roledescription="slide"
             aria-label="{i + 1} of {itemCount}"
@@ -268,8 +270,16 @@
     </div>
   {/if}
 
-  {#if mounted && maxSlide > 0}
-    <div class="flex justify-center items-center gap-4 mt-8 {navigationClass}">
+  {#if maxSlide > 0}
+    <!-- Rendered on the server so the row's height is reserved (no shift on
+         hydration), but inert and invisible until a script can drive it. -->
+    <div
+      class="flex justify-center items-center gap-4 mt-8 {navigationClass}"
+      style={mounted ? undefined : "visibility: hidden"}
+      inert={!mounted}
+      aria-hidden={mounted ? undefined : "true"}
+      data-slider-controls
+    >
       {#if autoplayEligible}
         <!-- First control in the carousel's tab order (APG). -->
         <button
