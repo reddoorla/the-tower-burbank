@@ -70,6 +70,7 @@
 
   <div
     use:animateIn
+    data-bleed
     class="flex w-full flex-col justify-center px-4 py-[60px] text-white tracking-[1.5px] uppercase md:w-1/2 md:px-[60px] {groundClass} {textMinHeight} {textOrder}"
   >
     {#if p.eyebrow}

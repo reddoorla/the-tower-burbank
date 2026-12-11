@@ -59,16 +59,23 @@
       {#snippet children({ index })}
         {@const slide = slides[index]}
         <!-- Two halves of a 1165px row (582px each from 1165 up); below that they
-             share the width, so the row never runs past the viewport. -->
-        <div class="flex flex-col md:mx-auto md:h-[388px] md:max-w-[1165px] md:flex-row">
-          <PrismicImage
-            field={slide.image}
-            fallbackAlt=""
-            widths={cappedWidths(slide.image)}
-            sizes="(min-width: 768px) 582px, 100vw"
-            loading="lazy"
-            class="h-[239px] w-full object-cover md:h-[388px] md:w-1/2 md:min-w-0"
-          />
+             share the width, so the row never runs past the viewport. The row is
+             388px at least, and grows to hold its copy: a fixed height clips the
+             copy (and the rule above it) when the text runs longer. -->
+        <div class="flex flex-col md:mx-auto md:min-h-[388px] md:max-w-[1165px] md:flex-row">
+          <!-- The photo fills its half of the row. It is absolutely placed, so its
+               own aspect ratio does not set the row's height: the row is the
+               388px comp height, or taller when the copy is. -->
+          <div class="relative h-[239px] w-full md:h-auto md:w-1/2 md:min-w-0 md:self-stretch">
+            <PrismicImage
+              field={slide.image}
+              fallbackAlt=""
+              widths={cappedWidths(slide.image)}
+              sizes="(min-width: 768px) 582px, 100vw"
+              loading="lazy"
+              class="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
           <div
             class="flex flex-col justify-center bg-white px-[29px] py-10 md:w-1/2 md:min-w-0 md:px-[46px] md:py-0"
           >

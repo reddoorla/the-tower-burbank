@@ -20,6 +20,19 @@ describe("Stats slice", () => {
     expect(getByRole("heading", { level: 2 }).textContent).toBe("A One-of-a-Kind Opportunity");
   });
 
+  it("drops a group row with no label and no icon rather than rendering it empty", () => {
+    const rows = [
+      ...baseSlice.primary.rows,
+      { icon: null, label: [{ type: "paragraph", text: "" }] },
+    ] as unknown as Slice["primary"]["rows"];
+    const { container } = render(Stats, { props: withPrimary({ rows }) });
+    const emptyParagraphs = Array.from(container.querySelectorAll("p")).filter(
+      (p) => p.textContent?.trim() === "",
+    );
+    expect(emptyParagraphs).toHaveLength(0);
+    expect(container.querySelectorAll("section p").length).toBeGreaterThan(0);
+  });
+
   it("renders each row label verbatim, with line breaks kept as separate lines", () => {
     const { getByText } = render(Stats, { props: withPrimary({}) });
     expect(getByText("Signage Opportunity")).toBeTruthy();

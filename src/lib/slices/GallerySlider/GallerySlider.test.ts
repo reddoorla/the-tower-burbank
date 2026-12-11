@@ -96,6 +96,27 @@ describe("GallerySlider slice", () => {
     expect(getByRole("button", { name: "Go to slide 2" })).toBeTruthy();
   });
 
+  it("renders a link to a broken document as its text, with no empty href", () => {
+    const body = [
+      {
+        type: "paragraph",
+        text: "Visit the gym today",
+        spans: [
+          {
+            type: "hyperlink",
+            start: 6,
+            end: 9,
+            data: { link_type: "Document", id: "x", type: "page", uid: "gone", isBroken: true },
+          },
+        ],
+      },
+    ];
+    const slides = [{ ...baseSlice.primary.slides[0], body: body as never }];
+    const { container, getByRole } = render(GallerySlider, { props: withPrimary({ slides }) });
+    expect(container.querySelector('a[href=""]')).toBeNull();
+    expect(getByRole("region").textContent).toContain("Visit the gym today");
+  });
+
   it("anchors the band with its id", () => {
     render(GallerySlider, { props: withPrimary({ anchor: "life" }) });
     expect(document.getElementById("life")?.tagName).toBe("SECTION");
@@ -181,6 +202,26 @@ describe("GallerySlider inactive dots", () => {
     );
   };
 
+  // A dot's fill from its classes: bg-<token>, bg-<token>/<percent>, or bg-[var(--color-<token>)].
+  const fillOf = (classes: string[]) => {
+    for (const c of classes) {
+      const plain = /^bg-([a-z0-9-]+)(?:\/(\d{1,3}))?$/.exec(c);
+      if (plain) return { token: plain[1], alpha: plain[2] ? Number(plain[2]) / 100 : 1 };
+      const arbitrary = /^bg-\[var\(--color-([a-z0-9-]+)\)\]$/.exec(c);
+      if (arbitrary) return { token: arbitrary[1], alpha: 1 };
+    }
+    return undefined;
+  };
+  // The colour a translucent fill shows over a stop.
+  const blend = (hex: string, alpha: number, over: string) => {
+    const mix = [1, 3, 5].map((i) => {
+      const f = parseInt(hex.slice(i, i + 2), 16);
+      const b = parseInt(over.slice(i, i + 2), 16);
+      return Math.round(alpha * f + (1 - alpha) * b);
+    });
+    return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  };
+
   it("finds every ground option's stops in the theme", () => {
     for (const [option, stops] of Object.entries(grounds())) {
       expect(stops.length, option).toBeGreaterThan(0);
@@ -193,20 +234,42 @@ describe("GallerySlider inactive dots", () => {
       const { container, unmount } = render(GallerySlider, {
         props: withPrimary({ ground: option, interval_ms: 0 }),
       });
-      const inactive = Array.from(
-        container.querySelectorAll("button[aria-label^='Go to slide']"),
-      ).find((b) => b.getAttribute("aria-current") === null);
-      expect(inactive, option).toBeTruthy();
-      const dot = inactive!.querySelector("span")!;
-      const fill = Array.from(dot.classList).find((c) => /^bg-[a-z0-9-]+$/.test(c));
-      expect(fill, option).toBeTruthy();
-      const hex = tokens.get(fill!.slice(3));
-      expect(hex, `${fill} is a colour token`).toBeTruthy();
-      for (const stop of stops) {
-        expect(contrast(hex!, stop), `${fill} on ${stop} in ${option}`).toBeGreaterThanOrEqual(3);
+      const dots = Array.from(
+        container.querySelectorAll("button[aria-label^='Go to slide'] > span"),
+      );
+      expect(dots.length, option).toBeGreaterThan(1);
+      for (const dot of dots) {
+        const fill = fillOf(Array.from(dot.classList));
+        expect(fill, `${option}: a dot has a background colour`).toBeTruthy();
+        const hex = tokens.get(fill!.token);
+        expect(hex, `${fill!.token} is a colour token`).toBeTruthy();
+        for (const stop of stops) {
+          const painted = fill!.alpha < 1 ? blend(hex!, fill!.alpha, stop) : hex!;
+          expect(
+            contrast(painted, stop),
+            `${fill!.token}/${fill!.alpha} on ${stop} in ${option}`,
+          ).toBeGreaterThanOrEqual(3);
+        }
       }
       unmount();
     }
+  });
+
+  it("checks the active dot as well as the inactive one", () => {
+    // On a phone the dots are the only non-swipe control, and both states are
+    // painted: the active dot is the wider pill in the active colour.
+    setInnerWidth(400);
+    const { container } = render(GallerySlider, {
+      props: withPrimary({ interval_ms: 0, ground: "band-rise-10" }),
+    });
+    const dots = Array.from(container.querySelectorAll("button[aria-label^='Go to slide'] > span"));
+    expect(dots.length).toBeGreaterThan(1);
+    expect(dots.filter((d) => d.parentElement!.getAttribute("aria-current") !== null)).toHaveLength(
+      1,
+    );
+    expect(
+      dots.filter((d) => d.parentElement!.getAttribute("aria-current") === null).length,
+    ).toBeGreaterThan(0);
   });
 
   it("flags the old secondary dot on the stone stop, so the gate can tell a bad dot from a good one", () => {

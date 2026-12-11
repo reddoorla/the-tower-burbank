@@ -27,6 +27,10 @@
   // A label is one paragraph whose editor line breaks are "\n"; each becomes a <br>.
   const linesOf = (label: { text: string }[] | null | undefined) =>
     (label?.[0]?.text ?? "").split("\n");
+  // A group row with no label is a blank row: it is left out, not rendered empty.
+  const rows = $derived(
+    (slice.primary.rows ?? []).filter((row) => linesOf(row.label).some((l) => l.trim() !== "")),
+  );
 
   // A figure with no label continues the one before it (the Tower's
   // "Contiguous to 38,500" qualifies AVAILABLE), so it becomes a second <dd>
@@ -51,12 +55,9 @@
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass={ground}
-  contentClass="grid w-full md:grid-cols-2"
+  contentClass="grid w-full max-w-[1280px] md:grid-cols-2 md:px-[4%]"
 >
-  <div
-    use:animateIn
-    class="px-4 py-16 md:py-20 md:pr-[clamp(24px,calc(6.25vw-4px),87px)] md:pl-[clamp(24px,calc(6.25vw-4px),86px)]"
-  >
+  <div use:animateIn class="px-4 py-16 md:py-20 md:pr-[clamp(24px,calc(6.25vw-4px),87px)] md:pl-0">
     {#if slice.primary.heading?.trim()}
       <h2
         class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
@@ -74,7 +75,7 @@
     />
 
     <div class="flex flex-col gap-8">
-      {#each slice.primary.rows as row, i (i)}
+      {#each rows as row, i (i)}
         <!-- Below 390px the 120px icon and a 16px gap leave room for the longest
              label word; from 390 up the gap is the comp's 24px. -->
         <div class="flex items-center gap-4 min-[390px]:gap-6">

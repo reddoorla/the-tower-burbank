@@ -9,10 +9,22 @@ const base = mocks[0] as { primary: Record<string, unknown> };
 const slice = { ...base, slice_type: "stacking_plan" } as never;
 
 describe("StackingPlan slice", () => {
-  it("renders an accessible table captioned with the heading", () => {
+  it("titles the table with a visible h2 that the table is named by", () => {
     const { getByRole } = render(StackingPlan, { props: { slice } });
+    const heading = getByRole("heading", { level: 2, name: "Stacking Plan" });
     const table = getByRole("table", { name: "Stacking Plan" });
-    expect(table.querySelector("caption")?.textContent?.trim()).toBe("Stacking Plan");
+    expect(document.getElementById(table.getAttribute("aria-labelledby") ?? "")).toBe(heading);
+  });
+
+  it("renders a floor with nothing in it as no row at all", () => {
+    const floors = [
+      { floor: null, suite: null, square_feet: null, status: null, note: null },
+      { floor: "12", suite: "1200", square_feet: "10,000 SF", status: "available", note: null },
+    ];
+    const { getAllByRole } = render(StackingPlan, {
+      props: { slice: { ...base, primary: { ...base.primary, floors } } as never },
+    });
+    expect(getAllByRole("row").slice(1)).toHaveLength(1);
   });
 
   it("renders no table when the plan has no floors", () => {

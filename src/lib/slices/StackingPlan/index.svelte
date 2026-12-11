@@ -34,12 +34,18 @@
   const statusText = (status: string | null | undefined): string =>
     status ? (statusLabels[status as Status] ?? status.replace(/_/g, " ")) : "";
 
-  const floors = $derived(slice.primary.floors ?? []);
+  // A floor with nothing in any of its fields is a blank row: it is left out.
+  const floors = $derived(
+    (slice.primary.floors ?? []).filter((f) =>
+      [f.floor, f.suite, f.square_feet, f.status, f.note].some((v) => (v ?? "").trim() !== ""),
+    ),
+  );
   const caption = $derived(slice.primary.heading || "Stacking plan");
+  const titleId = $derived(`${slice.primary.anchor || "stacking-plan"}-title`);
 </script>
 
 <!-- The stacking plan as a real table: floors top to bottom in the order the
-     editor gave, with the heading as the table's caption. -->
+     editor gave. The heading is a visible h2, and the table is named by it. -->
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
@@ -47,14 +53,16 @@
   contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%]"
 >
   {#if floors.length}
+    <h2
+      id={titleId}
+      class="mb-6 text-left font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
+    >
+      {caption}
+    </h2>
     <table
+      aria-labelledby={titleId}
       class="w-full border-collapse text-left text-[14px] leading-[22px] text-primary md:text-[16px] md:leading-[26px]"
     >
-      <caption
-        class="mb-6 text-left font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
-      >
-        {caption}
-      </caption>
       <thead>
         <tr
           class="border-b border-primary text-[13px] font-medium tracking-[1px] uppercase min-[390px]:text-[15px] min-[390px]:tracking-[1.5px]"

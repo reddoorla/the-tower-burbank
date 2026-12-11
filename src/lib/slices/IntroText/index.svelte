@@ -33,7 +33,7 @@
   id={p.anchor || undefined}
   contentClass="flex flex-col md:flex-row"
 >
-  <div class="flex w-full items-center px-4 py-[60px] md:w-1/2 md:px-[60px]">
+  <div data-bleed class="flex w-full items-center px-4 py-[60px] md:w-1/2 md:px-[60px]">
     <div
       class="max-w-[600px] text-[18px] leading-[30px] font-light text-primary md:text-[20px] md:leading-[36px]"
     >
