@@ -164,7 +164,7 @@
     {/snippet}
     {#if hasHeading}
       <!-- The heading's own dark layer: 70% ink at the bottom and 60% at the top
-           keeps white text at 5.9:1 or better over any footage, even white. The
+           keeps white text at 5.74:1 or better (measured, white footage under the 60% ink end) over any footage, even white. The
            heading keeps a 60px inset from the edge at tablet and up, so the band
            is full-bleed (data-bleed, docs/design.md R1). -->
       <div class="relative isolate z-10 w-full" data-bleed>
