@@ -2,6 +2,8 @@ import { describe, expect, it, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import type { Component } from "svelte";
 import { compile } from "svelte/compiler";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 /**
  * Every band takes its colour from the theme (`src/app.css` @theme and the
@@ -177,40 +179,54 @@ const NAMED_COLOURS = [
 ];
 const NAMED = `(?:${NAMED_COLOURS.join("|")})`;
 
-// Tailwind's default palette (the names a sister site's @theme does not
-// define, shades 50-950), and `black`, which the theme names but which is a
-// literal in every band.
-const PALETTE = [
-  "slate",
-  "gray",
-  "zinc",
-  "neutral",
-  "stone",
-  "red",
-  "orange",
-  "amber",
-  "yellow",
-  "lime",
-  "green",
-  "emerald",
-  "teal",
-  "cyan",
-  "sky",
-  "blue",
-  "indigo",
-  "violet",
-  "purple",
-  "fuchsia",
-  "pink",
-  "rose",
-];
+// Tailwind's palette names, read from the Tailwind theme the stylesheet imports
+// (node_modules/tailwindcss/theme.css), not from a hand list: the 4.2 palettes
+// (mauve, olive, mist, taupe) come in through `@import "tailwindcss"`, and a
+// hand list would miss them. Shades 50-950 only. `black` is a literal in every
+// band (the theme names it, but a band never uses it).
 const SHADE = "(?:50|100|200|300|400|500|600|700|800|900|950)";
-const COLOUR_PREFIX = "(?:bg|text|border|fill|stroke|from|via|to|ring|outline)";
-const PALETTE_UTILITY = new RegExp(
-  `(?:^|[\\s:])${COLOUR_PREFIX}-(?:(?:${PALETTE.join("|")})-${SHADE}|black)(?:/\\S*)?(?=\\s|$)`,
+const TAILWIND_THEME = readFileSync(
+  resolve(process.cwd(), "node_modules/tailwindcss/theme.css"),
+  "utf-8",
 );
-const ARBITRARY_NAMED = new RegExp(`(?:^|[\\s:])${COLOUR_PREFIX}-\\[\\s*${NAMED}\\s*\\]`, "i");
+const PALETTE = [
+  ...new Set(
+    [...TAILWIND_THEME.matchAll(new RegExp(`--color-([a-z]+)-${SHADE}:`, "g"))].map((m) => m[1]!),
+  ),
+].sort();
+const PALETTE_CLASS = new RegExp(`(?:^|-)(?:${PALETTE.join("|")})-${SHADE}(?:/\\S*)?$`);
+const BLACK_CLASS = /(?:^|-)black(?:\/\S*)?$/;
+const BRACKET = /\[([^\]]*)\]/g;
 const NAMED_TOKEN = new RegExp(`(?:^|[\\s;:,(])${NAMED}(?=$|[\\s;,)!])`, "i");
+const NAMED_SET = new Set(NAMED_COLOURS);
+
+/**
+ * One class token's utility, with its variants (`hover:`, `md:`, `[&>*]:`) and
+ * its important marker (`!` before or after) removed. A colon inside an
+ * arbitrary value (`bg-[url(http://…)]`) is not a variant separator.
+ */
+function utilityOf(token: string): string {
+  return (token.split(/:(?![^[]*\])/).pop() ?? "").replace(/^!|!$/g, "");
+}
+
+/**
+ * Whether one class token is a colour a theme cannot reach: a Tailwind palette
+ * utility of any colour prefix (`border-t-red-500`, `shadow-red-500`,
+ * `decoration-red-500`, `divide-amber-300`, `accent-pink-500`, `mist-…`), `black`
+ * in any position, or an arbitrary value that names a colour
+ * (`shadow-[0_0_0_4px_red]`, `bg-[color:red]`, `text-[#123456]`).
+ */
+function classTokenLiteral(token: string): boolean {
+  const base = utilityOf(token);
+  if (PALETTE_CLASS.test(base) || BLACK_CLASS.test(base)) return true;
+  for (const [, inner] of base.matchAll(BRACKET)) {
+    if (HEX_OR_FUNCTION.test(inner ?? "")) return true;
+    if ((inner ?? "").split(/[\s_,():/]+/).some((piece) => NAMED_SET.has(piece.toLowerCase()))) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /** Attributes whose value is a paint or colour (the SVG and HTML ones). */
 const PAINT_ATTRS = [
@@ -228,7 +244,7 @@ const PAINT_ATTRS = [
 /** Whether one attribute value carries a colour the theme cannot reach. */
 function literalIn(attr: string, value: string): boolean {
   if (HEX_OR_FUNCTION.test(value)) return true;
-  if (attr === "class") return PALETTE_UTILITY.test(value) || ARBITRARY_NAMED.test(value);
+  if (attr === "class") return value.split(/\s+/).some(classTokenLiteral);
   // A style or paint value: any named colour keyword is a literal, because a
   // theme token can only be reached through a utility class or var(--color-*).
   return NAMED_TOKEN.test(value);
@@ -250,10 +266,16 @@ export function colourLiterals(root: Element): string[] {
 export function styleLiterals(): string[] {
   return [...document.head.querySelectorAll("style")]
     .flatMap((style) => (style.textContent ?? "").split(/[{};]/))
-    .filter(
-      (rule) => HEX_OR_FUNCTION.test(rule) || NAMED_TOKEN.test(rule) || PALETTE_UTILITY.test(rule),
-    )
+    .filter((rule) => HEX_OR_FUNCTION.test(rule) || NAMED_TOKEN.test(rule) || cssRuleLiteral(rule))
     .map((rule) => rule.trim());
+}
+
+/** A palette or black utility named as a CSS selector or token in one rule. */
+function cssRuleLiteral(rule: string): boolean {
+  return rule
+    .trim()
+    .split(/\s+/)
+    .some((t) => PALETTE_CLASS.test(t) || BLACK_CLASS.test(t));
 }
 
 afterEach(() => cleanup());
@@ -263,8 +285,25 @@ const sources = import.meta.glob<string>("./*/index.svelte", {
   import: "default",
   eager: true,
 });
+type FieldDef = {
+  type: string;
+  config: { options?: string[]; fields?: Record<string, FieldDef> };
+};
+type Mock = Record<string, unknown>;
+
+/** Values the "filled" renders give an empty field (an image and a link with a URL). */
+const SAMPLE_IMAGE = {
+  dimensions: { width: 1600, height: 900 },
+  alt: "Sample image",
+  copyright: null,
+  url: "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+  id: "mock",
+  edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
+};
+const SAMPLE_LINK = { link_type: "Web", url: "https://example.com/", target: "_blank" };
+
 const models = import.meta.glob<{
-  variations: { primary: Record<string, { type: string; config: { options?: string[] } }> }[];
+  variations: { primary: Record<string, FieldDef> }[];
 }>("./*/model.json", { eager: true });
 
 /**
@@ -277,53 +316,299 @@ export function compiledCssLiterals(source: string, filename: string): string[] 
   const css = compile(source, { filename, generate: "client" }).css?.code ?? "";
   return css
     .split(/[{};]/)
-    .filter(
-      (rule) => HEX_OR_FUNCTION.test(rule) || NAMED_TOKEN.test(rule) || PALETTE_UTILITY.test(rule),
-    )
+    .filter((rule) => HEX_OR_FUNCTION.test(rule) || NAMED_TOKEN.test(rule) || cssRuleLiteral(rule))
     .map((rule) => rule.trim());
 }
 
-/** Each select option, applied to one mock in turn. */
+/** Each top-level select option, applied to one mock in turn. */
 function selectVariants(
-  dir: string,
+  fields: Map<string, FieldDef>,
   label: string,
-  base: Record<string, unknown>,
-): [string, Record<string, unknown>][] {
-  const fields = (models[`./${dir}/model.json`]?.variations ?? []).flatMap((v) =>
-    Object.entries(v.primary),
-  );
-  return fields
+  base: Mock,
+): [string, Mock][] {
+  return [...fields]
     .filter(([, field]) => field.type === "Select")
     .flatMap(([name, field]) =>
-      (field.config.options ?? []).map((option): [string, Record<string, unknown>] => [
+      (field.config.options ?? []).map((option): [string, Mock] => [
         `${label} ${name}=${option}`,
-        { ...base, primary: { ...(base.primary as object), [name]: option } },
+        { ...base, primary: { ...(base.primary as Mock), [name]: option } },
       ]),
     );
 }
 
-/**
- * Every render a site can produce from one slice: each mock, each select
- * option on it, and a "filled" mock where every Text field carries a value, so
- * the optional branches (a heading, a rule) render, with each option on that too.
- */
-function renderVariants(dir: string, mock: Record<string, unknown>, index: number) {
-  const label = `mock ${index} (${String(mock.variation)})`;
-  const primary = { ...(mock.primary as Record<string, unknown>) };
-  const fields = (models[`./${dir}/model.json`]?.variations ?? []).flatMap((v) =>
-    Object.entries(v.primary),
-  );
-  for (const [name, field] of fields) {
-    if (field.type === "Text" && !primary[name]) primary[name] = "Sample text";
+/** Every primary field of a slice's model, across its variations (first wins). */
+function fieldsOf(dir: string): Map<string, FieldDef> {
+  const fields = new Map<string, FieldDef>();
+  for (const variation of models[`./${dir}/model.json`]?.variations ?? []) {
+    for (const [name, field] of Object.entries(variation.primary)) {
+      if (!fields.has(name)) fields.set(name, field);
+    }
   }
-  const filled = { ...mock, primary };
-  return [
-    [label, mock],
-    ...selectVariants(dir, label, mock),
-    [`${label} filled`, filled],
-    ...selectVariants(dir, `${label} filled`, filled),
-  ] as [string, Record<string, unknown>][];
+  return fields;
 }
+
+/** A value a site's editor could fill a field with, for the "filled" renders. */
+function sampleValue(field: FieldDef): unknown {
+  switch (field.type) {
+    case "Text":
+      return "Sample text";
+    case "StructuredText":
+      return [{ type: "paragraph", text: "Sample text", spans: [] }];
+    case "Image":
+      return SAMPLE_IMAGE;
+    case "Link":
+      return SAMPLE_LINK;
+    case "Select":
+      return field.config.options?.[0] ?? null;
+    case "Group":
+      return [sampleRow(field)];
+    default:
+      return null;
+  }
+}
+
+function sampleRow(field: FieldDef): Mock {
+  return Object.fromEntries(
+    Object.entries(field.config.fields ?? {}).map(([name, sub]) => [name, sampleValue(sub)]),
+  );
+}
+
+/** The value a field takes when the editor leaves it empty. */
+function emptyValue(field: FieldDef): unknown {
+  if (field.type === "Link") return { link_type: "Any" };
+  if (field.type === "StructuredText" || field.type === "Group") return [];
+  return null;
+}
+
+function isEmptyValue(field: FieldDef, value: unknown): boolean {
+  if (field.type === "Image" || field.type === "Link")
+    return !(value as { url?: string } | null)?.url;
+  if (field.type === "Group" || field.type === "StructuredText") {
+    return !Array.isArray(value) || value.length === 0;
+  }
+  return value === null || value === undefined || value === "";
+}
+
+/**
+ * The primary with every empty Text, StructuredText, Image, Link and Group
+ * carrying a sample value, so the optional branches (a heading, a poster, a
+ * link, a group row) render. Selects, booleans and numbers keep the mock's
+ * value: their options and both values have variants of their own.
+ */
+function filledPrimary(fields: Map<string, FieldDef>, primary: Mock): Mock {
+  const out: Mock = { ...primary };
+  for (const [name, field] of fields) {
+    if (["Select", "Boolean", "Number"].includes(field.type)) continue;
+    if (field.type === "Group") {
+      const rows = Array.isArray(out[name]) && out[name].length ? (out[name] as Mock[]) : [];
+      const filledRows = (rows.length ? rows : [sampleRow(field)]).map((row) =>
+        filledRow(field, row),
+      );
+      out[name] = filledRows;
+    } else if (isEmptyValue(field, out[name])) {
+      out[name] = sampleValue(field);
+    }
+  }
+  return out;
+}
+
+function filledRow(field: FieldDef, row: Mock): Mock {
+  const out: Mock = { ...row };
+  for (const [name, sub] of Object.entries(field.config.fields ?? {})) {
+    if (["Select", "Boolean", "Number"].includes(sub.type)) continue;
+    if (isEmptyValue(sub, out[name])) out[name] = sampleValue(sub);
+  }
+  return out;
+}
+
+function withPrimary(source: Mock, changes: Mock): Mock {
+  return { ...source, primary: { ...(source.primary as Mock), ...changes } };
+}
+
+/**
+ * Every render a site can produce from one slice, each on its own label:
+ *  - each mock as drawn, and each top-level select option on it;
+ *  - a "filled" mock (filledPrimary), with each top-level select option on it;
+ *  - on the filled mock: every option of every select inside a group field
+ *    (applied to every row, so a status cell renders in each state);
+ *  - on the filled mock: each boolean both ways;
+ *  - on the filled mock: each Text, StructuredText, Image or Link emptied in
+ *    turn, so a video with a poster and no video, and the other one-empty
+ *    states, render.
+ */
+function renderVariants(dir: string, mock: Mock, index: number): [string, Mock][] {
+  const fields = fieldsOf(dir);
+  const label = `mock ${index} (${String(mock.variation)})`;
+  const full = withPrimary(mock, filledPrimary(fields, mock.primary as Mock));
+  const out: [string, Mock][] = [
+    [label, mock],
+    ...selectVariants(fields, label, mock),
+    [`${label} filled`, full],
+    ...selectVariants(fields, `${label} filled`, full),
+  ];
+  for (const [name, field] of fields) {
+    if (field.type === "Group") {
+      for (const [sub, subField] of Object.entries(field.config.fields ?? {})) {
+        if (subField.type !== "Select") continue;
+        for (const option of subField.config.options ?? []) {
+          const rows = (full.primary as Mock)[name] as Mock[];
+          out.push([
+            `${label} filled ${name}.${sub}=${option}`,
+            withPrimary(full, { [name]: rows.map((row) => ({ ...row, [sub]: option })) }),
+          ]);
+        }
+      }
+    }
+    if (field.type === "Boolean") {
+      for (const value of [true, false]) {
+        out.push([`${label} filled ${name}=${value}`, withPrimary(full, { [name]: value })]);
+      }
+    }
+    if (["Text", "StructuredText", "Image", "Link"].includes(field.type)) {
+      out.push([`${label} filled ${name} empty`, withPrimary(full, { [name]: emptyValue(field) })]);
+    }
+  }
+  return out;
+}
+
+/** The shared components the slices import (`$lib/components`), read as source. */
+const componentSources = import.meta.glob<string>("../components/*.svelte", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+const BAD_CLASSES = [
+  "bg-red-500",
+  "md:text-slate-900",
+  "hover:border-blue-300",
+  "from-stone-400/50",
+  "border-t-red-500",
+  "border-x-blue-300",
+  "border-t-black",
+  "ring-offset-red-500",
+  "shadow-red-500",
+  "shadow-black",
+  "decoration-red-500",
+  "divide-amber-300",
+  "accent-pink-500",
+  "caret-red-500",
+  "placeholder-red-500",
+  "inset-shadow-red-500",
+  "drop-shadow-red-500",
+  "text-shadow-red-500",
+  "shadow-[0_0_0_4px_red]",
+  "focus-visible:shadow-[0_0_0_4px_red]",
+  "bg-[color:red]",
+  "text-[#123456]",
+  "text-red-500!",
+  "!text-red-500",
+  "bg-mauve-500",
+  "bg-olive-500",
+  "bg-taupe-500",
+  "bg-mist-500",
+  "bg-black/20",
+  "text-black",
+];
+
+/** Classes a theme does reach (tokens, arbitrary non-colour values, bg-linear). */
+const GOOD_CLASSES = [
+  "bg-ink",
+  "text-white",
+  "bg-scrim/20",
+  "band-diagonal",
+  "text-primary",
+  "bg-stone-2",
+  "bg-[url(https://example.test/a.png)]",
+  "shadow-[0_0_0_4px_var(--color-ink)]",
+  "focus-visible:outline-white",
+  "text-[44px]",
+  "md:px-[60px]",
+  "bg-linear-to-t",
+  "from-ink/70",
+];
+
+describe("the colour check reads every utility a theme can be bypassed with", () => {
+  it("reads the palette names from the Tailwind theme (known-good input)", () => {
+    expect(PALETTE).toEqual(expect.arrayContaining(["mauve", "olive", "mist", "taupe", "red"]));
+  });
+
+  for (const cls of BAD_CLASSES) {
+    it(`flags ${cls} (known-bad input)`, () => {
+      const el = document.createElement("div");
+      el.className = cls;
+      expect(colourLiterals(el), cls).toHaveLength(1);
+    });
+  }
+
+  for (const cls of GOOD_CLASSES) {
+    it(`passes ${cls} (known-good input)`, () => {
+      const el = document.createElement("div");
+      el.className = cls;
+      expect(colourLiterals(el), cls).toEqual([]);
+    });
+  }
+});
+
+describe("the variants reach every render a site can produce", () => {
+  const mockOf = (dir: string) => (mocks[`./${dir}/mocks.json`]?.default ?? [])[0] as Mock;
+
+  it("gives a group select's every option on each row (StackingPlan status)", () => {
+    const labels = renderVariants("StackingPlan", mockOf("StackingPlan"), 0).map(([l]) => l);
+    for (const option of ["available", "leased", "coming_soon"]) {
+      expect(labels).toContain(`mock 0 (default) filled floors.status=${option}`);
+    }
+  });
+
+  it("gives a poster with no video (VideoHero), which the slice draws as its own image", () => {
+    const labels = renderVariants("VideoHero", mockOf("VideoHero"), 0).map(([l]) => l);
+    expect(labels).toContain("mock 0 (default) filled video empty");
+  });
+
+  it("gives both values of each boolean (SectionTitle)", () => {
+    const labels = renderVariants("SectionTitle", mockOf("SectionTitle"), 0).map(([l]) => l);
+    expect(labels).toContain("mock 0 (default) filled show_rule=true");
+    expect(labels).toContain("mock 0 (default) filled show_rule=false");
+  });
+});
+
+/**
+ * The components a slice imports, by file name. A slice's `<style>` is checked
+ * by its compiled CSS; a shared component a slice imports is the same kind of
+ * markup, and its `<style>` is checked the same way. Components no slice imports
+ * (ScreenWidthMedia is imported only by VimeoBanner) are outside this gate.
+ */
+const sliceComponents = new Set(
+  Object.values(sources).flatMap((source) =>
+    [...source.matchAll(/components\/(\w+\.svelte)/g)].map((m) => m[1]!),
+  ),
+);
+
+describe("the shared components a slice imports compile to no colour literal", () => {
+  const imported = Object.keys(componentSources).filter((path) =>
+    sliceComponents.has(path.split("/").pop()!),
+  );
+  for (const path of imported) {
+    const name = path.split("/").pop()!;
+    it(`${name} compiles to a stylesheet with no colour literal`, () => {
+      expect(compiledCssLiterals(componentSources[path]!, name)).toEqual([]);
+    });
+  }
+
+  it("finds the components the slices import (known-good input)", () => {
+    for (const name of [
+      "ContentBand.svelte",
+      "PresentedByBlock.svelte",
+      "RichTextBody.svelte",
+      "Slider.svelte",
+    ]) {
+      expect(
+        imported.some((path) => path.endsWith(name)),
+        name,
+      ).toBe(true);
+    }
+  });
+});
 
 describe("bands read colour only from the theme", () => {
   const dirs = Object.keys(slices).map((p) => p.split("/")[1]);
