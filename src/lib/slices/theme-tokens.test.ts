@@ -19,6 +19,13 @@ import { renderVariants, type Mock } from "./slice-variants.test-helpers";
  * default-palette utility (`bg-red-500`) or `black` is a colour that a site's
  * theme cannot reach. It reads rendered output, not source text. The shared
  * components a slice imports are read the same way, through their own imports.
+ *
+ * A colour written as a variable is read by the variable it names, whatever
+ * the spelling: `var(--color-…)`, Tailwind's `text-(--color-…)` shorthand and
+ * `text-[var(--color-…)]` alike. A theme token is a `--color-*` that
+ * `src/app.css`'s @theme block defines, other than a Tailwind palette shade
+ * (`--color-red-600`) or `--color-black`; a name the block does not define is
+ * a literal too.
  */
 
 const slices = import.meta.glob<{ default: Component }>("./*/index.svelte", { eager: true });
@@ -198,10 +205,35 @@ const PALETTE = [
   ),
 ].sort();
 const PALETTE_CLASS = new RegExp(`(?:^|-)(?:${PALETTE.join("|")})-${SHADE}(?:/\\S*)?$`);
+const PALETTE_SHADE_NAME = new RegExp(`^(?:${PALETTE.join("|")})-${SHADE}$`);
+/** The `--color-*` names the site's @theme block defines: the colour tokens a theme reaches. */
+const THEME_COLOURS = new Set(
+  [
+    ...(
+      /@theme\s*\{([\s\S]*?)\n\}/.exec(
+        readFileSync(resolve(process.cwd(), "src/app.css"), "utf-8"),
+      )?.[1] ?? ""
+    ).matchAll(/--color-([\w-]+)\s*:/g),
+  ].map((m) => m[1]!),
+);
+/** A `var(--color-…)` or `(--color-…)` reference: the function form and Tailwind's shorthand. */
+const THEME_VAR = /(?:var\(|\()\s*--color-([\w-]+)/g;
 const BLACK_CLASS = /(?:^|-)black(?:\/\S*)?$/;
 const BRACKET = /\[([^\]]*)\]/g;
 const NAMED_TOKEN = new RegExp(`(?:^|[\\s;:,(])${NAMED}(?=$|[\\s;,)!])`, "i");
 const NAMED_SET = new Set(NAMED_COLOURS);
+
+/**
+ * Whether a string refers to a colour variable a theme cannot reach: a Tailwind
+ * palette shade (`--color-red-600`), `--color-black`, or a name the @theme block
+ * does not define (`--color-brand`, when the block has no `--color-brand`).
+ */
+function themeVarLiteral(text: string): boolean {
+  return [...text.matchAll(THEME_VAR)].some(([, name]) => {
+    const n = name!;
+    return n === "black" || PALETTE_SHADE_NAME.test(n) || !THEME_COLOURS.has(n);
+  });
+}
 
 /**
  * One class token's utility, with its variants (`hover:`, `md:`, `[&>*]:`) and
@@ -246,7 +278,7 @@ const PAINT_ATTRS = [
 
 /** Whether one attribute value carries a colour the theme cannot reach. */
 function literalIn(attr: string, value: string): boolean {
-  if (HEX_OR_FUNCTION.test(value)) return true;
+  if (HEX_OR_FUNCTION.test(value) || themeVarLiteral(value)) return true;
   if (attr === "class") return value.split(/\s+/).some(classTokenLiteral);
   // A style or paint value: any named colour keyword is a literal, because a
   // theme token can only be reached through a utility class or var(--color-*).
@@ -269,8 +301,18 @@ export function colourLiterals(root: Element): string[] {
 export function styleLiterals(): string[] {
   return [...document.head.querySelectorAll("style")]
     .flatMap((style) => (style.textContent ?? "").split(/[{};]/))
-    .filter((rule) => HEX_OR_FUNCTION.test(rule) || NAMED_TOKEN.test(rule) || cssRuleLiteral(rule))
+    .filter((rule) => colourRule(rule))
     .map((rule) => rule.trim());
+}
+
+/** Whether one CSS rule (or piece of one) carries a colour the theme cannot reach. */
+function colourRule(rule: string): boolean {
+  return (
+    HEX_OR_FUNCTION.test(rule) ||
+    NAMED_TOKEN.test(rule) ||
+    cssRuleLiteral(rule) ||
+    themeVarLiteral(rule)
+  );
 }
 
 /** A palette or black utility named as a CSS selector or token in one rule. */
@@ -298,7 +340,7 @@ export function compiledCssLiterals(source: string, filename: string): string[] 
   const css = compile(source, { filename, generate: "client" }).css?.code ?? "";
   return css
     .split(/[{};]/)
-    .filter((rule) => HEX_OR_FUNCTION.test(rule) || NAMED_TOKEN.test(rule) || cssRuleLiteral(rule))
+    .filter((rule) => colourRule(rule))
     .map((rule) => rule.trim());
 }
 
@@ -339,6 +381,10 @@ const BAD_CLASSES = [
   "bg-mist-500",
   "bg-black/20",
   "text-black",
+  "text-(--color-yellow-300)",
+  "text-[var(--color-red-500)]",
+  "text-(--color-not-a-token)",
+  "bg-(--color-black)",
 ];
 
 /** Classes a theme does reach (tokens, arbitrary non-colour values, bg-linear). */
@@ -356,6 +402,8 @@ const GOOD_CLASSES = [
   "md:px-[60px]",
   "bg-linear-to-t",
   "from-ink/70",
+  "text-(--color-primary)",
+  "text-[var(--color-light)]",
 ];
 
 describe("the colour check reads every utility a theme can be bypassed with", () => {
@@ -551,6 +599,23 @@ describe("bands read colour only from the theme", () => {
       expect(colourLiterals(el)).toHaveLength(1);
     });
   }
+
+  it("sees a palette shade written as a variable in a style attribute (known-bad input)", () => {
+    const el = document.createElement("div");
+    el.setAttribute("style", "color: var(--color-red-600)");
+    expect(colourLiterals(el)).toHaveLength(1);
+  });
+
+  it("sees a palette shade written as a variable in a compiled stylesheet (known-bad input)", () => {
+    const bad = `<p>x</p><style>p { color: var(--color-red-600); }</style>`;
+    expect(compiledCssLiterals(bad, "bad.svelte")).toHaveLength(1);
+  });
+
+  it("passes a theme token written as a variable, in a style attribute (known-good input)", () => {
+    const el = document.createElement("div");
+    el.setAttribute("style", "color: var(--color-light)");
+    expect(colourLiterals(el)).toEqual([]);
+  });
 
   it("sees a CSS named colour in a style attribute", () => {
     const el = document.createElement("div");

@@ -32,6 +32,22 @@ import { renderVariants } from "./slice-variants.test-helpers";
  *     3:1 where the size is known from its classes to be large (24px and up, or
  *     18.66px bold and up). An element whose size is not known needs 4.5:1.
  *
+ * Opacity: an `opacity-NN` (or `opacity-[N]`) on a text element, or on an
+ * ancestor up to and including its ground, multiplies the text's alpha. A
+ * ground that carries one is composited over the page's white (or the layer
+ * beneath it) first, and every translucent layer is composited the same way.
+ * An opacity of 0 is a hidden element and is read as unset, as before. A
+ * responsive opacity is judged at its lowest non-zero value. This is an
+ * approximation of the browser's group compositing: a faded ground's opacity is
+ * counted in both its colour and the text's alpha, as the brief's model says.
+ *
+ * Text colour: `text-<token>`, `text-<token>/NN`, `text-[var(--color-<token>)]`,
+ * `text-(--color-<token>)` and `text-[color:var(--color-<token>)]` all resolve
+ * to the token. Any other `text-` utility that is not a font size, an
+ * alignment or a wrapping value (`text-sm`, `text-[20px]`, `text-[min(…)]`,
+ * `text-left`) names a colour the gate cannot resolve, and fails: a palette
+ * shade, a hex, or a variable the @theme block does not define.
+ *
  * Not checked here: a colour set by a compiled `<style>` rule (jsdom does not
  * inject a component's stylesheet, and matching its scoped selectors to the
  * render is not done). A gradient is sampled along its stops only, which is
@@ -249,7 +265,7 @@ describe("FeatureSplit and QuoteBand, every ground option, clear AA", () => {
 type Stop = { colour: string; alpha: number };
 
 type Layer =
-  | { kind: "media" }
+  | { kind: "media"; opacity: number }
   | { kind: "solid"; colour: string; alpha: number }
   | { kind: "gradient"; stops: Stop[] };
 
@@ -281,25 +297,29 @@ function stopUtility(utilities: string[], side: "from" | "to"): Stop | null {
 
 /** The paint an element itself lays down: a photo, a band gradient, a translucent gradient, or a colour. */
 function layerOwn(el: Element): Layer[] {
-  if (MEDIA_TAGS.has(el.tagName)) return [{ kind: "media" }];
+  const op = opacityOf(el);
+  if (MEDIA_TAGS.has(el.tagName)) return [{ kind: "media", opacity: op }];
   const utilities = utilitiesOf(el);
   const band = utilities.find((u) => BAND_UTILITIES.has(u));
   if (band !== undefined) {
     const stops = gradientStops(css, band, tokens);
     if (stops.length < 2) throw new Error(`${band} is not a gradient`);
-    return [{ kind: "gradient", stops: stops.map((colour) => ({ colour, alpha: 1 })) }];
+    return [{ kind: "gradient", stops: stops.map((colour) => ({ colour, alpha: op })) }];
   }
   const from = stopUtility(utilities, "from");
   const to = stopUtility(utilities, "to");
   const gradient = utilities.some(
     (u) => u.startsWith("bg-linear-") || u.startsWith("bg-gradient-"),
   );
-  if (from && to && gradient) return [{ kind: "gradient", stops: [from, to] }];
+  if (from && to && gradient) {
+    return [{ kind: "gradient", stops: [from, to].map((s) => ({ ...s, alpha: s.alpha * op })) }];
+  }
   for (const u of utilities) {
     const m = /^bg-([\w-]+)(?:\/(\d{1,3}))?$/.exec(u);
     const colour = m ? tokens.get(m[1]!) : undefined;
     if (m && colour !== undefined) {
-      return [{ kind: "solid", colour, alpha: m[2] === undefined ? 1 : Number(m[2]) / 100 }];
+      const alpha = m[2] === undefined ? 1 : Number(m[2]) / 100;
+      return [{ kind: "solid", colour, alpha: alpha * op }];
     }
   }
   return [];
@@ -310,9 +330,50 @@ function isPositioned(el: Element): boolean {
   return utilitiesOf(el).some((u) => u === "absolute" || u === "fixed");
 }
 
-/** An element's own layers, then every layer in its subtree, in paint order. */
-function subtreeLayers(el: Element): Layer[] {
-  return [...layerOwn(el), ...Array.from(el.children).flatMap(subtreeLayers)];
+/** The opacity an element sets with `opacity-NN` or `opacity-[N]`: 1 when it sets none. */
+function opacityOf(el: Element): number {
+  const values = utilitiesOf(el).flatMap((u) => {
+    const m = /^opacity-(?:(\d{1,3})|\[([\d.]+)\])$/.exec(u);
+    if (!m) return [];
+    const v = m[1] !== undefined ? Number(m[1]) / 100 : Number(m[2]);
+    return v > 0 && v <= 1 ? [v] : [];
+  });
+  return values.length > 0 ? Math.min(...values) : 1;
+}
+
+/** A layer with its alpha (or photo opacity) scaled by `k`. */
+function scaleLayer(layer: Layer, k: number): Layer {
+  if (k === 1) return layer;
+  if (layer.kind === "media") return { kind: "media", opacity: layer.opacity * k };
+  if (layer.kind === "solid") return { ...layer, alpha: layer.alpha * k };
+  return { kind: "gradient", stops: layer.stops.map((s) => ({ ...s, alpha: s.alpha * k })) };
+}
+
+/**
+ * An element's own layers, then every layer in its subtree, in paint order. A
+ * layer is scaled by the opacity of each element above it within the subtree
+ * (`layerOwn` already applies its own element's opacity).
+ */
+function subtreeLayers(el: Element, inherited = 1): Layer[] {
+  const below = inherited * opacityOf(el);
+  return [
+    ...layerOwn(el).map((layer) => scaleLayer(layer, inherited)),
+    ...Array.from(el.children).flatMap((child) => subtreeLayers(child, below)),
+  ];
+}
+
+/**
+ * The opacity multiplying a text element's alpha: every `opacity-NN` on it and
+ * its ancestors up to and including its ground (the nearest ancestor-or-self
+ * that paints a layer).
+ */
+function opacityBetween(el: Element): number {
+  let alpha = 1;
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    alpha *= opacityOf(e);
+    if (layerOwn(e).length > 0) break;
+  }
+  return alpha;
 }
 
 /**
@@ -363,7 +424,12 @@ function over(top: Stop, below: string): string {
  * (null when nothing is beneath: a translucent layer then lies on the page's white).
  */
 function layerSamples(layer: Layer, below: string[] | null): string[] {
-  if (layer.kind === "media") return MEDIA_SAMPLES;
+  if (layer.kind === "media") {
+    if (layer.opacity === 1) return MEDIA_SAMPLES;
+    return MEDIA_SAMPLES.flatMap((m) =>
+      (below ?? [WHITE]).map((b) => over({ colour: m, alpha: layer.opacity }, b)),
+    );
+  }
   if (layer.kind === "solid") {
     if (layer.alpha === 1) return [layer.colour];
     return (below ?? [WHITE]).map((b) => over(layer, b));
@@ -391,7 +457,39 @@ function hasOwnText(el: Element): boolean {
 
 type Colour = { name: string; colour: string; alpha: number };
 
-/** The text colour an element sets itself: an inline `color: var(--color-…)`, or a `text-<token>` class. */
+/** `text-<token>/NN`, `text-[var(--color-<token>)]`, `text-(--color-<token>)`, `text-[color:var(--color-<token>)]`, each with an optional `/NN`: the token and its alpha, or null when it names no theme token. */
+const TEXT_VAR =
+  /^text-(?:\[(?:color:)?var\(--color-([\w-]+)\)\]|\(--color-([\w-]+)\))(?:\/(\d{1,3}))?$/;
+const TEXT_TOKEN = /^text-([\w-]+)(?:\/(\d{1,3}))?$/;
+
+function textTokenOf(u: string): Colour | null {
+  const v = TEXT_VAR.exec(u);
+  const t = v ? null : TEXT_TOKEN.exec(u);
+  const name = v ? (v[1] ?? v[2]) : t?.[1];
+  const percent = v ? v[3] : t?.[2];
+  const colour = name === undefined ? undefined : tokens.get(name);
+  if (name === undefined || colour === undefined) return null;
+  return { name, colour, alpha: percent === undefined ? 1 : Number(percent) / 100 };
+}
+
+/** `text-` utilities that set a size, an alignment or a wrap rather than a colour. */
+const TEXT_NOT_COLOUR =
+  /^text-(?:xs|sm|base|lg|xl|[2-9]xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$|^text-\[(?:-?\d*\.?\d+(?:px|rem|em|%|vh|vw|vmin|vmax|ch|ex|pt)|(?:min|max|clamp|calc)\(|(?:length|size):)[^\]]*\]$|^text-\((?:length|size|number):/;
+
+/** Each `text-` utility of a render that names a colour the gate cannot resolve to a theme token. */
+function unresolvedTextColours(root: Element): string[] {
+  const found: string[] = [];
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    for (const u of utilitiesOf(el)) {
+      if (!u.startsWith("text-") || TEXT_NOT_COLOUR.test(u)) continue;
+      if (textTokenOf(u) !== null) continue;
+      found.push(`<${el.tagName.toLowerCase()} class="${el.getAttribute("class") ?? ""}"> ${u}`);
+    }
+  }
+  return found;
+}
+
+/** The text colour an element sets itself: an inline `color: var(--color-…)`, or a `text-` colour utility. */
 function colourOwn(el: Element): Colour | null {
   const inline = /(?:^|;)\s*color\s*:\s*var\(--color-([\w-]+)\)/.exec(
     el.getAttribute("style") ?? "",
@@ -400,11 +498,8 @@ function colourOwn(el: Element): Colour | null {
     return { name: inline[1]!, colour: tokens.get(inline[1]!)!, alpha: 1 };
   }
   for (const u of utilitiesOf(el)) {
-    const m = /^text-([\w-]+)(?:\/(\d{1,3}))?$/.exec(u);
-    const colour = m ? tokens.get(m[1]!) : undefined;
-    if (m && colour !== undefined) {
-      return { name: m[1]!, colour, alpha: m[2] === undefined ? 1 : Number(m[2]) / 100 };
-    }
+    const own = textTokenOf(u);
+    if (own !== null) return own;
   }
   return null;
 }
@@ -459,8 +554,11 @@ function textColourFailures(root: Element): string[] {
   for (const el of [root, ...root.querySelectorAll("*")]) {
     if (!hasOwnText(el)) continue;
     const text = textColourOf(el);
+    const alpha = text.alpha * opacityBetween(el);
     const samples = groundSamples(el) ?? [WHITE];
-    const worst = Math.min(...samples.map((s) => contrast(over(text, s), s)));
+    const worst = Math.min(
+      ...samples.map((s) => contrast(over({ colour: text.colour, alpha }, s), s)),
+    );
     const needed = isLargeText(el) ? AA_LARGE : AA_NORMAL;
     if (worst < needed) {
       const where = `<${el.tagName.toLowerCase()} class="${el.getAttribute("class") ?? ""}">`;
@@ -490,7 +588,8 @@ function whiteTextAudit(root: Element): { checked: number; failures: string[] } 
       failures.push(`${where} white text with no ground above it`);
       continue;
     }
-    const worst = Math.min(...samples.map(whiteRatio));
+    const alpha = opacityBetween(el);
+    const worst = Math.min(...samples.map((s) => contrast(over({ colour: WHITE, alpha }, s), s)));
     if (worst < AA_NORMAL) failures.push(`${where} white text ${worst.toFixed(2)}:1`);
   }
   return { checked, failures };
@@ -498,7 +597,11 @@ function whiteTextAudit(root: Element): { checked: number; failures: string[] } 
 
 /** Every failure of one render, from both checks. */
 function auditRender(root: Element): string[] {
-  return [...whiteTextAudit(root).failures, ...textColourFailures(root)];
+  return [
+    ...whiteTextAudit(root).failures,
+    ...textColourFailures(root),
+    ...unresolvedTextColours(root).map((u) => `${u}: not a theme token`),
+  ];
 }
 
 const everySlice = import.meta.glob<{ default: Component }>("./*/index.svelte", { eager: true });
@@ -639,6 +742,80 @@ describe("the paint model finds what it claims (known-good and known-bad inputs)
       `<img class="w-full" alt=""><p class="text-white">x</p>`,
     );
     expect(auditRender(band)).toEqual([]);
+  });
+
+  // Opacity: QuoteBand's quote, GallerySlider's panel paragraph, FeatureSplit's text panel.
+  it("white quote at opacity-40 on band-quote-ink fails (known-bad input, QuoteBand)", () => {
+    expect(
+      whiteTextAudit(element("band-quote-ink", `<p class="text-white opacity-40">x</p>`)).failures,
+    ).toHaveLength(1);
+  });
+
+  it("paragraph at opacity-30 on a white panel fails (known-bad input, GallerySlider)", () => {
+    expect(
+      textColourFailures(element("bg-white", `<p class="text-primary opacity-30">x</p>`)),
+    ).toHaveLength(1);
+  });
+
+  it("a faded ground (opacity-50) under white text fails (known-bad input, FeatureSplit)", () => {
+    expect(
+      whiteTextAudit(element("band-diagonal-ink opacity-50", `<p class="text-white">x</p>`))
+        .failures,
+    ).toHaveLength(1);
+  });
+
+  it("an ancestor's opacity-50 reaches the text beneath it (known-bad input)", () => {
+    expect(
+      textColourFailures(
+        element("bg-white", `<div class="opacity-50"><p class="text-primary">x</p></div>`),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("opacity-100 leaves white text as it was (known-good input)", () => {
+    expect(
+      whiteTextAudit(element("bg-ink", `<p class="text-white opacity-100">x</p>`)).failures,
+    ).toEqual([]);
+  });
+
+  // Text colour: IntroText's caption, Stats' heading and figure label.
+  it("a caption in text-[var(--color-light)] on white fails (known-bad input, IntroText)", () => {
+    expect(
+      textColourFailures(element("bg-white", `<p class="text-[var(--color-light)]">x</p>`)),
+    ).toHaveLength(1);
+  });
+
+  it("text-(--color-light) on white fails (known-bad input)", () => {
+    expect(
+      textColourFailures(element("bg-white", `<p class="text-(--color-light)">x</p>`)),
+    ).toHaveLength(1);
+  });
+
+  it("text-[color:var(--color-light)] on white fails (known-bad input)", () => {
+    expect(
+      textColourFailures(element("bg-white", `<p class="text-[color:var(--color-light)]">x</p>`)),
+    ).toHaveLength(1);
+  });
+
+  it("a theme token in the variable form passes on its ground (known-good input)", () => {
+    expect(
+      textColourFailures(element("bg-white", `<p class="text-(--color-primary)">x</p>`)),
+    ).toEqual([]);
+  });
+
+  it("text-(--color-yellow-300), a palette shade, is not a theme token (known-bad input, Stats)", () => {
+    expect(
+      unresolvedTextColours(element("bg-white", `<p class="text-(--color-yellow-300)">x</p>`)),
+    ).toHaveLength(1);
+  });
+
+  it("text-[#1e3b51], a hex, is not a theme token (known-bad input)", () => {
+    expect(unresolvedTextColours(element("", `<p class="text-[#1e3b51]">x</p>`))).toHaveLength(1);
+  });
+
+  it("font sizes, alignment and wrapping are not colours (known-good input)", () => {
+    const inner = `<p class="text-sm text-[20px] text-[min(70px,calc((50vw_-_120px)/5.85))] text-left text-(length:--x) md:text-2xl text-wrap">x</p>`;
+    expect(unresolvedTextColours(element("", inner))).toEqual([]);
   });
 });
 
