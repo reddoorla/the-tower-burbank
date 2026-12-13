@@ -1,0 +1,32 @@
+[
+  {
+    "slice_type": "intro_text",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "body": [
+        {
+          "type": "paragraph",
+          "text": "The Tower is an iconic asset, offering panoramic views in every direction, unrivaled visibility and notable distinction.",
+          "spans": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Located in the heart of the media capital of the world, The Tower is in close proximity to the three largest major studios in the world.",
+          "spans": []
+        }
+      ],
+      "logo": {
+        "dimensions": { "width": 500, "height": 125 },
+        "alt": "The Tower logo",
+        "copyright": null,
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "id": "mock",
+        "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+      },
+      "caption": "Burbank"
+    },
+    "items": []
+  }
+]

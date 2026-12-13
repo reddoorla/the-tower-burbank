@@ -1,0 +1,79 @@
+[
+  {
+    "slice_type": "stats",
+    "slice_label": null,
+    "variation": "default",
+    "version": "initial",
+    "primary": {
+      "anchor": null,
+      "heading": "A One-of-a-Kind Opportunity",
+      "rows": [
+        {
+          "icon": {
+            "dimensions": { "width": 109, "height": 109 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": [{ "type": "paragraph", "text": "Signage Opportunity", "spans": [] }]
+        },
+        {
+          "icon": {
+            "dimensions": { "width": 109, "height": 109 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": [{ "type": "paragraph", "text": "32 floors of panoramic views", "spans": [] }]
+        },
+        {
+          "icon": {
+            "dimensions": { "width": 109, "height": 109 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": [
+            {
+              "type": "paragraph",
+              "text": "490,000 SF OF SOPHISTICATED,\nMODERN WORKPLACE",
+              "spans": []
+            }
+          ]
+        },
+        {
+          "icon": {
+            "dimensions": { "width": 109, "height": 109 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": [{ "type": "paragraph", "text": "LEED GOLD CERTIFIED", "spans": [] }]
+        }
+      ],
+      "illustration": {
+        "dimensions": { "width": 720, "height": 904 },
+        "alt": "Illustration of The Tower Burbank",
+        "copyright": null,
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "id": "mock",
+        "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+      },
+      "figures": [
+        { "label": "TOTAL", "value": "490,000 SF" },
+        { "label": "AVAILABLE", "value": "3,000 SF to 19,300 SF" },
+        { "label": "", "value": "Contiguous to 38,500" }
+      ],
+      "ground": "band-rise-40"
+    },
+    "items": []
+  }
+]

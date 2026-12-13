@@ -1,0 +1,96 @@
+{
+  "id": "stats",
+  "type": "SharedSlice",
+  "name": "Stats",
+  "description": "A heading and icon rows beside an illustration with its figures",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Heading, rule and icon rows on the left; illustration and figures (as a definition list) on the right",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. opportunity"
+          }
+        },
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "heading",
+            "placeholder": "e.g. A One-of-a-Kind Opportunity"
+          }
+        },
+        "rows": {
+          "type": "Group",
+          "config": {
+            "label": "rows",
+            "repeat": true,
+            "fields": {
+              "icon": {
+                "type": "Image",
+                "config": {
+                  "label": "icon",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "label": {
+                "type": "StructuredText",
+                "config": {
+                  "label": "label",
+                  "single": "paragraph"
+                }
+              }
+            }
+          }
+        },
+        "illustration": {
+          "type": "Image",
+          "config": {
+            "label": "illustration",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "figures": {
+          "type": "Group",
+          "config": {
+            "label": "figures",
+            "repeat": true,
+            "fields": {
+              "label": {
+                "type": "Text",
+                "config": {
+                  "label": "label",
+                  "placeholder": "e.g. TOTAL (may be empty)"
+                }
+              },
+              "value": {
+                "type": "Text",
+                "config": {
+                  "label": "value",
+                  "placeholder": "e.g. 490,000 SF"
+                }
+              }
+            }
+          }
+        },
+        "ground": {
+          "type": "Select",
+          "config": {
+            "label": "ground (theme token)",
+            "options": ["band-rise-40", "band-fade-down"],
+            "default_value": "band-rise-40"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

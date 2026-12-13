@@ -1,0 +1,88 @@
+{
+  "id": "video_hero",
+  "type": "SharedSlice",
+  "name": "VideoHero",
+  "description": "Full-width hero band: a muted, looping video with a poster and an optional heading (default), or two photos side by side (photo_pair, the Tower's band 0)",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Muted, looping, playsinline background video with a poster; it starts on the client only when reduced motion is not requested, and has a pause button",
+      "imageUrl": "",
+      "primary": {
+        "video": {
+          "type": "Link",
+          "config": {
+            "label": "video",
+            "select": "media"
+          }
+        },
+        "poster": {
+          "type": "Image",
+          "config": {
+            "label": "poster",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "heading"
+          }
+        },
+        "heading_level": {
+          "type": "Select",
+          "config": {
+            "label": "heading level",
+            "placeholder": "",
+            "options": ["h1", "h2"],
+            "default_value": "h2"
+          }
+        },
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor"
+          }
+        }
+      },
+      "items": {}
+    },
+    {
+      "id": "photo_pair",
+      "name": "Photo pair",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Two photos side by side at desktop, stacked under 768px; both fill 90vh",
+      "imageUrl": "",
+      "primary": {
+        "image_left": {
+          "type": "Image",
+          "config": {
+            "label": "image left",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "image_right": {
+          "type": "Image",
+          "config": {
+            "label": "image right",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

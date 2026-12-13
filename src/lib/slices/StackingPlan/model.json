@@ -1,0 +1,78 @@
+{
+  "id": "stacking_plan",
+  "type": "SharedSlice",
+  "name": "StackingPlan",
+  "description": "Floors, suites, square footage and availability as an accessible table",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A captioned table of floors, top floor first",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. stacking (optional)"
+          }
+        },
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "heading (the table caption)",
+            "placeholder": "e.g. Stacking Plan"
+          }
+        },
+        "floors": {
+          "type": "Group",
+          "config": {
+            "label": "floors (top floor first)",
+            "repeat": true,
+            "fields": {
+              "floor": {
+                "type": "Text",
+                "config": {
+                  "label": "floor",
+                  "placeholder": "e.g. 12"
+                }
+              },
+              "suite": {
+                "type": "Text",
+                "config": {
+                  "label": "suite",
+                  "placeholder": "e.g. 1200"
+                }
+              },
+              "square_feet": {
+                "type": "Text",
+                "config": {
+                  "label": "square_feet",
+                  "placeholder": "e.g. 10,000 SF"
+                }
+              },
+              "status": {
+                "type": "Select",
+                "config": {
+                  "label": "status",
+                  "options": ["available", "leased", "coming_soon"],
+                  "default_value": "available"
+                }
+              },
+              "note": {
+                "type": "Text",
+                "config": {
+                  "label": "note",
+                  "placeholder": "optional, shown under the status"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

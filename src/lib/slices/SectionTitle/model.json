@@ -1,0 +1,54 @@
+{
+  "id": "section_title",
+  "type": "SharedSlice",
+  "name": "SectionTitle",
+  "description": "One centred heading line in a fixed-height white band, with an optional rule above it (the Tower's bands 10 and 12)",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A single centred heading; height compact (400px) or tall (600px)",
+      "imageUrl": "",
+      "primary": {
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "heading"
+          }
+        },
+        "show_rule": {
+          "type": "Boolean",
+          "config": {
+            "label": "show rule",
+            "default_value": false
+          }
+        },
+        "height": {
+          "type": "Select",
+          "config": {
+            "label": "height",
+            "placeholder": "",
+            "options": ["compact", "tall"],
+            "default_value": "compact"
+          }
+        },
+        "uppercase": {
+          "type": "Boolean",
+          "config": {
+            "label": "uppercase",
+            "default_value": true
+          }
+        },
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

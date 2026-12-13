@@ -1,0 +1,73 @@
+{
+  "id": "gallery_slider",
+  "type": "SharedSlice",
+  "name": "GallerySlider",
+  "description": "A fading slideshow of photos, each beside a white text panel",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Photo beside a white panel with a rule and paragraph; cross-fades on an interval (0 = no autoplay)",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. life"
+          }
+        },
+        "label": {
+          "type": "Text",
+          "config": {
+            "label": "label (accessible name of the carousel)",
+            "placeholder": "e.g. Life at The Tower"
+          }
+        },
+        "interval_ms": {
+          "type": "Number",
+          "config": {
+            "label": "interval_ms",
+            "placeholder": "4000 (0 = no autoplay)",
+            "min": 0
+          }
+        },
+        "ground": {
+          "type": "Select",
+          "config": {
+            "label": "ground (theme token)",
+            "options": ["band-rise-10", "none"],
+            "default_value": "band-rise-10"
+          }
+        },
+        "slides": {
+          "type": "Group",
+          "config": {
+            "label": "slides",
+            "repeat": true,
+            "fields": {
+              "image": {
+                "type": "Image",
+                "config": {
+                  "label": "image",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "body": {
+                "type": "StructuredText",
+                "config": {
+                  "label": "body",
+                  "multi": "paragraph,strong,em,hyperlink"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

@@ -52,6 +52,10 @@ Whenever you add a third-party CDN, analytics tag, or embed:
 3. Verify locally — open DevTools console, look for CSP violation messages.
 4. After deploy, watch `/api/csp-report` logs for missed cases.
 
+## The Burbank map's origins
+
+The `burbank_map` slice runs MapLibre GL, which parses its vector tiles in a Web Worker. The worker is the same-origin file `maplibre-gl-worker.mjs`, which the slice hands to `setWorkerUrl`, so `worker-src` and `child-src` are `'self'` with no `blob:` and no CDN. The map's style, vector tiles, glyphs and sprites come from `https://tiles.openfreemap.org`, which is listed in `img-src` and `connect-src` only. OpenFreeMap publishes no SLA and may stop at any time: a stop takes the basemap with it. Moving to another tile host is a one-constant change plus CSP hosts; `docs/band-set.md` "Swapping the map's tile style" has the steps.
+
 ## Pre-launch security review
 
 Run through [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) chapters V1–V14 and produce a remediation report. Pay particular attention to:

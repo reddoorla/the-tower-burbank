@@ -1,0 +1,101 @@
+{
+  "id": "leasing_footer",
+  "type": "SharedSlice",
+  "name": "LeasingFooter",
+  "description": "Leasing team contacts with the logo and a link to the property's own site",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Logo beside the leasing team's contact blocks and the property link",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. leasing (optional)"
+          }
+        },
+        "logo": {
+          "type": "Image",
+          "config": {
+            "label": "logo",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "team_label": {
+          "type": "Text",
+          "config": {
+            "label": "team_label",
+            "placeholder": "e.g. Leasing Team"
+          }
+        },
+        "contacts": {
+          "type": "Group",
+          "config": {
+            "label": "contacts",
+            "repeat": true,
+            "fields": {
+              "name": {
+                "type": "Text",
+                "config": { "label": "name" }
+              },
+              "phone_display": {
+                "type": "Text",
+                "config": {
+                  "label": "phone_display",
+                  "placeholder": "as shown, e.g. 213.613.3330"
+                }
+              },
+              "phone_href": {
+                "type": "Text",
+                "config": {
+                  "label": "phone_href",
+                  "placeholder": "as dialled, e.g. 213.593.1360 (spaces are removed)"
+                }
+              },
+              "email": {
+                "type": "Text",
+                "config": { "label": "email" }
+              },
+              "license": {
+                "type": "Text",
+                "config": {
+                  "label": "license",
+                  "placeholder": "e.g. Lic. 00852254"
+                }
+              }
+            }
+          }
+        },
+        "within_label": {
+          "type": "Text",
+          "config": {
+            "label": "within_label",
+            "placeholder": "e.g. A Property Within"
+          }
+        },
+        "within_logo": {
+          "type": "Image",
+          "config": {
+            "label": "within_logo",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "within_link": {
+          "type": "Link",
+          "config": {
+            "label": "within_link",
+            "allowTargetBlank": true
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

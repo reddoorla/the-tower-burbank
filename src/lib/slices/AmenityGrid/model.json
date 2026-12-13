@@ -1,0 +1,65 @@
+{
+  "id": "amenity_grid",
+  "type": "SharedSlice",
+  "name": "AmenityGrid",
+  "description": "A three-line statement beside a white panel of amenity icons with labels",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Statement on the left, icon grid (3 + 2 at desktop, one column on phones) on the right",
+      "imageUrl": "",
+      "primary": {
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor",
+            "placeholder": "e.g. amenities"
+          }
+        },
+        "statement": {
+          "type": "StructuredText",
+          "config": {
+            "label": "statement",
+            "single": "heading2"
+          }
+        },
+        "ground": {
+          "type": "Select",
+          "config": {
+            "label": "ground (theme token)",
+            "options": ["band-rise-10", "band-fade-down"],
+            "default_value": "band-rise-10"
+          }
+        },
+        "amenities": {
+          "type": "Group",
+          "config": {
+            "label": "amenities",
+            "repeat": true,
+            "fields": {
+              "icon": {
+                "type": "Image",
+                "config": {
+                  "label": "icon",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "label": {
+                "type": "Text",
+                "config": {
+                  "label": "label",
+                  "placeholder": "e.g. On-site Gym"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

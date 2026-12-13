@@ -1,0 +1,52 @@
+[
+  {
+    "variation": "default",
+    "primary": {
+      "anchor": "contact",
+      "map_label": "Map of The Burbank Portfolio and nearby amenities",
+      "highlight": "The Tower",
+      "properties": [
+        {
+          "name": "The Pointe",
+          "address": [
+            { "type": "paragraph", "text": "2900 West Alameda Ave", "spans": [] },
+            { "type": "paragraph", "text": "Burbank, CA 91505", "spans": [] }
+          ],
+          "link": {
+            "link_type": "Web",
+            "url": "http://www.thepointeburbank.com/",
+            "target": "_blank"
+          }
+        },
+        {
+          "name": "The Tower",
+          "address": [
+            { "type": "paragraph", "text": "3900 West Alameda Ave", "spans": [] },
+            { "type": "paragraph", "text": "Burbank, CA 91505", "spans": [] }
+          ],
+          "link": {
+            "link_type": "Web",
+            "url": "http://www.thetowerburbank.com/",
+            "target": "_blank"
+          }
+        },
+        {
+          "name": "Media Studios",
+          "address": [
+            { "type": "paragraph", "text": "3100 Thornton Ave", "spans": [] },
+            { "type": "paragraph", "text": "2255 & 2233 Ontario Ave", "spans": [] },
+            { "type": "paragraph", "text": "3333 & 3355 Empire Ave", "spans": [] },
+            { "type": "paragraph", "text": "Burbank, CA 91504", "spans": [] }
+          ],
+          "link": {
+            "link_type": "Web",
+            "url": "https://www.mediastudiosburbank.com/",
+            "target": "_blank"
+          }
+        }
+      ]
+    },
+    "items": [],
+    "slice_type": "burbank_map"
+  }
+]

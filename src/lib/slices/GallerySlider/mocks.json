@@ -1,0 +1,68 @@
+[
+  {
+    "slice_type": "gallery_slider",
+    "slice_label": null,
+    "variation": "default",
+    "version": "initial",
+    "primary": {
+      "anchor": "life",
+      "label": "Life at The Tower",
+      "interval_ms": 4000,
+      "ground": "band-rise-10",
+      "slides": [
+        {
+          "image": {
+            "dimensions": { "width": 582, "height": 388 },
+            "alt": "Members training in the Tower's fitness centre",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Renew and recover with exclusive access to a state-of-the-art FIT Health Club with full-service locker rooms in a spa-like atmosphere. Balance your work with private training or group classes like yoga, Pilates and spin.",
+              "spans": []
+            }
+          ]
+        },
+        {
+          "image": {
+            "dimensions": { "width": 582, "height": 388 },
+            "alt": "A barista pouring coffee at the Tower's coffee bar",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Energize your morning with delectable offerings from Olive & Thyme downstairs, or choose from dozens of restaurants and retail steps away on Riverside Drive, around the Media District and into Toluca Lake.",
+              "spans": []
+            }
+          ]
+        },
+        {
+          "image": {
+            "dimensions": { "width": 582, "height": 388 },
+            "alt": "Colleagues playing a game in the Tower's recreation area",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "body": [
+            {
+              "type": "paragraph",
+              "text": "Think outside your office walls to get in the game, recharge your creativity and enjoy friendly competition with coworkers.",
+              "spans": []
+            }
+          ]
+        }
+      ]
+    },
+    "items": []
+  }
+]

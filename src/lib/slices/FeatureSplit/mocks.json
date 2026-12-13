@@ -1,0 +1,55 @@
+[
+  {
+    "slice_type": "feature_split",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "anchor": "vision",
+      "eyebrow": "the tower",
+      "eyebrow_level": "h1",
+      "show_rule": true,
+      "heading": [
+        {
+          "type": "heading2",
+          "text": "Stand above the rest",
+          "spans": []
+        }
+      ],
+      "heading_size": "large",
+      "image": null,
+      "image_side": "right",
+      "ground": "band-diagonal"
+    },
+    "items": []
+  },
+  {
+    "slice_type": "feature_split",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "anchor": null,
+      "eyebrow": null,
+      "eyebrow_level": "none",
+      "show_rule": false,
+      "heading": [
+        {
+          "type": "heading2",
+          "text": "bold\nand\nbeautiful",
+          "spans": []
+        }
+      ],
+      "heading_size": "xlarge",
+      "image": {
+        "dimensions": { "width": 720, "height": 810 },
+        "alt": "Tower facade with palm trees and a green wall",
+        "copyright": null,
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "id": "mock",
+        "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+      },
+      "image_side": "left",
+      "ground": "band-diagonal-2"
+    },
+    "items": []
+  }
+]

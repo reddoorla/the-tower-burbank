@@ -1,0 +1,53 @@
+[
+  {
+    "slice_type": "video_hero",
+    "slice_label": null,
+    "variation": "default",
+    "primary": {
+      "video": {
+        "link_type": "Media",
+        "kind": "document",
+        "name": "hero-loop.mp4",
+        "url": "https://the-tower-burbank.cdn.prismic.io/mock/hero-loop.mp4",
+        "size": "4200000"
+      },
+      "poster": {
+        "dimensions": { "width": 1920, "height": 1080 },
+        "alt": "Aerial view of the Burbank skyline",
+        "copyright": null,
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "id": "mock",
+        "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+      },
+      "heading": "The Tower, Burbank",
+      "heading_level": "h2",
+      "anchor": null
+    },
+    "items": []
+  },
+  {
+    "slice_type": "video_hero",
+    "slice_label": null,
+    "variation": "photo_pair",
+    "primary": {
+      "image_left": {
+        "dimensions": { "width": 720, "height": 810 },
+        "alt": "Corner of The Tower with its rooftop sign",
+        "copyright": null,
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "id": "mock",
+        "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+      },
+      "image_right": {
+        "dimensions": { "width": 720, "height": 900 },
+        "alt": "The Tower seen from the street",
+        "copyright": null,
+        "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+        "id": "mock",
+        "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+      },
+      "anchor": null
+    },
+    "items": []
+  }
+]

@@ -9,6 +9,7 @@
   let {
     sliceType,
     variation,
+    id,
     sectionClass = "",
     contentClass = "",
     fallbackHeight,
@@ -17,6 +18,8 @@
   }: {
     sliceType?: string;
     variation?: string;
+    /** In-page anchor (an editor's `anchor` field), e.g. "amenities" for /#amenities. */
+    id?: string;
     sectionClass?: string;
     contentClass?: string;
     fallbackHeight?: string;
@@ -26,6 +29,7 @@
 </script>
 
 <section
+  id={id || undefined}
   data-slice-type={sliceType}
   data-slice-variation={variation}
   class="w-full {sectionClass}"

@@ -1,0 +1,77 @@
+[
+  {
+    "slice_type": "amenity_grid",
+    "slice_label": null,
+    "variation": "default",
+    "version": "initial",
+    "primary": {
+      "anchor": "amenities",
+      "statement": [
+        {
+          "type": "heading2",
+          "text": "Creative.\nModern.\nInnovative",
+          "spans": []
+        }
+      ],
+      "ground": "band-rise-10",
+      "amenities": [
+        {
+          "icon": {
+            "dimensions": { "width": 125, "height": 125 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": "On-site Gym"
+        },
+        {
+          "icon": {
+            "dimensions": { "width": 125, "height": 125 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": "Coffee bar"
+        },
+        {
+          "icon": {
+            "dimensions": { "width": 125, "height": 125 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": "recreation"
+        },
+        {
+          "icon": {
+            "dimensions": { "width": 125, "height": 125 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": "valet service"
+        },
+        {
+          "icon": {
+            "dimensions": { "width": 125, "height": 125 },
+            "alt": "",
+            "copyright": null,
+            "url": "https://images.prismic.io/the-tower-burbank/mock.jpg?auto=format,compress",
+            "id": "mock",
+            "edit": { "x": 0, "y": 0, "zoom": 1, "background": "transparent" }
+          },
+          "label": "EV Charging"
+        }
+      ]
+    },
+    "items": []
+  }
+]

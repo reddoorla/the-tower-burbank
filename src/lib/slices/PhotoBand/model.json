@@ -1,0 +1,33 @@
+{
+  "id": "photo_band",
+  "type": "SharedSlice",
+  "name": "PhotoBand",
+  "description": "A full-bleed photo band, 800px tall at least, with no text (the Tower's band 3)",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "One full-width photo, covering the band",
+      "imageUrl": "",
+      "primary": {
+        "image": {
+          "type": "Image",
+          "config": {
+            "label": "image",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "anchor": {
+          "type": "Text",
+          "config": {
+            "label": "anchor"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}
