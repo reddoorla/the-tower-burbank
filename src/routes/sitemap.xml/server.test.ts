@@ -1,7 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 
-// The placeholder starter: no Prismic documents at all. What must still appear
-// is the hand-built /contact route — see STATIC_ROUTES in +server.ts.
+// The placeholder starter: no Prismic documents at all. With no page documents
+// and the privacy policy still a draft, the urlset must be well formed and empty
+// of entries — see STATIC_ROUTES in +server.ts.
 // `getAllByType` is a spy so the netlify.app cases can assert the CMS is never
 // asked for documents the response would not list.
 const prismic = vi.hoisted(() => ({
@@ -30,17 +31,12 @@ const body = async (origin = "https://example.com") => {
 const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
 describe("GET /sitemap.xml", () => {
-  // Every other entry is discovered by querying the CMS, which structurally
-  // cannot see a route that exists only in the filesystem. /contact is linked
-  // from the template's own chrome and returns 200, and it is `prerender =
-  // false` (a form action cannot live on a prerendered route), so no
-  // build-output census would have caught its absence either.
   it("keeps the privacy page out while its policy is a DRAFT", async () => {
     expect(await body()).not.toContain("/privacy");
   });
 
-  it("lists the filesystem-only /contact route", async () => {
-    expect(await body()).toContain("<loc>https://example.com/contact</loc>");
+  it("does not list the removed /contact route", async () => {
+    expect(await body()).not.toContain("/contact");
   });
 
   it("still emits a well-formed urlset with no Prismic documents", async () => {
@@ -81,10 +77,9 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
     expect(prismic.getAllByType).not.toHaveBeenCalled();
   });
 
-  it("gives a per-request static route no lastmod, which would change on every fetch", async () => {
+  it("gives each Prismic page its lastmod from the CMS publication date", async () => {
     wired();
     const xml = await body("https://www.example.com");
-    expect(xml).toMatch(/<loc>https:\/\/www\.example\.com\/contact<\/loc>\s*<\/url>/);
     expect(xml).toContain("<lastmod>2026-09-01T00:00:00.000Z</lastmod>");
   });
 
@@ -93,7 +88,6 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
     expect(locs(await body("https://www.example.com"))).toEqual([
       "https://www.example.com/",
       "https://www.example.com/about",
-      "https://www.example.com/contact",
     ]);
   });
 });
