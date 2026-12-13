@@ -118,14 +118,14 @@
 {:else}
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
   <nav
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-8 py-4 backdrop-blur-sm"
+    class="fixed top-0 left-0 z-50 flex h-[100px] w-full items-center justify-between bg-background px-8"
   >
     <a href="/" class="flex items-center text-lg font-bold">
       {#if logo}
         <img
           src={logo.url}
           alt="Home"
-          class="h-8 w-auto"
+          class="block h-auto w-auto max-w-full"
           style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
         />
       {:else}
@@ -139,7 +139,7 @@
            for pointer/keyboard-tab users. Keyed by index: nav labels/hrefs aren't
            unique (two "" heading hrefs or repeated labels would collide and Svelte
            throws each_key_duplicate at hydration). -->
-      <ul class="hidden items-center gap-8 lg:flex">
+      <ul class="hidden items-center gap-5 lg:flex">
         {#each items as item, i (i)}
           {#if item.children && item.children.length > 0}
             <li class="group relative">
@@ -176,7 +176,7 @@
               </ul>
             </li>
           {:else if item.href}
-            <li><a href={item.href}>{item.label}</a></li>
+            <li><a href={item.href} class="font-light text-base text-dark">{item.label}</a></li>
           {:else}
             <li><span>{item.label}</span></li>
           {/if}
@@ -285,7 +285,7 @@
             {/if}
           </div>
         {:else if item.href}
-          <a href={item.href} class="px-4 py-3" onclick={closeMenu}>{item.label}</a>
+          <a href={item.href} class="px-4 py-3 font-normal" onclick={closeMenu}>{item.label}</a>
         {:else}
           <span class="px-4 py-3">{item.label}</span>
         {/if}

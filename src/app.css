@@ -321,6 +321,8 @@ main > section.hero-band:first-child {
   html {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
+    /* The header is fixed at 100px: anchor jumps land below it, not under it. */
+    scroll-padding-top: 100px;
   }
 
   body {
