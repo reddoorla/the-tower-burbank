@@ -31,8 +31,10 @@ const body = async (origin = "https://example.com") => {
 const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 
 describe("GET /sitemap.xml", () => {
-  it("keeps the privacy page out while its policy is a DRAFT", async () => {
-    expect(await body()).not.toContain("/privacy");
+  it("lists the privacy page once its policy is published", async () => {
+    expect(await body("https://www.thetowerburbank.com")).toContain(
+      "<loc>https://www.thetowerburbank.com/privacy</loc>",
+    );
   });
 
   it("does not list the removed /contact route", async () => {
@@ -83,11 +85,29 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
     expect(xml).toContain("<lastmod>2026-09-01T00:00:00.000Z</lastmod>");
   });
 
+  it("lists exactly the site's paths and /privacy on the production domain", async () => {
+    wired();
+    prismic.getAllByType.mockResolvedValue([
+      { uid: "home", last_publication_date: "2026-09-01T00:00:00Z" },
+    ]);
+    expect(locs(await body("https://www.thetowerburbank.com"))).toEqual([
+      "https://www.thetowerburbank.com/",
+      "https://www.thetowerburbank.com/privacy",
+    ]);
+  });
+
+  it("gives the static privacy route no lastmod, which would change on every fetch", async () => {
+    wired();
+    const xml = await body("https://www.thetowerburbank.com");
+    expect(xml).toMatch(/<loc>https:\/\/www\.thetowerburbank\.com\/privacy<\/loc>\s*<\/url>/);
+  });
+
   it("lists every page on the production domain, on that domain's origin", async () => {
     wired();
     expect(locs(await body("https://www.example.com"))).toEqual([
       "https://www.example.com/",
       "https://www.example.com/about",
+      "https://www.example.com/privacy",
     ]);
   });
 });
