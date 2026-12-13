@@ -10,8 +10,11 @@
 // checked against matching/spec/capture/pages/.
 
 /** A placeholder for an image field, filled by the seed from the media library. */
-/** @param {string} file */
-export const img = (file) => ({ __img: file });
+/**
+ * @param {string} file
+ * @param {{ rect: [number, number, number, number] }} [crop] the crop the live page serves
+ */
+export const img = (file, crop) => (crop ? { __img: file, __crop: crop.rect } : { __img: file });
 /** A placeholder for a link-to-media field (the film), filled by the seed. */
 /** @param {string} file */
 export const media = (file) => ({ __media: file });
@@ -186,7 +189,9 @@ export const HOME = {
             label: [p("LEED GOLD CERTIFIED")],
           },
         ],
-        illustration: img("503ecf5b-aedf-4788-a3cd-8a04d70e124e.png"),
+        // The live page serves this file cropped (`crop:1952x2450x0x0`): the
+        // original's bottom 576px hold a suite table it never shows.
+        illustration: img("503ecf5b-aedf-4788-a3cd-8a04d70e124e.png", { rect: [0, 0, 1952, 2450] }),
         figures: [
           { label: "TOTAL", value: "490,000 SF" },
           { label: "AVAILABLE", value: "3,000 SF to 19,300 SF" },
@@ -271,7 +276,7 @@ export const HOME = {
       variation: "default",
       primary: {
         anchor: null,
-        heading: "Everything within reach",
+        heading: "EVERYTHING WITHIN REACH",
         show_rule: true,
         height: "compact",
         uppercase: true,
@@ -394,4 +399,5 @@ export const DECORATIVE_IN_PLACE = new Set([
   "a5789808-55d3-4aec-bdaa-9220abe93265.png",
   "deb9a7d6-5da3-4789-bb82-91c6e2d5e7a0.png",
   "f3492871-73dd-4f6a-be57-81b57d369ab8.png",
+  "9d9c88d3-4d3e-4b71-aacc-c545baaca8bb.png",
 ]);

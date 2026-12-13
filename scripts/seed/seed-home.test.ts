@@ -156,3 +156,221 @@ describe("the seeded content fits the slice models", () => {
     });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Fidelity to the live page: the captured HTML (matching/spec/capture/pages/)
+// is the source of truth for every string and for where each image sits.
+
+const html = readFileSync(join(root, "matching/spec/capture/pages/index.html"), "utf8");
+const decode = (s: string) =>
+  s
+    .replace(/&amp;/g, "&")
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&nbsp;/g, " ");
+// Every text the page shows, with <br> as a line break, plus every attribute
+// value (hrefs, the mailto: and tel: targets).
+const shownText = decode(
+  html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " "),
+)
+  .split("\n")
+  .map((line) => line.replace(/\s+/g, " ").trim())
+  .join("\n");
+const attributeValues = [...html.matchAll(/="([^"]*)"/g)].map((m) => decode(m[1]!));
+const onLivePage = (s: string) =>
+  s
+    .split("\n")
+    .every((line) => shownText.includes(line) || attributeValues.some((v) => v.includes(line)));
+
+// Fields that hold no visible copy (layout choices), or accessible names and
+// labels the live page has no text for (inventions named in the PR body).
+const NOT_COPY = new Set([
+  "slice_type",
+  "variation",
+  "anchor",
+  "ground",
+  "heading_size",
+  "eyebrow_level",
+  "image_side",
+  "fit",
+  "height",
+  "link_type",
+  "target",
+  "label", // GallerySlider's accessible name; Stats figures' labels are checked below
+  "video_title",
+  "map_label",
+]);
+
+function copyOf(value: unknown, key = ""): string[] {
+  // The stats figures are text the live page bakes into Tower-Info.png: checked below.
+  if (key === "figures") return [];
+  if (typeof value === "string") return NOT_COPY.has(key) || value === "" ? [] : [value];
+  if (Array.isArray(value)) return value.flatMap((v) => copyOf(v, key));
+  if (value === null || typeof value !== "object") return [];
+  if ("__img" in value || "__media" in value) return [];
+  if ("type" in value && "text" in value && "spans" in value) return copyOf(value.text);
+  return Object.entries(value).flatMap(([k, v]) => copyOf(v, k));
+}
+
+describe("the seeded copy is the live page's, exactly", () => {
+  it("finds every string of the content on the captured page", () => {
+    const strings = copyOf(HOME.slices);
+    expect(strings.length).toBeGreaterThan(50);
+    const missing = strings.filter((s) => !onLivePage(s));
+    expect(missing).toEqual([]);
+  });
+
+  it("finds the stats figures, which the live page bakes into an image, in that image's alt", () => {
+    const figures = (
+      HOME.slices as Array<{ slice_type: string; primary: Record<string, unknown> }>
+    ).find((s) => s.slice_type === "stats")!.primary.figures as Array<{
+      label: string;
+      value: string;
+    }>;
+    const panel = altText["8a13d429-7d69-4b22-badf-3397e04c3747.png"]!.alt.toLowerCase();
+    for (const f of figures) expect(panel, f.value).toContain(f.value.toLowerCase());
+  });
+
+  it("lists every property of the live address grid, in its order", () => {
+    const live = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>[^<]*Visit Website/g)].map(
+      (m) => m[1],
+    );
+    const map = (
+      HOME.slices as Array<{ slice_type: string; primary: Record<string, unknown> }>
+    ).find((s) => s.slice_type === "burbank_map")!.primary.properties as Array<{
+      link: { url: string };
+    }>;
+    expect(live.length).toBeGreaterThan(0);
+    expect(map.map((p) => p.link.url)).toEqual(live);
+  });
+
+  it("places the images in the order the live page shows them", () => {
+    let from = 0;
+    for (const p of placed.filter((p) => p.kind === "image" && p.file !== FILM_POSTER)) {
+      const at = html.indexOf(p.file.split(".")[0]!, from);
+      expect(at, `${p.file} is not on the page after the previous image`).toBeGreaterThan(-1);
+      from = at + 1;
+    }
+  });
+});
+
+// The shapes the Migration API accepts, per field type. Its first real run
+// refused an empty image sent as null.
+type ModelField = {
+  type: string;
+  config?: { select?: string; fields?: Record<string, ModelField> };
+};
+function shapeErrors(field: ModelField, value: unknown, at: string): string[] {
+  const obj = value !== null && typeof value === "object" && !Array.isArray(value);
+  const v = value as Record<string, unknown>;
+  switch (field.type) {
+    case "Image": {
+      if (!obj) return [`${at}: an image is an object ({} when empty)`];
+      if (Object.keys(v).length === 0) return [];
+      const d = v.dimensions as { width?: unknown; height?: unknown } | undefined;
+      const ok =
+        typeof v.id === "string" &&
+        typeof v.url === "string" &&
+        typeof d?.width === "number" &&
+        typeof d?.height === "number" &&
+        typeof v.alt === "string";
+      return ok ? [] : [`${at}: an image needs id, url, dimensions and alt`];
+    }
+    case "Link": {
+      if (!obj || typeof v.link_type !== "string") return [`${at}: a link needs a link_type`];
+      if (field.config?.select === "media" && v.link_type !== "Media" && v.link_type !== "Any") {
+        return [`${at}: a media link must be Media`];
+      }
+      if (v.link_type === "Web" && typeof v.url !== "string")
+        return [`${at}: a Web link needs a url`];
+      if (v.link_type === "Media" && typeof v.id !== "string")
+        return [`${at}: a Media link needs an id`];
+      return [];
+    }
+    case "StructuredText":
+      return Array.isArray(value) &&
+        value.every((b) => typeof b?.type === "string" && typeof b?.text === "string")
+        ? []
+        : [`${at}: rich text is an array of blocks`];
+    case "Text":
+    case "Select":
+      return value === null || typeof value === "string" ? [] : [`${at}: expected a string`];
+    case "Boolean":
+      return typeof value === "boolean" ? [] : [`${at}: expected a boolean`];
+    case "Number":
+      return value === null || typeof value === "number" ? [] : [`${at}: expected a number`];
+    case "Group":
+      return Array.isArray(value)
+        ? value.flatMap((row, i) =>
+            Object.entries(row as Record<string, unknown>).flatMap(([k, x]) =>
+              field.config!.fields![k]
+                ? shapeErrors(field.config!.fields![k]!, x, `${at}[${i}].${k}`)
+                : [],
+            ),
+          )
+        : [`${at}: a group is an array`];
+    default:
+      return [];
+  }
+}
+
+describe("resolveContent writes the shapes the Migration API accepts", () => {
+  const assets = new Map(
+    [...originals.map((o) => o.file), FILM, FILM_POSTER].map((f, i) => [
+      f,
+      {
+        id: `id${i}`,
+        url: `https://images.prismic.io/x/${f}?auto=format,compress`,
+        width: 1952,
+        height: 3026,
+        filename: f,
+      },
+    ]),
+  );
+  const data = resolveContent(HOME, assets, altText);
+  const models = new Map(
+    readdirSync(join(root, "src/lib/slices"), { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => {
+        const m = JSON.parse(
+          readFileSync(join(root, "src/lib/slices", d.name, "model.json"), "utf8"),
+        );
+        return [
+          m.id as string,
+          m as { variations: Array<{ id: string; primary: Record<string, ModelField> }> },
+        ];
+      }),
+  );
+
+  it("gives every field of every band the shape its model type needs", () => {
+    const errors = (
+      data.slices as Array<{
+        slice_type: string;
+        variation: string;
+        primary: Record<string, unknown>;
+      }>
+    ).flatMap((slice) => {
+      const fields = models
+        .get(slice.slice_type)!
+        .variations.find((v) => v.id === slice.variation)!.primary;
+      return Object.entries(slice.primary).flatMap(([k, x]) =>
+        fields[k] ? shapeErrors(fields[k]!, x, `${slice.slice_type}.${k}`) : [],
+      );
+    });
+    expect(errors).toEqual([]);
+  });
+
+  it("crops the tower illustration as the live page does, hiding the suite table", () => {
+    const stats = (
+      data.slices as Array<{
+        slice_type: string;
+        primary: { illustration: { url: string; dimensions: unknown } };
+      }>
+    ).find((s) => s.slice_type === "stats")!;
+    expect(stats.primary.illustration.url).toContain("rect=0,0,1952,2450");
+    expect(stats.primary.illustration.dimensions).toEqual({ width: 1952, height: 2450 });
+  });
+});

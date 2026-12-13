@@ -117,10 +117,17 @@ export function resolveContent(content, assets, altText) {
     if (v === null || typeof v !== "object") return v;
     if ("__img" in v) {
       const a = asset(v.__img);
+      // A crop is the image field's own: the imgix `rect` on its URL and the
+      // cropped size, as the Prismic editor writes one.
+      const [x, y, w, h] = v.__crop ?? [0, 0, a.width, a.height];
+      const base = a.url.split("?")[0];
+      const url = v.__crop
+        ? `${base}?auto=format,compress&rect=${x},${y},${w},${h}&w=${w}&h=${h}`
+        : a.url;
       return {
         id: a.id,
-        url: a.url,
-        dimensions: { width: a.width, height: a.height },
+        url,
+        dimensions: { width: w, height: h },
         edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
         alt: v.__img === FILM_POSTER ? "" : altInPlace(v.__img, altText),
         copyright: null,
@@ -178,7 +185,9 @@ async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const filmDir = args[args.indexOf("--film-dir") + 1];
-  if (!args.includes("--film-dir") || !filmDir) throw new Error("--film-dir <dir> is required");
+  if (!args.includes("--film-dir") || !filmDir || filmDir.startsWith("--")) {
+    throw new Error("--film-dir <dir> is required");
+  }
   const token = process.env.PRISMIC_TOKEN_THE_TOWER_BURBANK || process.env.PRISMIC_WRITE_TOKEN;
   if (!token) throw new Error("PRISMIC_TOKEN_THE_TOWER_BURBANK is not set");
 
@@ -245,7 +254,11 @@ async function main() {
 
   const data = resolveContent(HOME, assets, altText);
   const client = prismic.createClient(REPOSITORY, { accessToken: undefined });
-  const home = await client.getByUID("page", "home").catch(() => null);
+  // Only "not found" means there is no home to update; any other failure (the
+  // network, a rate limit) stops the run rather than creating a second `home`.
+  const home = await client
+    .getByUID("page", "home")
+    .catch((e) => (e instanceof prismic.NotFoundError ? null : Promise.reject(e)));
   if (dryRun) {
     console.log(
       `dry run: would ${home ? `update ${home.id}` : "create"} page/home with ${data.slices.length} slices`,
