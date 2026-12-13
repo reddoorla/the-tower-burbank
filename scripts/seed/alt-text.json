@@ -1,0 +1,308 @@
+{
+  "7c6c1d9e-a06a-42ce-8d53-dbeab04cd353.png": {
+    "title": "logo.png",
+    "alt": "The Tower",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Wordmark: outlined 'THE' and solid 'TOWER'."
+  },
+  "0b71e457-9fda-4eac-a728-d1ac7c74d309.jpg": {
+    "title": "tower-web-2.jpg",
+    "alt": "Curved white entrance wall with 'THE TOWER' lettering, flanked by palm trees and street lamps",
+    "decorative": false,
+    "clientReview": true
+  },
+  "54ecd8d5-0c8d-4fd4-8826-ceb3a8c52792.jpg": {
+    "title": "tower-web-4.jpg",
+    "alt": "Office tower with a grid of square windows rising above a street corner lined with palm trees",
+    "decorative": false,
+    "clientReview": true
+  },
+  "9a8bd2ff-376f-4421-8a50-58939953da97.png": {
+    "title": "line-white.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Thin white double rule."
+  },
+  "a83f06e5-2299-44e3-8115-bae4a19bc629.jpg": {
+    "title": "_13A1601-Edit-web.jpg",
+    "alt": "Lobby with navy sofas, black dome pendant lamps, a curved white reception desk and a colorful face mural",
+    "decorative": false,
+    "clientReview": true
+  },
+  "11c5ff49-17f1-4bbc-a60e-47cb7f3dd8f7.png": {
+    "title": "amenities-gym.png",
+    "alt": "Kettlebell icon",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label 'On-site Gym'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "e5aedea2-3c7f-41fe-b010-bd8360782e33.png": {
+    "title": "amenities-coffee.png",
+    "alt": "Steaming coffee cup icon",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label 'Coffee bar'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "d2091c5d-9dae-42e6-a0c7-f4fc84ece573.png": {
+    "title": "amenities-recreation.png",
+    "alt": "Ping-pong paddle and ball icon",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label 'recreation'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "b1de3d93-6fc9-47a1-8b1a-8e12bcbc029c.png": {
+    "title": "amenities-valet.png",
+    "alt": "Key above an open hand icon",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label 'valet service'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "70f39fe8-99b2-45c2-822a-94ad038ab279.png": {
+    "title": "amenities-EV.png",
+    "alt": "Electric vehicle charging station icon",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label 'EV Charging'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "58d53ac4-c37e-4d6f-9e95-0d75ecfb01ae.jpg": {
+    "title": "tower-web-1.jpg",
+    "alt": "Fitness center with weight machines and a row of cardio machines beside windows overlooking hills",
+    "decorative": false,
+    "clientReview": true
+  },
+  "1a069c16-b6f2-48a7-9c9d-233438d8187c.png": {
+    "title": "line-black.png",
+    "alt": "",
+    "decorative": true,
+    "clientReview": true,
+    "note": "Thin dark double rule."
+  },
+  "f2c7f8e0-28cf-4b2b-9a3c-0cf916808565.jpg": {
+    "title": "_CWF7965-1.jpg",
+    "alt": "Barista at the olive & thyme coffee bar, with a chalkboard menu, as customers wait in line",
+    "decorative": false,
+    "clientReview": true,
+    "note": "'olive & thyme' is legible on the chalkboard menu in the photo."
+  },
+  "60064498-e3be-4eba-9df2-60c62935751e.jpg": {
+    "title": "tower-web-8.jpg",
+    "alt": "Valet attendant holds open a black sedan's door for a woman in a garage with a 'The Tower' sign",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The wall reads 'HETOWER' (cropped 'THE TOWER') and a 'VALET' sign. The band inventory calls this the recreation slide, but the photo shows valet service."
+  },
+  "11f9e0a1-f22b-4237-857d-a71993a659d8.jpg": {
+    "title": "tower-web-6.jpg",
+    "alt": "Office tower seen from below, rising behind palm trees and a wall covered in green plants",
+    "decorative": false,
+    "clientReview": true
+  },
+  "a5789808-55d3-4aec-bdaa-9220abe93265.png": {
+    "title": "outline.png",
+    "alt": "Building outline icon",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label 'Signage Opportunity'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "deb9a7d6-5da3-4789-bb82-91c6e2d5e7a0.png": {
+    "title": "floors.png",
+    "alt": "Building icon with a shaded vertical stripe",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label '32 floors of panoramic views'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "f3492871-73dd-4f6a-be57-81b57d369ab8.png": {
+    "title": "square footage.png",
+    "alt": "Building icon with a shaded roof and base",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Sits beside the text label '490,000 SF of sophisticated, modern workplace'; it only repeats that label, so it could instead be marked decorative (alt \"\")."
+  },
+  "9d9c88d3-4d3e-4b71-aacc-c545baaca8bb.png": {
+    "title": "leed gold.png",
+    "alt": "U.S. Green Building Council LEED Gold USGBC badge",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Grey badge on a transparent background; the text is legible. It sits beside 'LEED GOLD CERTIFIED', but as a certification mark it is kept non-decorative."
+  },
+  "503ecf5b-aedf-4788-a3cd-8a04d70e124e.png": {
+    "title": "Tower-alt.png",
+    "alt": "Illustration of the office tower and its low-rise base, with 'The Tower' on the curved entrance wall",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The source file (1952x3026) also holds a suite-availability table below the illustration: TOTAL 490,000 SF; AVAILABLE Suite 2300 6,219 SF, Suite 2150 5,818 SF, Suite 2050 4,258 SF, Suite 2000 14,414 SF, Suite 1200 18,863 SF, Suite 1100 18,863 SF, Suite 600 8,928 SF, Suite 110 3,060 SF. The live page crops it off (crop:1952x2450). If the new site shows the whole file, the alt must carry that table, and its figures disagree with Tower-Info.png."
+  },
+  "8a13d429-7d69-4b22-badf-3397e04c3747.png": {
+    "title": "Tower-Info.png",
+    "alt": "TOTAL 490,000 SF. AVAILABLE 3,000 SF to 19,300 SF, contiguous to 38,500",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Text baked into the image, verbatim apart from punctuation: 'TOTAL 490,000 SF' / 'AVAILABLE 3,000 SF to 19,300 SF' / 'Contiguous to 38,500'. Opens with a short double rule."
+  },
+  "b640649d-05cf-40c1-9edc-f3fc9d427c76.png": {
+    "title": "TBP-Logo-Outline.png",
+    "alt": "The Burbank Portfolio",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Outlined wordmark."
+  },
+  "cfc17af2-ff1f-40a4-a5bf-4123cd5f355c.png": {
+    "title": "worthe.png",
+    "alt": "worthe",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Only the lowercase word 'worthe' is shown; no 'Real Estate Group'. From the committed w:200 rendition."
+  },
+  "966adedb-0315-4afd-b070-8c89f8792267.png": {
+    "title": "Blackstone.png",
+    "alt": "Blackstone",
+    "decorative": false,
+    "clientReview": true,
+    "note": "White wordmark on a black box. From the committed w:200 rendition."
+  },
+  "1b813e48-72a6-4b86-b270-9703389f493b.jpg": {
+    "title": "TBP_Studio_img_Getty_200417679-web.jpg",
+    "alt": "Open sound stage door revealing a white cyclorama, studio lights and director's chairs",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Part of a 'STAGE 1' sign shows at the right edge, cropped."
+  },
+  "fe158433-701e-4188-96d8-30adb77afa95.jpg": {
+    "title": "eva-darron-oCdVtGFeDC0-unsplash.jpg",
+    "alt": "Sunset over a city seen from an airplane window, with the wing in view",
+    "decorative": false,
+    "clientReview": true
+  },
+  "e835c477-e407-49a3-abab-a5f7f89a0030.jpg": {
+    "title": "TBP_Burbank_women_coffee-web.jpg",
+    "alt": "Four women talk over coffee at a wooden table in a busy, sunlit cafe",
+    "decorative": false,
+    "clientReview": true
+  },
+  "f7610bf0-7a0b-4acb-92cc-62e70aa1cbd6.png": {
+    "title": "tenant-1.png",
+    "alt": "Logos: iHeartRadio, Madison Square Garden Entertainment",
+    "decorative": false,
+    "clientReview": true
+  },
+  "9394dbac-0e53-4bbc-86f8-e785ac6dac2f.png": {
+    "title": "tenant-2.png",
+    "alt": "Logos: Legendary, Hallmark Media, Walt Disney Animation Studios",
+    "decorative": false,
+    "clientReview": true
+  },
+  "6e0eb465-5aec-4e21-bb76-49c27290cb67.png": {
+    "title": "tenant-3.png",
+    "alt": "Logos: Vubiquity, CBS Interactive",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Transparent background; the grey wordmarks lose contrast on a dark ground."
+  },
+  "58eda9d7-896e-46db-8163-5d23344e197b.png": {
+    "title": "tenant-4.png",
+    "alt": "Logos: Disney, abc, Sony",
+    "decorative": false,
+    "clientReview": true
+  },
+  "7aff4235-fca2-40ef-957b-420ae346a2fe.png": {
+    "title": "tenant-5.png",
+    "alt": "Logos: Sony, Insomniac Games",
+    "decorative": false,
+    "clientReview": true,
+    "note": "Transparent background."
+  },
+  "936d9516-daea-4385-83c0-391b7452c1e0.png": {
+    "title": "tenant-6.png",
+    "alt": "Logos: Hasbro, NBCUniversal",
+    "decorative": false,
+    "clientReview": true
+  },
+  "6dffb189-d166-45b6-a0e4-f12846b9d9ca.png": {
+    "title": "tenant-7.png",
+    "alt": "Logos: Kinetic Content, Lighthearted Entertainment",
+    "decorative": false,
+    "clientReview": true
+  },
+  "b2e2f6ab-7a5a-4098-bb04-18f71ef2cb2b.png": {
+    "title": "Dining-1.png",
+    "alt": "Logos: Porto's Bakery & Cafe, olive & thyme, Morton's The Steakhouse",
+    "decorative": false,
+    "clientReview": true
+  },
+  "02a86425-716f-48f6-8bdf-2ae7db92c9e8.png": {
+    "title": "Dining-2.png",
+    "alt": "Logos: Starbucks, The Capital Grille, Alfred",
+    "decorative": false,
+    "clientReview": true,
+    "note": "The Starbucks logo is the siren emblem with no wordmark; the name is from recognition, not visible text."
+  },
+  "78d05537-d417-49b8-a3fd-ddeadf7a6de3.png": {
+    "title": "Dining-3.png",
+    "alt": "Logos: Sweetfin, Bob's Big Boy, In-N-Out Burger",
+    "decorative": false,
+    "clientReview": true
+  },
+  "1d0e71fb-f44a-42a0-9370-b41688391add.png": {
+    "title": "Dining-4.png",
+    "alt": "Logos: Whole Foods Market, Trader Joe's, Sprouts Farmers Market",
+    "decorative": false,
+    "clientReview": true
+  },
+  "4a2023fc-bbbe-44a1-a358-cd3bd38538b0.png": {
+    "title": "Dining-5.png",
+    "alt": "Logos: Tesla, Burbank Town Center, Target",
+    "decorative": false,
+    "clientReview": true
+  },
+  "35d76fac-3bbb-44c8-a50a-f3022011d43a.png": {
+    "title": "Dining-6.png",
+    "alt": "Logos: Best Buy, IKEA, REI Co-op",
+    "decorative": false,
+    "clientReview": true
+  },
+  "63baeb6f-23b3-46d4-9776-cadc993ab416.png": {
+    "title": "Dining-7.png",
+    "alt": "Logos: BevMo!, Costco Wholesale, Chipotle Mexican Grill",
+    "decorative": false,
+    "clientReview": true
+  },
+  "36096476-af60-4a37-b9d1-66eccd420ac4.png": {
+    "title": "Dining-8.png",
+    "alt": "Logos: yakumi, Don Cuco Mexican Restaurants",
+    "decorative": false,
+    "clientReview": true,
+    "note": "'Mexican Restaurants' under Don Cuco is tiny and only just legible (uncertain)."
+  },
+  "2452b207-c6ad-476c-a0b0-0d4257ec9856.png": {
+    "title": "service-1.png",
+    "alt": "Logos: FIT Health Club, drybar",
+    "decorative": false,
+    "clientReview": true
+  },
+  "1d1dd41c-0826-4e98-a3e0-c6cda1488bc2.png": {
+    "title": "service-2.png",
+    "alt": "Logos: Residence Inn by Marriott, Marriott, Holiday Inn",
+    "decorative": false,
+    "clientReview": true
+  },
+  "0d80831b-0877-4100-9489-6947e07b37c4.png": {
+    "title": "service-3.png",
+    "alt": "Logos: FedEx, Hilton, Best Western",
+    "decorative": false,
+    "clientReview": true
+  },
+  "0baac63f-4827-4df5-91cd-165e330d9e8f.png": {
+    "title": "service-4.png",
+    "alt": "Logos: Lakeside Golf Club, Hollywood Burbank Airport, Fidelity Investments",
+    "decorative": false,
+    "clientReview": true
+  },
+  "157cf22c-3410-4c48-8210-7102122c6846.png": {
+    "title": "service-5.png",
+    "alt": "Logos: citibank, Bank of America, Chase",
+    "decorative": false,
+    "clientReview": true
+  }
+}
