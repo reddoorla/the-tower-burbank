@@ -33,16 +33,17 @@
   // The two phone numbers are separate fields on purpose: the visible number
   // and the number the link dials are not always the same, so neither is
   // derived from the other. The tel: value keeps only digits and a leading +,
-  // and an extension ("ext. 2", "Extension 2", "x2", "#2") becomes RFC 3966's
-  // ;ext=2. An editor may paste the scheme too; strip it so the prefix is never
-  // doubled. A field with no digits in its number ("Call for info") has nothing
-  // to dial, so it gives no link at all (null).
+  // and an extension ("ext. 2", "Ext: 2", "extn. 2", "Extension 2", "x2", "#2",
+  // or RFC 3966's own ";ext=2") becomes ;ext=2. An editor may paste the scheme
+  // too; strip it so the prefix is never doubled. A field with no digits in its
+  // number ("Call for info") has nothing to dial, so it gives no link at all
+  // (null).
   const telHref = (value: string): string | null => {
     const [main = "", ext = ""] = value
       .trim()
       .replace(/^tel:/i, "")
       .trim()
-      .split(/\s*(?:extension|ext\.?|x|#)\s*(?=\d)/i);
+      .split(/\s*(?:;\s*ext\s*=|extension|extn\.?|ext\.?|x|#)\s*:?\s*(?=\d)/i);
     const number = main.replace(/(?!^\+)\D/g, "");
     if (!/\d/.test(number)) return null;
     const digits = ext.replace(/\D/g, "");

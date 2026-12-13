@@ -32,7 +32,7 @@ import { renderVariants } from "./slice-variants.test-helpers";
  *     3:1 where the size is known from its classes to be large (24px and up, or
  *     18.66px bold and up). An element whose size is not known needs 4.5:1.
  *
- * Opacity: an `opacity-NN` (or `opacity-[N]`) on a text element, or on an
+ * Opacity: an `opacity-NN` (or `opacity-[0.N]` or `opacity-[N%]`) on a text element, or on an
  * ancestor up to and including its ground, multiplies the text's alpha. A
  * ground that carries one is composited over the page's white (or the layer
  * beneath it) first, and every translucent layer is composited the same way.
@@ -333,9 +333,9 @@ function isPositioned(el: Element): boolean {
 /** The opacity an element sets with `opacity-NN` or `opacity-[N]`: 1 when it sets none. */
 function opacityOf(el: Element): number {
   const values = utilitiesOf(el).flatMap((u) => {
-    const m = /^opacity-(?:(\d{1,3})|\[([\d.]+)\])$/.exec(u);
+    const m = /^opacity-(?:(\d{1,3})|\[([\d.]+)(%?)\])$/.exec(u);
     if (!m) return [];
-    const v = m[1] !== undefined ? Number(m[1]) / 100 : Number(m[2]);
+    const v = m[1] !== undefined ? Number(m[1]) / 100 : Number(m[2]) / (m[3] === "%" ? 100 : 1);
     return v > 0 && v <= 1 ? [v] : [];
   });
   return values.length > 0 ? Math.min(...values) : 1;
@@ -472,9 +472,9 @@ function textTokenOf(u: string): Colour | null {
   return { name, colour, alpha: percent === undefined ? 1 : Number(percent) / 100 };
 }
 
-/** `text-` utilities that set a size, an alignment or a wrap rather than a colour. */
+/** `text-` utilities that set a size (with or without a line height), an alignment or a wrap, or inherit the colour, rather than naming a colour. */
 const TEXT_NOT_COLOUR =
-  /^text-(?:xs|sm|base|lg|xl|[2-9]xl|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$|^text-\[(?:-?\d*\.?\d+(?:px|rem|em|%|vh|vw|vmin|vmax|ch|ex|pt)|(?:min|max|clamp|calc)\(|(?:length|size):)[^\]]*\]$|^text-\((?:length|size|number):/;
+  /^text-(?:(?:xs|sm|base|lg|xl|[2-9]xl)(?:\/(?:\d+|\[[^\]]+\]))?|left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|current|inherit)$|^text-\[(?:-?\d*\.?\d+(?:px|rem|em|%|vh|vw|vmin|vmax|ch|ex|pt)|(?:min|max|clamp|calc)\(|(?:length|size):)[^\]]*\]$|^text-\((?:length|size|number):/;
 
 /** Each `text-` utility of a render that names a colour the gate cannot resolve to a theme token. */
 function unresolvedTextColours(root: Element): string[] {
@@ -772,6 +772,51 @@ describe("the paint model finds what it claims (known-good and known-bad inputs)
     ).toHaveLength(1);
   });
 
+  it("a positioned ink layer at opacity-30 over white is composited, and white text on it fails (known-bad input)", () => {
+    // ink at 30% over white measures about 2.10:1 with white text.
+    expect(
+      whiteTextAudit(
+        element(
+          "bg-white",
+          `<div class="absolute bg-ink opacity-30"></div><p class="text-white">x</p>`,
+        ),
+      ).failures,
+    ).toHaveLength(1);
+  });
+
+  it("a faded wrapper's opacity reaches the ink layer inside it (known-bad input)", () => {
+    expect(
+      whiteTextAudit(
+        element(
+          "bg-white",
+          `<div class="absolute opacity-30"><div class="bg-ink"></div></div><p class="text-white">x</p>`,
+        ),
+      ).failures,
+    ).toHaveLength(1);
+  });
+
+  it("a positioned ink layer at full opacity under white text passes (known-good input)", () => {
+    expect(
+      whiteTextAudit(
+        element("bg-white", `<div class="absolute bg-ink"></div><p class="text-white">x</p>`),
+      ).failures,
+    ).toEqual([]);
+  });
+
+  it("opacity-[30%] is read like opacity-30 (known-bad input)", () => {
+    expect(
+      whiteTextAudit(element("band-quote-ink", `<p class="text-white opacity-[30%]">x</p>`))
+        .failures,
+    ).toHaveLength(1);
+  });
+
+  it("opacity-[0.3] is read like opacity-30 (known-bad input)", () => {
+    expect(
+      whiteTextAudit(element("band-quote-ink", `<p class="text-white opacity-[0.3]">x</p>`))
+        .failures,
+    ).toHaveLength(1);
+  });
+
   it("opacity-100 leaves white text as it was (known-good input)", () => {
     expect(
       whiteTextAudit(element("bg-ink", `<p class="text-white opacity-100">x</p>`)).failures,
@@ -816,6 +861,15 @@ describe("the paint model finds what it claims (known-good and known-bad inputs)
   it("font sizes, alignment and wrapping are not colours (known-good input)", () => {
     const inner = `<p class="text-sm text-[20px] text-[min(70px,calc((50vw_-_120px)/5.85))] text-left text-(length:--x) md:text-2xl text-wrap">x</p>`;
     expect(unresolvedTextColours(element("", inner))).toEqual([]);
+  });
+
+  it("a size with a line height (text-sm/6) and text-current are not unknown colours (known-good input)", () => {
+    const inner = `<p class="text-sm/6 text-lg/[1.4] text-current text-inherit">x</p>`;
+    expect(unresolvedTextColours(element("", inner))).toEqual([]);
+  });
+
+  it("a palette shade with an opacity (text-red-500/50) is still flagged (known-bad input)", () => {
+    expect(unresolvedTextColours(element("", `<p class="text-red-500/50">x</p>`))).toHaveLength(1);
   });
 });
 

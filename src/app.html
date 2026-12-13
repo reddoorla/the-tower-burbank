@@ -40,6 +40,7 @@
         [data-slider-fade] {
           display: flex !important;
           flex-direction: column;
+          gap: 2rem;
         }
         [data-slider-slide] {
           opacity: 1 !important;
@@ -48,6 +49,12 @@
         [data-slider-track] {
           transform: none !important;
           flex-direction: column;
+          gap: 2rem !important;
+        }
+        /* Several cards per view carry a fractional inline width; stacked,
+           each card takes the full column. */
+        [data-slider-track] > * {
+          width: 100% !important;
         }
         [data-slider-controls] {
           display: none !important;

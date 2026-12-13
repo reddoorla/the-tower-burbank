@@ -271,10 +271,13 @@
   {/if}
 
   {#if maxSlide > 0}
-    <!-- Rendered on the server so the row's height is reserved (no shift on
-         hydration), but inert and invisible until a script can drive it. -->
+    <!-- Rendered on the server so the row's height is reserved, but inert and
+         invisible until a script can drive it. The server renders at a 1024px
+         viewport (arrows) and a phone may draw dots instead, so the row keeps
+         a 32px minimum, the arrows' and Pause button's height, whichever it
+         holds: no shift on hydration either way. -->
     <div
-      class="flex justify-center items-center gap-4 mt-8 {navigationClass}"
+      class="flex justify-center items-center gap-4 mt-8 min-h-8 {navigationClass}"
       style={mounted ? undefined : "visibility: hidden"}
       inert={!mounted}
       aria-hidden={mounted ? undefined : "true"}

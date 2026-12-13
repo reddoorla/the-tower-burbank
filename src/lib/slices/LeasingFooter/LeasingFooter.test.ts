@@ -280,6 +280,36 @@ describe("LeasingFooter slice", () => {
     );
   });
 
+  it("reads every common extension spelling as ;ext=, never as digits run on", () => {
+    const cases: Array<[string, string]> = [
+      ["tel:+18185550100;ext=2", "tel:+18185550100;ext=2"],
+      ["+1 818 555 0100 ; ext = 2", "tel:+18185550100;ext=2"],
+      ["818-555-0100 Ext: 2", "tel:8185550100;ext=2"],
+      ["818-555-0100 extn. 2", "tel:8185550100;ext=2"],
+      ["818-555-0100 extn 2", "tel:8185550100;ext=2"],
+      ["818-555-0100 x2", "tel:8185550100;ext=2"],
+    ];
+    for (const [phone, href] of cases) {
+      const { getByRole, unmount } = render(LeasingFooter, {
+        props: {
+          slice: withPrimary({
+            contacts: [
+              {
+                name: "Todd Doney",
+                phone_display: "Office",
+                phone_href: phone,
+                email: null,
+                license: null,
+              },
+            ],
+          }),
+        },
+      });
+      expect(getByRole("link", { name: "Office" }).getAttribute("href"), phone).toBe(href);
+      unmount();
+    }
+  });
+
   it("keeps the plus of a number pasted after a tel: scheme with a space", () => {
     const spaced = withPrimary({
       contacts: [
