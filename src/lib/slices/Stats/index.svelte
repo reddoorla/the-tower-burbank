@@ -156,16 +156,16 @@
           />
           {#each figures.leads as lead, i (i)}
             <p
-              class="ml-[1.5cqw] pt-[2.8cqw] text-[length:max(0.75rem,2.6cqw)] leading-[4.57cqw] font-normal text-ink"
+              class="ml-[1.5cqw] pt-[2.8cqw] text-[length:max(0.75rem,2.6cqw)] leading-[max(1rem,4.57cqw)] font-normal text-ink"
             >
               {lead}
             </p>
           {/each}
           <dl
-            class="mt-[2.8cqw] ml-[1.5cqw] text-[length:max(0.75rem,2.6cqw)] leading-[4.57cqw] text-ink"
+            class="mt-[2.8cqw] ml-[1.5cqw] text-[length:max(0.75rem,2.6cqw)] leading-[max(1rem,4.57cqw)] text-ink"
           >
             {#each figures.groups as group, i (i)}
-              <div class="grid grid-cols-[18.16cqw_auto]">
+              <div class="grid grid-cols-[max(18.16cqw,6rem)_auto]">
                 <dt
                   class="col-start-1 font-medium uppercase"
                   style="grid-row: span {group.values.length}"

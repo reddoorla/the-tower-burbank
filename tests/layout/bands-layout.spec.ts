@@ -230,7 +230,14 @@ for (const width of GALLERY_WIDTHS) {
   });
 }
 
-for (const width of [768, 800, 834, 900, 936, 1000, 1024]) {
+// The stats figures sit on the picture's own grid in container units, so at
+// narrow widths their font, leading and label column all reach a floor. Every
+// width below is where a floor is in force: at 195 the box is 179px wide, at 390
+// the figures' row pitch and label column are both floored. Checked here: the
+// labels (dt) and values (dd) of each row never run into each other, no two
+// text lines overlap, and the figures stay inside their own box.
+const STATS_WIDTHS = [195, 320, 390, 601, 640, 701, 768, 800, 834, 900, 936, 1000, 1024];
+for (const width of STATS_WIDTHS) {
   test(`stats labels fit their own box at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.reload();
@@ -248,6 +255,64 @@ for (const width of [768, 800, 834, 900, 936, 1000, 1024]) {
     );
     console.log(`[${width}px] stats labels overflowing: ${JSON.stringify(overflow)}`);
     expect(overflow).toEqual([]);
+
+    // Measured on the text itself (a Range's line boxes), not the element boxes,
+    // which a grid track can make look fine while the glyphs run out of it.
+    const geometry = await page.evaluate(() => {
+      const section = document.querySelector<HTMLElement>("section[data-slice-type=stats]");
+      const dl = section?.querySelector<HTMLElement>("dl");
+      if (!dl) return null;
+      const lines = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return Array.from(range.getClientRects()).filter((r) => r.width > 0);
+      };
+      const groups = Array.from(dl.querySelectorAll(":scope > div")).map((group) => {
+        const dt = group.querySelector("dt");
+        const dds = Array.from(group.querySelectorAll("dd"));
+        const dtLines = dt ? lines(dt) : [];
+        return {
+          label: (dt?.textContent ?? "").trim().slice(0, 20),
+          // The label's right edge must stop before its first value begins.
+          dtRight: Math.max(...dtLines.map((r) => r.right)),
+          ddLeft: Math.min(...dds.flatMap((dd) => lines(dd).map((r) => r.left))),
+        };
+      });
+      const all = Array.from(dl.querySelectorAll("dt, dd")).flatMap((el) =>
+        lines(el).map((r) => ({
+          text: (el.textContent ?? "").trim().slice(0, 20),
+          top: r.top,
+          bottom: r.bottom,
+          left: r.left,
+          right: r.right,
+        })),
+      );
+      const overlapping: [string, string][] = [];
+      for (let i = 0; i < all.length; i++)
+        for (let j = i + 1; j < all.length; j++) {
+          const a = all[i];
+          const b = all[j];
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 0.5 && oy > 0.5) overlapping.push([a.text, b.text]);
+        }
+      // The figures' box is the @container div around the list; its lines must
+      // end inside it, not run past its bottom edge.
+      const box = dl.parentElement!.getBoundingClientRect();
+      const lowest = Math.max(...all.map((r) => r.bottom));
+      return {
+        groups,
+        overlapping,
+        overflowBottom: Math.round((lowest - box.bottom) * 10) / 10,
+      };
+    });
+    console.log(`[${width}px] stats geometry ${JSON.stringify(geometry)}`);
+    expect(geometry).not.toBeNull();
+    for (const g of geometry!.groups) {
+      expect(g.dtRight, `"${g.label}" ends before its value begins`).toBeLessThanOrEqual(g.ddLeft);
+    }
+    expect(geometry!.overlapping).toEqual([]);
+    expect(geometry!.overflowBottom).toBeLessThanOrEqual(0);
   });
 }
 
