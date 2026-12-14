@@ -952,3 +952,16 @@ The five-round stop came at round 5. The operator chose one more round (decision
 **Belief corrected.** I assumed the Migration API might rebuild an image URL from its asset id and drop an imgix `rect`. It does not: the stored draft (read with the Prismic connector, 12-14) keeps `rect=0,0,1952,2450` and dimensions 1952×2450 against a 1952×3026 origin. Confirming that it survives on the published document waits on the operator's publish.
 
 **Honest accounting.** Six rounds cost about $4 each in list price (inferred from session totals that also covered the routes PR). They bought a stronger test, not better content. A test of exact fidelity to a frozen page has many independent ways to be fooled, and one lens finds one class per round. Next time, enumerate the classes up front (string, band, field, row, order, link target, image) and write the check against the page's own structure from the first commit.
+
+## 2026-12-14 — P5: the nav links, the band set matched to the live box model, and the gates (#19)
+
+The operator published the Migration release at 10:47am PT. The published `home` keeps the illustration's crop (`rect=0,0,1952,2450` at 1952×2450), the last open question from the seed. The four nav links could only land then: SvelteKit's prerender fails on `/#vision` while the published page has no such anchor. A unit test now ties each href to an anchor in the seed content.
+
+The matching round rebuilt every band from the live page's box model, citing the captured HTML line for each. Band heights now land within 0–6px of live at 1440, 900, 834 and 390. Two findings are worth keeping:
+
+- **The matching skill's capture never loads a Blux page below the first screen.** It scrolls 250px every 60ms with the clock paused, and Blux loads photos and reveals text from timers. A probe loaded none of the photos at 60ms a step and all of them at 400ms. The installed gate's numbers there are noise: 23 of 56 regions passed, against 32 of 56 with a pinned full load (`matching/diagnostic/pin-blux.js`). On the operator's (a) (`decisions/2026-12-14-2007`), that diagnostic run is P5's evidence, and the skill fix is its own task. The other five TBP sites need it before their gates mean anything.
+- **A 42px band difference at 900 was the font file, not layout.** Google serves Chromium a hinted Montserrat; the capture had saved the unhinted one, which set one line 6px wider in a 348px box and wrapped it. Shipping the hinted file fixed it.
+
+The regions that fail only because of a decided choice are on `ACCEPTED`, each with a LEDGER line and, where the operator required it, a Δh under 5% and a clean census: the map, the `-ink` gradients, the stats as text, `top`, and the autoplaying gallery.
+
+Lighthouse mobile medians: preview 97/100/92/61 against live 75/71/96/92. The preview's best-practices gap is Netlify's injected preview script, and the production deploy scores 100 three times out of three. Its SEO gap is the `*.netlify.app` noindex header: 89 against 88 without it. Axe found 0 serious or critical; there is no sideways scroll at 13 widths; CLS is 0, so #12's worry does not show.

@@ -12,7 +12,8 @@ Preview: https://the-tower-burbank.netlify.app (production deploy of `main`). Pr
 4. **Does the Tower film need captions?** The "A Property Within" video (130.8 s, with an AAC soundtrack) has none, on the live site or here. If it has speech, a captions file can be added in Prismic (the band has a captions field) and the player shows it.
 5. **The gallery's third slide doesn't match its photo.** Its copy is about recreation ("Think outside your office walls to get in the game…"), but its photo is a valet opening a car door. Carried as live has it.
 6. **The illustration file holds an old suite table.** `Tower-alt.png` (the tower drawing beside "A One-of-a-Kind Opportunity") is 1952×3026, and its lower part holds a suite table whose figures differ from the page's "3,000 SF to 19,300 SF". The live page crops it off, and so does the rebuild (`rect=0,0,1952,2450`), but the full file sits in the media library. Is the table stale, and should a clean file replace it?
-7. **Alt text for review.** Every image now has alt text written from what it shows, in `scripts/seed/alt-text.json` (each marked `clientReview: true`). The Starbucks logo in `Dining-2.png` is the siren only; its alt names Starbucks by recognition.
+7. **The page has no meta description**, on the live site or here (Lighthouse's SEO audit marks it on both). Search results then show whatever text Google picks. A one- or two-sentence description in the client's words goes in the home document's meta description field in Prismic.
+8. **Alt text for review.** Every image now has alt text written from what it shows, in `scripts/seed/alt-text.json` (each marked `clientReview: true`). The Starbucks logo in `Dining-2.png` is the siren only; its alt names Starbucks by recognition.
 
 ## Findings on the live site (for the client's information)
 
