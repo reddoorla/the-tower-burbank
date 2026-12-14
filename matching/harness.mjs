@@ -293,6 +293,10 @@ export function uncountable(m) {
   if ((m.mask?.length ?? 0) > 0) return `mask=[${m.mask.join(", ")}]`;
   if (m.neutralizeMedia) return "neutralize-media";
   if (m.maskPhotos) return "mask-photos";
+  // A pin is arbitrary JS run on both pages before the capture, so a pinned
+  // run is a diagnostic like a mask: page-diff's --pin-state is never passed by
+  // gate.sh, and a run that used it never counts.
+  if (m.pinState) return "pin-state";
   if (m.truncated) return "truncated";
   if (m.threshold !== THRESHOLD) return `threshold ${m.threshold} != ${THRESHOLD}`;
   // A report written before page-diff had the flag carries no

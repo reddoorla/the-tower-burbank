@@ -29,7 +29,7 @@ import {
   THRESHOLD,
   MAX_HEIGHT_DELTA,
   REPORT_SCHEMA,
-  SCROLL_PAGE_TIME,
+  uncountable,
 } from "./harness.mjs";
 
 // PAUSE SWITCH — see matching/next.mjs for why this is an exit code. Round
@@ -149,15 +149,14 @@ for (const run of runs) {
       mm: r.mismatchFraction,
       dh: r.heightDeltaFraction,
       pass: r.pass,
-      // a run with masks/neutralised media is not comparable to a clean one,
-      // and neither is one taken at another scroll page time: a run from
-      // before harness.json set it captured a timer-loaded reference blank
-      // below the first screen (harness.mjs, "HOW THE REFERENCE IS LOADED")
-      dirty:
-        (run.meta.mask?.length ?? 0) > 0 ||
-        run.meta.neutralizeMedia ||
-        run.meta.maskPhotos ||
-        (run.meta.scrollPageTimeMs ?? 0) !== SCROLL_PAGE_TIME,
+      // A run next.mjs would not count is not comparable to one it would: a
+      // mask, neutralised media, a pin, another threshold, a truncated tail,
+      // or another scroll page time (a run from before harness.json set it
+      // captured a timer-loaded reference blank below the first screen).
+      // Asked of uncountable() itself, so the stall history and the score
+      // cannot drift about what counts. The one exception is "schema": a
+      // report from another schema still carries the two fields read here.
+      dirty: !["schema", null].includes(uncountable(run.meta)),
     });
   }
 }
