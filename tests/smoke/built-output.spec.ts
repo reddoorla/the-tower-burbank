@@ -6,8 +6,12 @@ import { fileURLToPath } from "node:url";
 // The built output must not carry the template's brand or the stock CDN hosts
 // the client's own copy was pulled from. This reads what `pnpm build` wrote:
 // `build/` is the directory netlify.toml publishes, and `.svelte-kit/output/`
-// holds the server bundle the functions are made from. A string in either one
-// reaches a visitor, so both are scanned.
+// holds the server bundle the functions are made from. The text of both is
+// scanned, because a string in either one reaches a visitor. A source map is
+// not scanned: its `sourcesContent` copies every source file, comments
+// included, and a map is read only by a debugger, so a comment in source is not
+// a string a visitor is served (the Nav comment that failed this gate on
+// 2026-12-14 was in a map and nowhere in the bundle's code).
 //
 // Positive evidence is required: a missing or empty directory fails, because a
 // scan of nothing finds nothing and would pass.
@@ -38,7 +42,8 @@ function walk(dir: string): string[] {
   });
 }
 
-const textFiles = (dir: string) => walk(dir).filter((f) => !BINARY.has(extname(f).toLowerCase()));
+const textFiles = (dir: string) =>
+  walk(dir).filter((f) => !BINARY.has(extname(f).toLowerCase()) && !f.endsWith(".map"));
 
 const FORBIDDEN: [label: string, pattern: RegExp][] = [
   ["the Blux template name", /blux/i],
