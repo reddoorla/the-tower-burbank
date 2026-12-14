@@ -59,6 +59,15 @@ export const ACCEPTED = [
       page === "home" && r.label === "top" && (r.heightDeltaFraction ?? 0) <= maxHeightDelta,
   },
   {
+    decision: "decisions/2026-12-14-2155-p1-145-tower-intro-band-390.md (a)",
+    why: "home at 390 only: the shared IntroText slice draws the logo at its own aspect, so the band is 47px shorter than live at 390; accepted only at that width and with dh <= maxHeightDelta",
+    match: (r, page) =>
+      page === "home" &&
+      r.label === "The Tower is an iconic asset" &&
+      r.viewport === 390 &&
+      (r.heightDeltaFraction ?? 0) <= maxHeightDelta,
+  },
+  {
     decision: "decisions/2026-12-14-2007-p1-145-tower-matching-instrument.md (a)",
     why: "home: the gallery: the live slider autoplays (4000ms) while the harness forces reduced motion, which this slider honours, so the two pages are photographed on different slides; every width",
     match: (r, page) =>

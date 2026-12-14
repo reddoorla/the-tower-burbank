@@ -10,15 +10,15 @@ const maxHeightDelta = JSON.parse(
   readFileSync(new URL("./harness.json", import.meta.url), "utf8"),
 ).maxHeightDelta;
 
-const region = (label, heightDeltaFraction) => ({
+const region = (label, heightDeltaFraction, viewport = 1440) => ({
   label,
-  viewport: 1440,
+  viewport,
   pass: false,
   mismatchFraction: 0.47,
   heightDeltaFraction,
 });
-const accepted = (label, dh) =>
-  ACCEPTED.some((a) => a.match(region(label, dh), "home"));
+const accepted = (label, dh, viewport = 1440) =>
+  ACCEPTED.some((a) => a.match(region(label, dh, viewport), "home"));
 
 // Entries that the operator's geometry condition (dh <= maxHeightDelta) must gate.
 const HEIGHT_GATED = [
@@ -49,5 +49,12 @@ assert.equal(
   "EVERYTHING WITHIN REACH: accepted outright, at 40%",
 );
 checks += 1;
+
+// The Tower's intro band: accepted at 390 only (decision 2026-12-14-2155, answer (a)).
+const INTRO = "The Tower is an iconic asset";
+assert.equal(accepted(INTRO, 0.025, 390), true, "intro band at 390 with dh 0.025 must be accepted");
+assert.equal(accepted(INTRO, 0.025, 900), false, "intro band at 900 must NOT be accepted");
+assert.equal(accepted(INTRO, 0.4, 390), false, "intro band at 390 with dh 0.40 must NOT be accepted");
+checks += 3;
 
 console.log(`floors.test.mjs: ${checks} checks passed (maxHeightDelta ${maxHeightDelta})`);
