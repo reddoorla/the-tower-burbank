@@ -965,3 +965,11 @@ The matching round rebuilt every band from the live page's box model, citing the
 The regions that fail only because of a decided choice are on `ACCEPTED`, each with a LEDGER line and, where the operator required it, a Δh under 5% and a clean census: the map, the `-ink` gradients, the stats as text, `top`, and the autoplaying gallery.
 
 Lighthouse mobile medians: preview 97/100/92/61 against live 75/71/96/92. The preview's best-practices gap is Netlify's injected preview script, and the production deploy scores 100 three times out of three. Its SEO gap is the `*.netlify.app` noindex header: 89 against 88 without it. Axe found 0 serious or critical; there is no sideways scroll at 13 widths; CLS is 0, so #12's worry does not show.
+
+## 2026-12-14 — P5 review round 1: the matching round had copied two live defects (#19)
+
+> Corrects the entry above ("P5: the nav links, the band set matched…"), which said band heights land within 0–6px of live: that holds for the settled band boxes only; gate regions run up to 19–20px off (band 1 at 390: 403 live, 383 ours, Δh 4.96%).
+
+Three Opus lenses on `df73a8a`: dirty, 3 critical and 11 major after merging duplicates. The sharpest lesson: matching the live page pixel for pixel copied its defects. The round had replaced the band set's headline clamps with live's flat 70px, so from 701 to about 990px "INNOVATIVE" ran under the amenity panel and "BEAUTIFUL" was cut at the screen edge, exactly as on the live site. The gate passed it because the reference was equally broken; the layout scaffold specs (`tests/layout/bands-layout.spec.ts`, 14 red) had said so all along. The clamps are back, and each departure from live is a LEDGER line.
+
+The other findings were exposed by the new nav links: the lazy partner logos reserved no box, so `/#contact` on a phone landed 114px short once they loaded; with JS off the hamburger did nothing; choosing a menu link sent focus back to the top; the open menu scrolled inside itself on short screens. Also: the matching agent's ACCEPTED entries never checked the height condition the operator had set (a 40% regression would have been accepted), the stats figures could not grow with zoom, IntroText had Tower geometry hard-coded in a shared slice, and links lost their 24px minimum. All fixed with tests shown red first (scaffold specs 58/58, from 28/42); one leftover is #21.
