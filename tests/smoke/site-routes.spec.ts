@@ -25,8 +25,9 @@ for (const [path, status] of routes) {
   });
 }
 
-// The per-request pages are rendered at request time, so the build-time title
-// scan in built-output.spec.ts never sees their <title>. Read it over HTTP. The
+// /privacy is rendered per request, so the build-time title scan in
+// built-output.spec.ts never sees its <title>; / is prerendered and also
+// scanned there, and is read here too as the page a visitor lands on. Read it over HTTP. The
 // layout composes the title from the page's own, so a page that writes its own
 // <svelte:head> title is seen here too: every <title> in the response counts.
 for (const path of ["/", "/privacy"]) {

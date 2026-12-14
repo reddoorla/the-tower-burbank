@@ -42,8 +42,12 @@ function walk(dir: string): string[] {
   });
 }
 
-const textFiles = (dir: string) =>
-  walk(dir).filter((f) => !BINARY.has(extname(f).toLowerCase()) && !f.endsWith(".map"));
+// Maps are skipped only in the server bundle: a map under build/ is served to
+// any visitor who asks for it, so there it is scanned like everything else.
+const textFiles = (dir: string, { skipMaps = false } = {}) =>
+  walk(dir).filter(
+    (f) => !BINARY.has(extname(f).toLowerCase()) && !(skipMaps && f.endsWith(".map")),
+  );
 
 const FORBIDDEN: [label: string, pattern: RegExp][] = [
   ["the Blux template name", /blux/i],
@@ -65,7 +69,10 @@ test("the build wrote a site: build/ holds html and js", { tag: "@smoke" }, () =
 
 for (const [label, pattern] of FORBIDDEN) {
   test(`no built file carries ${label}`, { tag: "@smoke" }, () => {
-    const offending = [...hits(textFiles(BUILD), pattern), ...hits(textFiles(KIT_OUTPUT), pattern)];
+    const offending = [
+      ...hits(textFiles(BUILD), pattern),
+      ...hits(textFiles(KIT_OUTPUT, { skipMaps: true }), pattern),
+    ];
     expect(offending, `${pattern} in the built output`).toEqual([]);
   });
 }
@@ -87,8 +94,17 @@ test("no built page title carries the Reddoor brand", { tag: "@smoke" }, () => {
 const NETLIFY_TOML = fileURLToPath(new URL("../../netlify.toml", import.meta.url));
 const ROOT_REDIRECTS = fileURLToPath(new URL("../../_redirects", import.meta.url));
 const BUILT_REDIRECTS = join(BUILD, "_redirects");
-const isContact = (source: string) =>
-  source.trim().replace(/\/+$/, "").toLowerCase() === "/contact";
+// A source matches whether written as a path, a splat (`/contact/*`) or a
+// domain-qualified URL (`https://www.example.com/contact`).
+const isContact = (source: string) => {
+  const path = source
+    .trim()
+    .toLowerCase()
+    .replace(/^[a-z]+:\/\/[^/]+/, "")
+    .replace(/\/\*$/, "")
+    .replace(/\/+$/, "");
+  return path === "/contact" || path.startsWith("/contact/");
+};
 
 const redirectSources = (file: string) =>
   existsSync(file)
@@ -102,7 +118,11 @@ const redirectSources = (file: string) =>
 test("no redirect or rewrite rule takes /contact as its source", { tag: "@smoke" }, () => {
   const toml = readFileSync(NETLIFY_TOML, "utf8");
   expect(toml, "netlify.toml read").toContain("[build]");
-  const tomlSources = [...toml.matchAll(/^\s*from\s*=\s*["']([^"']+)["']/gm)].map((m) => m[1]);
+  // `from` in a [[redirects]] block or an inline table, and `path` of an edge
+  // function, which can answer a route the same way.
+  const tomlSources = [...toml.matchAll(/\b(?:from|path)\s*=\s*["']([^"']+)["']/g)].map(
+    (m) => m[1],
+  );
 
   const offending = [
     ...tomlSources,
