@@ -24,7 +24,7 @@ number stays unused so the others keep their meaning.
   [`src/audits/design-rules/`](https://github.com/reddoorla/reddoor-maintenance/tree/main/src/audits/design-rules),
   shipped as `reddoor-maint design-rules`. The `design-rules` workflow
   (`.github/workflows/design-rules.yml`) runs them on every PR against the
-  production preview, over `/contact`, `/privacy` and every route in
+  production preview, over `/`, `/privacy` and every route in
   `package.json#reddoor.a11yRoutes`. It is **a warning that never goes red**
   (the operator, 2026-12-01): the job stays green, and a failing rule shows
   as a warning annotation on the PR and in the job summary. It cannot be
@@ -37,7 +37,7 @@ number stays unused so the others keep their meaning.
 
   ```bash
   pnpm build && pnpm preview   # then, in another shell:
-  pnpm test:design-rules       # /contact, /privacy and a11yRoutes on :4173
+  pnpm test:design-rules       # /, /privacy and a11yRoutes on :4173
   pnpm exec reddoor-maint design-rules <url|path…> [--base <url>] [--rule R2] [--json]
   ```
 
