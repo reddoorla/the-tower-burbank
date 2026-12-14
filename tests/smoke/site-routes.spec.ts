@@ -24,3 +24,23 @@ for (const [path, status] of routes) {
     expect(response.status(), `HTTP status for ${path}`).toBe(status);
   });
 }
+
+// The per-request pages are rendered at request time, so the build-time title
+// scan in built-output.spec.ts never sees their <title>. Read it over HTTP. The
+// layout composes the title from the page's own, so a page that writes its own
+// <svelte:head> title is seen here too: every <title> in the response counts.
+for (const path of ["/", "/privacy"]) {
+  test(
+    `${path} is served with a <title> that does not name Reddoor`,
+    { tag: "@smoke" },
+    async ({ request }) => {
+      const html = await (await request.get(path, { maxRedirects: 0 })).text();
+      const titles = [...html.matchAll(/<title>([^<]*)<\/title>/gi)].map((m) => m[1]);
+      expect(titles.length, `<title> elements in ${path}`).toBeGreaterThan(0);
+      expect(
+        titles.filter((title) => /reddoor/i.test(title)),
+        `titles on ${path} that name Reddoor`,
+      ).toEqual([]);
+    },
+  );
+}
