@@ -91,7 +91,11 @@
         />
       </div>
 
-      <div class="flex flex-col gap-[40px] pt-[80px]">
+      <!-- At ≤600 the last row keeps its 40px too: there
+           div[data-spacing="40"] .grid-1-s40:nth-child(3n+1):nth-last-child(-n+3)
+           {margin:0 0 40px} outranks :last-child{margin:0} for a fourth row
+           (pages/index.html:5). -->
+      <div class="flex flex-col gap-[40px] pt-[80px] max-[600px]:pb-[40px]">
         {#each rows as row, i (i)}
           <div class="min-[701px]:flex min-[701px]:items-start">
             <div class="pt-px min-[701px]:w-1/5">
@@ -142,9 +146,7 @@
             height="26"
             class="ml-[2.72cqw] block h-auto w-[4.5cqw] pt-[3.6cqw]"
           />
-          <dl
-            class="mt-[2.8cqw] ml-[1.5cqw] text-[max(12px,2.6cqw)] leading-[max(21px,4.57cqw)] text-ink"
-          >
+          <dl class="mt-[2.8cqw] ml-[1.5cqw] text-[2.6cqw] leading-[4.57cqw] text-ink">
             {#each figureGroups as group, i (i)}
               <div class="grid grid-cols-[18.16cqw_auto]">
                 <dt
