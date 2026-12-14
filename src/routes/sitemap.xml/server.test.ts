@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 
-// The placeholder starter: no Prismic documents at all. With no page documents
-// and the privacy policy still a draft, the urlset must be well formed and empty
-// of entries — see STATIC_ROUTES in +server.ts.
+// The placeholder starter: no Prismic documents at all. The urlset must be well
+// formed, and with the privacy policy published its only entry is /privacy (see
+// STATIC_ROUTES in +server.ts). A draft policy is left out: see the draft cases.
 // `getAllByType` is a spy so the netlify.app cases can assert the CMS is never
 // asked for documents the response would not list.
 const prismic = vi.hoisted(() => ({
@@ -29,6 +29,19 @@ const body = async (origin = "https://example.com") => {
 };
 
 const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+
+// The draft flag is read when the module loads, so a case that sets it loads
+// the handler again through a fresh module graph.
+const handlerWithDraft = async (draft: boolean) => {
+  vi.resetModules();
+  vi.doMock("$lib/privacy/policy", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("$lib/privacy/policy")>()),
+    PRIVACY_POLICY_DRAFT: draft,
+  }));
+  const mod = await import("./+server");
+  vi.doUnmock("$lib/privacy/policy");
+  return mod.GET;
+};
 
 describe("GET /sitemap.xml", () => {
   it("lists the privacy page once its policy is published", async () => {
@@ -109,5 +122,32 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
       "https://www.example.com/about",
       "https://www.example.com/privacy",
     ]);
+  });
+});
+
+describe("GET /sitemap.xml while the privacy policy is a draft", () => {
+  const home = [{ uid: "home", last_publication_date: "2026-09-01T00:00:00Z" }];
+  const origin = "https://www.thetowerburbank.com";
+
+  it("omits /privacy and lists only the CMS pages", async () => {
+    prismic.isPlaceholderRepo = false;
+    prismic.getAllByType.mockResolvedValue(home);
+    const get = await handlerWithDraft(true);
+    const response = await get({
+      url: new URL(`${origin}/sitemap.xml`),
+      fetch: globalThis.fetch,
+    } as unknown as Parameters<typeof get>[0]);
+    expect(locs(await response.text())).toEqual([`${origin}/`]);
+  });
+
+  it("lists /privacy once the flag is cleared, so the draft case is the flag's doing", async () => {
+    prismic.isPlaceholderRepo = false;
+    prismic.getAllByType.mockResolvedValue(home);
+    const get = await handlerWithDraft(false);
+    const response = await get({
+      url: new URL(`${origin}/sitemap.xml`),
+      fetch: globalThis.fetch,
+    } as unknown as Parameters<typeof get>[0]);
+    expect(locs(await response.text())).toEqual([`${origin}/`, `${origin}/privacy`]);
   });
 });
