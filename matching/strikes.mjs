@@ -29,6 +29,7 @@ import {
   THRESHOLD,
   MAX_HEIGHT_DELTA,
   REPORT_SCHEMA,
+  SCROLL_PAGE_TIME,
 } from "./harness.mjs";
 
 // PAUSE SWITCH — see matching/next.mjs for why this is an exit code. Round
@@ -148,11 +149,15 @@ for (const run of runs) {
       mm: r.mismatchFraction,
       dh: r.heightDeltaFraction,
       pass: r.pass,
-      // a run with masks/neutralised media is not comparable to a clean one
+      // a run with masks/neutralised media is not comparable to a clean one,
+      // and neither is one taken at another scroll page time: a run from
+      // before harness.json set it captured a timer-loaded reference blank
+      // below the first screen (harness.mjs, "HOW THE REFERENCE IS LOADED")
       dirty:
         (run.meta.mask?.length ?? 0) > 0 ||
         run.meta.neutralizeMedia ||
-        run.meta.maskPhotos,
+        run.meta.maskPhotos ||
+        (run.meta.scrollPageTimeMs ?? 0) !== SCROLL_PAGE_TIME,
     });
   }
 }

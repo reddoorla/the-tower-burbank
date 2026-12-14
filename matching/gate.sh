@@ -30,7 +30,7 @@ set -u
 # Everything configurable lives in matching/harness.json; harness.mjs is the one
 # reader. --env emits shell-safe assignments (REF, CAND, MATRIX, VIEWPORTS_SP,
 # THRESHOLD, MAX_HEIGHT_DELTA, PD, SC, REPORT_SCHEMA, SCROLL_PAGE_TIME,
-# SCROLL_STEPS, PIN_STATE). A bad harness.json value throws there, and an eval
+# SCROLL_STEPS). A bad harness.json value throws there, and an eval
 # of nothing would run the gate on unset variables, so its failure stops here.
 HARNESS_ENV="$(node "$(dirname "$0")/harness.mjs" --env)" || exit 2
 eval "$HARNESS_ENV"
@@ -41,9 +41,6 @@ eval "$HARNESS_ENV"
 PD_LOAD=()
 if [ "$SCROLL_PAGE_TIME" != "0" ]; then
   PD_LOAD+=(--scroll-page-time "$SCROLL_PAGE_TIME" --scroll-steps "$SCROLL_STEPS")
-fi
-if [ -n "$PIN_STATE" ]; then
-  PD_LOAD+=(--pin-state "$PIN_STATE")
 fi
 
 # The skill must be able to write reports this site's scripts can read. Cheap,
@@ -165,8 +162,8 @@ run() { # tag refpath candpath sections
   # included — destroys $?.
   local status=$?
   echo "$page exit=$status"
-  # page-diff's own header, which names every condition the pixels were taken
-  # under (threshold, masks, clock, scroll page time). Printed here so the
+  # page-diff's own header line, which names the threshold, masks, the clock
+  # when it is off and the scroll page time (lib/report.mjs). Printed here so the
   # header rule 4 asks for is in the gate's output, not only in the log.
   grep -m1 '^page-diff — ' "matching/out-$TAG-$page.log" | sed 's/^/  /'
   ATTEMPTED=$((ATTEMPTED + 1))
