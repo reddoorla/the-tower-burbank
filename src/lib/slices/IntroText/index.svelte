@@ -32,9 +32,9 @@
      Left: the container's `padding:120px 4%` (80px 4% at ≤700), a 600px box
      centred in it, and the copy with `padding:40px 8% 40px 0` (.text1, 20/36;
      18/30 at ≤700); the live paragraphs are joined by <br><br>, a blank line.
-     Right: the fade, `padding:200px 4%` at every width, the logo drawn
-     `contain` in a 500px box forced to a 4:1 ratio (`padding-bottom:25%`), and
-     the caption (.text5: 500 15/26, `margin:10px 0`). -->
+     Right: the fade, `padding:200px 4%` where it holds a logo or a caption, the
+     logo at its own aspect up to 500px wide, and the caption (.text5: 500 15/26,
+     `margin:10px 0`). -->
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
@@ -55,16 +55,20 @@
   </div>
 
   <div class="band-fade-down w-full text-center text-primary min-[601px]:w-1/2">
-    <div class="px-[4%] py-[200px]">
+    <!-- The tall padding is for a logo or a caption; an empty half keeps the
+         base's 60px, so a band with neither draws no 400px blank block. -->
+    <div class="px-[4%] {hasLogo || p.caption ? 'py-[200px]' : 'py-[60px]'}">
       {#if hasLogo}
-        <div class="mx-auto aspect-[4/1] w-full max-w-[500px]">
+        <!-- The logo keeps its own aspect (its Prismic width and height), up to
+             500px wide: a square logo draws square, not in a fixed 4:1 box. -->
+        <div class="mx-auto w-full max-w-[500px]">
           <PrismicImage
             field={p.logo}
             fallbackAlt=""
             widths={cappedWidths(p.logo)}
             sizes="(min-width: 601px) 500px, 100vw"
             loading="lazy"
-            class="h-full w-full object-contain"
+            class="block h-auto w-full"
           />
         </div>
       {/if}
