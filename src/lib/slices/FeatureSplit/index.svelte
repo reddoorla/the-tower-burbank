@@ -39,19 +39,19 @@
   );
   let imageOrder = $derived(imageRight ? "min-[601px]:order-2" : "min-[601px]:order-1");
   let textOrder = $derived(imageRight ? "min-[601px]:order-1" : "min-[601px]:order-2");
-  // The heading's size is the largest that fits its column: the text half is 50vw
-  // wide, less its padding (12% of the half with a photo, 4% without, and at most
-  // 600px without a photo). Each clamp keeps the 70px (or 60px) cap where the
-  // word fits, so the Tower's size is unchanged wide and the live page's clip is
-  // not reproduced narrow. A word is about 5.85em wide (BEAUTIFUL, tracked).
+  // The xlarge heading (70px) is clamped to the largest size its column takes:
+  // the text half is 50vw wide, less its padding (12% of the half with a photo,
+  // 4% without). A word is about 5.85em wide (BEAUTIFUL, tracked), so the clamp
+  // keeps the 70px cap where the word fits. The large heading (60px) takes no
+  // clamp: band 1 never clipped at 60px from 701 up, and the clamp shrank it to
+  // 52px there. The photo's large heading takes the same 60px, with no fixture
+  // of its own (the band 5 fixture is xlarge).
   let headingClass = $derived(
     xlarge
       ? hasImage
         ? "my-[4px] text-[40px] leading-[60px] min-[701px]:text-[min(70px,calc((38vw_-_16px)/5.85))] min-[701px]:leading-[100px]"
         : "my-[4px] text-[40px] leading-[60px] min-[701px]:text-[min(70px,calc((46vw_-_16px)/5.85))] min-[701px]:leading-[100px]"
-      : hasImage
-        ? "text-[36px] leading-[48px] min-[701px]:text-[min(60px,calc((38vw_-_16px)/5.85))] min-[701px]:leading-[80px]"
-        : "text-[36px] leading-[48px] min-[701px]:text-[min(60px,calc((46vw_-_16px)/5.85))] min-[701px]:leading-[80px]",
+      : "text-[36px] leading-[48px] min-[701px]:text-[60px] min-[701px]:leading-[80px]",
   );
 </script>
 

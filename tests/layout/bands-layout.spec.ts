@@ -316,6 +316,47 @@ for (const width of STATS_WIDTHS) {
   });
 }
 
+// The FeatureSplit heading clamps only where its size needs one. Band 1 (no
+// photo, the large 60px heading) keeps its 60px from 701 up, where it never
+// clips: "Stand above the rest" was 52.4px at 701 under a clamp it did not need.
+// Band 5 (the photo band, xlarge 70px) keeps its clamp: min(70px, (38vw - 16px)
+// / 5.85), the word "BEAUTIFUL" being 5.85em wide.
+for (const width of [701, 768, 834, 900, 990]) {
+  test(`feature split band 1 keeps its 60px heading and band 5 its clamp at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
+
+    const sizes = await page.evaluate(() => {
+      const splits = Array.from(
+        document.querySelectorAll<HTMLElement>("section[data-slice-type=feature_split]"),
+      );
+      // Band 1 is the large heading, "Stand above the rest"; band 5 the photo
+      // band with the xlarge heading. Each is found by its heading's words.
+      const headingOf = (words: string) =>
+        splits
+          .map((s) => s.querySelector<HTMLElement>("h2"))
+          .find((h) => h?.textContent?.includes(words)) ?? null;
+      const h1 = headingOf("Stand above the rest");
+      const h5 = headingOf("BEAUTIFUL".toLowerCase()) ?? headingOf("bold");
+      return {
+        band1: h1 ? parseFloat(getComputedStyle(h1).fontSize) : null,
+        // Clipped when the heading's box is narrower than its text, or it spills
+        // out of its half: both measured on the heading element itself.
+        band1Overflow: h1 ? h1.scrollWidth - h1.clientWidth : null,
+        band5: h5 ? parseFloat(getComputedStyle(h5).fontSize) : null,
+        vw: window.innerWidth,
+      };
+    });
+    console.log(`[${width}px] feature split headings ${JSON.stringify(sizes)}`);
+    expect(sizes.band1).toBe(60);
+    expect(sizes.band1Overflow).toBeLessThanOrEqual(1);
+    expect(sizes.band5).toBeCloseTo(Math.min(70, (0.38 * width - 16) / 5.85), 1);
+  });
+}
+
 // Text inside a band is clipped when an ancestor with overflow other than visible
 // cuts it: a panel that is shorter than its copy hides the first and last lines
 // with no error. The check is generic over the band set, so it catches a clip in
