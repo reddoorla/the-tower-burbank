@@ -70,7 +70,7 @@
       showDots={false}
       {showArrows}
       transitionClass="duration-500 ease-in-out"
-      navigationClass="absolute right-[4px] bottom-[4px] mt-0"
+      navigationClass="absolute right-[4px] bottom-[4px]"
       dotClass="bg-dark group-hover:bg-primary group-active:bg-primary"
     >
       {#snippet children({ index })}
