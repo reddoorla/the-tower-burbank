@@ -116,6 +116,8 @@
         </div>
       {/if}
       {#if rightPhoto}
+        <!-- Beside the left photo the right one is hidden below 601px, so it is
+             lazy: a phone never downloads it. Alone, it is the band's only photo. -->
         <div
           class="relative min-h-[90vh] w-full {bothPhotos
             ? 'hidden min-[601px]:block min-[601px]:w-1/2'
@@ -126,7 +128,7 @@
             fallbackAlt=""
             widths={cappedWidths(p.image_right)}
             sizes={bothPhotos ? "(min-width: 601px) 50vw, 100vw" : "100vw"}
-            loading="eager"
+            loading={bothPhotos ? "lazy" : "eager"}
             class="absolute inset-0 h-full w-full object-cover"
           />
         </div>
