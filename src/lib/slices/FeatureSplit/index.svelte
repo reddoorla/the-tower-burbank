@@ -102,7 +102,7 @@
           </svelte:element>
         {/if}
         {#if p.show_rule}
-          <div class="text-[16px] leading-[19.5px]">
+          <div class="text-[16px] leading-[normal]">
             <img
               src="/rules/line-white.png"
               alt=""

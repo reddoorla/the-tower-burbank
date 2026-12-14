@@ -123,7 +123,7 @@
     {/if}
 
     <div
-      class="flex w-full flex-col text-[16px] leading-[19px] font-light tracking-[0.5px] min-[601px]:w-1/2"
+      class="flex w-full flex-col text-[16px] leading-[normal] font-light tracking-[0.5px] min-[601px]:w-1/2"
     >
       {#if slice.primary.team_label}
         <p class="px-[10px] py-[4px] text-primary">
@@ -131,7 +131,7 @@
         </p>
       {/if}
 
-      <div class="p-[10px] leading-[19.5px]">
+      <div class="p-[10px] leading-[normal]">
         <img
           src="/rules/line-black.png"
           alt=""

@@ -70,7 +70,7 @@
           {slice.primary.eyebrow}
         </p>
       {/if}
-      <div class="text-[16px] leading-[19.5px]">
+      <div class="text-[16px] leading-[normal]">
         <img
           src="/rules/line-black.png"
           alt=""
@@ -114,7 +114,7 @@
           </div>
           <div class="w-full bg-white min-[601px]:w-1/2">
             <div class="px-[8%] py-[40px]">
-              <div class="text-[16px] leading-[19.5px]">
+              <div class="text-[16px] leading-[normal]">
                 <img
                   src="/rules/line-black.png"
                   alt=""

@@ -178,7 +178,9 @@
               </li>
             {:else if item.href}
               <li>
-                <a href={item.href} class="py-3.5 font-light text-base text-dark">{item.label}</a>
+                <a href={item.href} class="py-3.5 text-base leading-[normal] font-light text-dark">
+                  {item.label}
+                </a>
               </li>
             {:else}
               <li><span>{item.label}</span></li>

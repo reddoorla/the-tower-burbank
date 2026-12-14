@@ -259,7 +259,7 @@
           type="button"
           aria-pressed={on}
           onclick={() => (active = tab.id)}
-          class="flex w-full items-center justify-between border border-white px-2 py-2 text-left text-[14px] leading-[18px] font-light tracking-normal uppercase min-[501px]:w-1/2 min-[991px]:w-1/4 min-[991px]:border-0 min-[991px]:border-r {on
+          class="flex w-full items-center justify-between border border-white px-2 py-2 text-left text-[14px] leading-[normal] font-light tracking-normal uppercase min-[501px]:w-1/2 min-[991px]:w-1/4 min-[991px]:border-0 min-[991px]:border-r {on
             ? 'bg-white text-dark'
             : 'bg-slate text-white'}"
         >

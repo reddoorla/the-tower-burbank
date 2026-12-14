@@ -80,7 +80,7 @@
           {slice.primary.heading?.trim()}
         </h2>
       {/if}
-      <div class="text-[16px] leading-[19.5px]">
+      <div class="text-[16px] leading-[normal]">
         <img
           src="/rules/line-black.png"
           alt=""
@@ -146,7 +146,7 @@
             height="26"
             class="ml-[2.72cqw] block h-auto w-[4.5cqw] pt-[3.6cqw]"
           />
-          <dl class="mt-[2.8cqw] ml-[1.5cqw] text-[2.6cqw] leading-[4.57cqw] text-ink">
+          <dl class="mt-[2.8cqw] ml-[1.5cqw] text-[length:2.6cqw] leading-[4.57cqw] text-ink">
             {#each figureGroups as group, i (i)}
               <div class="grid grid-cols-[18.16cqw_auto]">
                 <dt

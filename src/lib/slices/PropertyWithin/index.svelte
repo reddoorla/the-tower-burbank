@@ -85,7 +85,7 @@
       </div>
     {/if}
 
-    <div class="pt-[40px] text-[16px] leading-[19.5px]">
+    <div class="pt-[40px] text-[16px] leading-[normal]">
       <img
         src="/rules/line-black.png"
         alt=""
