@@ -39,6 +39,20 @@
   );
   let imageOrder = $derived(imageRight ? "min-[601px]:order-2" : "min-[601px]:order-1");
   let textOrder = $derived(imageRight ? "min-[601px]:order-1" : "min-[601px]:order-2");
+  // The heading's size is the largest that fits its column: the text half is 50vw
+  // wide, less its padding (12% of the half with a photo, 4% without, and at most
+  // 600px without a photo). Each clamp keeps the 70px (or 60px) cap where the
+  // word fits, so the Tower's size is unchanged wide and the live page's clip is
+  // not reproduced narrow. A word is about 5.85em wide (BEAUTIFUL, tracked).
+  let headingClass = $derived(
+    xlarge
+      ? hasImage
+        ? "my-[4px] text-[40px] leading-[60px] min-[701px]:text-[min(70px,calc((38vw_-_16px)/5.85))] min-[701px]:leading-[100px]"
+        : "my-[4px] text-[40px] leading-[60px] min-[701px]:text-[min(70px,calc((46vw_-_16px)/5.85))] min-[701px]:leading-[100px]"
+      : hasImage
+        ? "text-[36px] leading-[48px] min-[701px]:text-[min(60px,calc((38vw_-_16px)/5.85))] min-[701px]:leading-[80px]"
+        : "text-[36px] leading-[48px] min-[701px]:text-[min(60px,calc((46vw_-_16px)/5.85))] min-[701px]:leading-[80px]",
+  );
 </script>
 
 <!-- The live page's two half-bands (matching/spec/capture/pages/index.html:9):
@@ -115,9 +129,9 @@
         {/if}
         {#if hasHeading}
           <h2
-            class="font-light {p.eyebrow || p.show_rule ? 'pt-[20px]' : ''} {xlarge
-              ? 'my-[4px] text-[40px] leading-[60px] min-[701px]:text-[70px] min-[701px]:leading-[100px]'
-              : 'text-[36px] leading-[48px] min-[701px]:text-[60px] min-[701px]:leading-[80px]'}"
+            class="wrap-anywhere font-light {p.eyebrow || p.show_rule
+              ? 'pt-[20px]'
+              : ''} {headingClass}"
           >
             {#each p.heading ?? [] as block, b (b)}
               {#if b > 0}<br />{/if}
