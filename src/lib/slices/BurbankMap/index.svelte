@@ -294,7 +294,10 @@
           {/if}
           {#if linkHasAddress(property.link)}
             <p class="my-[10px] text-[18px] leading-[28px] font-normal">
-              <PrismicLink field={property.link} class="text-secondary underline">
+              <PrismicLink
+                field={property.link}
+                class="inline-block min-h-6 text-secondary underline"
+              >
                 Visit Website{#if property.name}<span class="sr-only">: {property.name}</span>{/if}
               </PrismicLink>
             </p>

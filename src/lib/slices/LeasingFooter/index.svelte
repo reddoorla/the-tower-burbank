@@ -152,7 +152,7 @@
               {@const dial = telHref(contact.phone_href ?? "")}
               {#if dial}
                 <p class="px-[10px] py-[4px]">
-                  <a class="text-secondary underline" href={dial}>
+                  <a class="py-[3px] text-secondary underline" href={dial}>
                     {shownPhone(contact)}
                   </a>
                 </p>
@@ -162,7 +162,7 @@
             {/if}
             {#if plainEmail(contact.email ?? "")}
               <p class="px-[10px] py-[4px]">
-                <a class="text-secondary underline" href={mailHref(contact.email ?? "")}>
+                <a class="py-[3px] text-secondary underline" href={mailHref(contact.email ?? "")}>
                   {plainEmail(contact.email ?? "")}
                 </a>
               </p>
@@ -180,7 +180,7 @@
             {#if withinLinked && !hasWithin}
               <!-- With no logo, the label is the portfolio link itself. -->
               <p class="px-[10px] py-[4px] text-primary">
-                <PrismicLink field={slice.primary.within_link} class="underline">
+                <PrismicLink field={slice.primary.within_link} class="py-[3px] underline">
                   {slice.primary.within_label}
                 </PrismicLink>
               </p>
