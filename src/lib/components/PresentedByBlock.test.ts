@@ -95,4 +95,27 @@ describe("PresentedByBlock", () => {
     // Blackstone has no link, so the only link on the block is worthe's.
     expect(getAllByRole("link")).toHaveLength(1);
   });
+
+  // The logo's box is its drawn size: the image keeps its own aspect and fits
+  // inside 160 by 63, and is never enlarged past its own pixels (the Tower's
+  // 140 by 36 logo stays 140 by 36). Checked on the width and height the img
+  // carries, which the browser draws at.
+  it.each([
+    [300, 300, 63, 63],
+    [200, 100, 126, 63],
+    [223, 58, 160, 42],
+    [283, 112, 159, 63],
+    [140, 36, 140, 36],
+    [160, 63, 160, 63],
+  ])("draws a %i by %i logo at %i by %i", (w, h, drawnW, drawnH) => {
+    const { getByRole } = render(PresentedByBlock, {
+      props: {
+        label: "presented by",
+        partners: [{ logo: logo(`logo-${w}x${h}`, w, h) }],
+      },
+    });
+    const img = getByRole("img", { name: `logo-${w}x${h}` }) as HTMLImageElement;
+    expect(img.getAttribute("width")).toBe(String(drawnW));
+    expect(img.getAttribute("height")).toBe(String(drawnH));
+  });
 });

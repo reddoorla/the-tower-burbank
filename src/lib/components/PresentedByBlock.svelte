@@ -21,6 +21,17 @@
 
   const visible = $derived(partners.filter((p) => isFilled.image(p.logo)));
 
+  // The size a logo is drawn at: its own pixels, scaled down to fit inside
+  // 160 by 63 and never scaled up. Given as width and height, the box is
+  // reserved before the lazy logo loads and keeps the logo's own aspect; a
+  // max-width or max-height on its own would squash it to the box.
+  const drawnSize = (logo: ImageField): { width?: number; height?: number } => {
+    const d = logo.dimensions;
+    if (!d?.width || !d?.height) return {};
+    const scale = Math.min(1, 160 / d.width, 63 / d.height);
+    return { width: Math.round(d.width * scale), height: Math.round(d.height * scale) };
+  };
+
   // A link with no address (a document link the page loader could not resolve)
   // has nothing to point at: the logo renders alone rather than in an <a href="">.
   const hasAddress = linkHasAddress;
@@ -41,10 +52,10 @@
      matching/spec/capture/pages/index.html:9): the label h4.text5 (500 15/26,
      margin:10px 0), then the logos laid inline and bottom-aligned, each in a
      cell with inline padding:10px 40px 0 0, wrapping when they do not fit. The
-     live logos are 140 and 160 wide (36 and 63 tall); here each is held to
-     160px wide and 63px tall. The image keeps its width and height attributes
-     (no `w-auto`/`h-auto`), so its box is reserved before the lazy logo loads:
-     a logo that loads late must not move the band, or a jump to `#contact`
+     live logos are 140 and 160 wide (36 and 63 tall); here each is fitted
+     inside 160 by 63 at its own aspect (drawnSize). The image carries that
+     width and height, so its box is reserved before the lazy logo loads: a
+     logo that loads late must not move the band, or a jump to `#contact`
      lands short. -->
 <div>
   {#if label}
@@ -67,6 +78,7 @@
             >
               <PrismicImage
                 field={partner.logo}
+                {...drawnSize(partner.logo)}
                 fallbackAlt=""
                 widths={cappedWidths(partner.logo)}
                 sizes="160px"
@@ -77,6 +89,7 @@
           {:else}
             <PrismicImage
               field={partner.logo}
+              {...drawnSize(partner.logo)}
               fallbackAlt=""
               widths={cappedWidths(partner.logo)}
               sizes="160px"
