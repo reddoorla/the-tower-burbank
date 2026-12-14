@@ -37,19 +37,25 @@
   };
 </script>
 
-<div class="flex flex-col gap-6">
+<!-- The live "presented by" block (#page-block-9-item-2-item-1,
+     matching/spec/capture/pages/index.html:9): the label h4.text5 (500 15/26,
+     margin:10px 0), then the logos laid inline and bottom-aligned, each in a
+     cell with inline padding:10px 40px 0 0, wrapping when they do not fit. The
+     live logos are 140 and 160 wide (36 and 63 tall); here each is held to
+     160px wide and 63px tall. -->
+<div>
   {#if label}
     <svelte:element
       this={`h${headingLevel}`}
-      class="text-left text-[15px] leading-[26px] font-medium tracking-[1.5px] text-primary uppercase"
+      class="my-[10px] text-left text-[15px] leading-[26px] font-medium tracking-[1.5px] text-primary uppercase"
     >
       {label}
     </svelte:element>
   {/if}
   {#if visible.length}
-    <ul class="flex flex-wrap items-center gap-x-10 gap-y-6">
+    <ul class="flex flex-wrap items-end">
       {#each visible as partner, i (i)}
-        <li>
+        <li class="pt-[10px] pr-[40px]">
           {#if hasAddress(partner.link)}
             <PrismicLink
               field={partner.link}
@@ -62,7 +68,7 @@
                 widths={cappedWidths(partner.logo)}
                 sizes="160px"
                 loading="lazy"
-                class="h-auto max-h-[63px] w-auto"
+                class="block h-auto max-h-[63px] w-auto max-w-[160px]"
               />
             </PrismicLink>
           {:else}
@@ -72,7 +78,7 @@
               widths={cappedWidths(partner.logo)}
               sizes="160px"
               loading="lazy"
-              class="h-auto max-h-[63px] w-auto"
+              class="block h-auto max-h-[63px] w-auto max-w-[160px]"
             />
           {/if}
         </li>

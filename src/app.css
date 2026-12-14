@@ -505,3 +505,46 @@ section[data-slice-type="amenity_grid"].band-rise-10
     );
   }
 }
+
+/* Live band 9 (#page-block-9) is likewise one band holding "a property
+   within" and the local-amenities rows, under
+   `linear-gradient(#fff 10%, rgba(175,173,168,.59) 100%)`
+   (matching/spec/capture/pages/index.html:9). Split as band 4 is: the first
+   slice is taken as the top 38% (measured 38.0% at 1440, 37.6% at 900) or
+   24.5% at phone width (24.5% at 390). */
+section[data-slice-type="property_within"].band-rise-soft:has(
+    + section[data-slice-type="media_rows"].band-rise-soft
+  ) {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) 40.8%,
+    color-mix(in srgb, var(--color-stone) 59%, transparent) 408.2%
+  );
+}
+section[data-slice-type="property_within"].band-rise-soft
+  + section[data-slice-type="media_rows"].band-rise-soft {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) -19.2%,
+    color-mix(in srgb, var(--color-stone) 59%, transparent) 100%
+  );
+}
+@media (min-width: 601px) {
+  section[data-slice-type="property_within"].band-rise-soft:has(
+      + section[data-slice-type="media_rows"].band-rise-soft
+    ) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) 26.3%,
+      color-mix(in srgb, var(--color-stone) 59%, transparent) 263.2%
+    );
+  }
+  section[data-slice-type="property_within"].band-rise-soft
+    + section[data-slice-type="media_rows"].band-rise-soft {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) -45.16%,
+      color-mix(in srgb, var(--color-stone) 59%, transparent) 100%
+    );
+  }
+}
