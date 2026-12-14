@@ -84,7 +84,11 @@
 </script>
 
 {#if slice.variation === "photo_pair"}
-  <!-- Two photos, one per half at desktop and stacked below 768px. Both sit
+  <!-- Two photos, one per half from 601px (the live grid-2 stacks at
+       max-width:600px, matching/spec/capture/pages/index.html:5). Below that
+       the live page shows only the left photo: its right photo stacks under
+       band 1, which paints over all but a ~20px strip, so here the right photo
+       is not drawn under 601px when there are two. Both sit
        above the fold, so both load eagerly; the first gets the high fetch
        priority. The right photo is kept inside its own 90vh band (the live
        page lets it spill 90px into the next band). An empty photo leaves no
@@ -96,15 +100,15 @@
       variation={slice.variation}
       id={p.anchor || undefined}
       sectionClass="overflow-hidden"
-      contentClass="flex flex-col md:flex-row"
+      contentClass="flex flex-col min-[601px]:flex-row"
     >
       {#if leftPhoto}
-        <div class="relative min-h-[90vh] w-full {bothPhotos ? 'md:w-1/2' : ''}">
+        <div class="relative min-h-[90vh] w-full {bothPhotos ? 'min-[601px]:w-1/2' : ''}">
           <PrismicImage
             field={p.image_left}
             fallbackAlt=""
             widths={cappedWidths(p.image_left)}
-            sizes={bothPhotos ? "(min-width: 768px) 50vw, 100vw" : "100vw"}
+            sizes={bothPhotos ? "(min-width: 601px) 50vw, 100vw" : "100vw"}
             loading="eager"
             fetchpriority="high"
             class="absolute inset-0 h-full w-full object-cover"
@@ -112,13 +116,19 @@
         </div>
       {/if}
       {#if rightPhoto}
-        <div class="relative min-h-[90vh] w-full {bothPhotos ? 'md:w-1/2' : ''}">
+        <!-- Beside the left photo the right one is hidden below 601px, so it is
+             lazy: a phone never downloads it. Alone, it is the band's only photo. -->
+        <div
+          class="relative min-h-[90vh] w-full {bothPhotos
+            ? 'hidden min-[601px]:block min-[601px]:w-1/2'
+            : ''}"
+        >
           <PrismicImage
             field={p.image_right}
             fallbackAlt=""
             widths={cappedWidths(p.image_right)}
-            sizes={bothPhotos ? "(min-width: 768px) 50vw, 100vw" : "100vw"}
-            loading="eager"
+            sizes={bothPhotos ? "(min-width: 601px) 50vw, 100vw" : "100vw"}
+            loading={bothPhotos ? "lazy" : "eager"}
             class="absolute inset-0 h-full w-full object-cover"
           />
         </div>

@@ -28,7 +28,7 @@ import { describe, it, expect } from "vitest";
 const AA_NORMAL_TEXT = 4.5;
 
 /** Tokens the template renders as text on a LIGHT ground. */
-const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black"] as const;
+const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "ink"] as const;
 /** The light grounds those land on. */
 const LIGHT_GROUNDS = ["background", "white"] as const;
 

@@ -59,6 +59,38 @@
         [data-slider-controls] {
           display: none !important;
         }
+        /* Site nav (Nav.svelte, site-config chrome). With scripting off the
+           hamburger cannot open the menu, so it is not drawn, and the links
+           stay in the bar. Below lg the logo takes the first row and the links
+           the row beneath it, inside the 100px bar. At lg and up the bar is
+           already one row and nothing here changes it. */
+        [data-nav-toggle] {
+          display: none !important;
+        }
+        [data-nav-links] {
+          display: flex !important;
+        }
+        @media (max-width: 1023px) {
+          [data-nav-bar] {
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
+          }
+          [data-nav-bar] > [data-nav-logo] {
+            padding-block: 0.125rem;
+          }
+          [data-nav-links] {
+            flex-basis: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+            column-gap: 0.75rem;
+            row-gap: 0;
+          }
+          [data-nav-links] a {
+            padding-block: 0.375rem;
+            font-size: 0.875rem;
+          }
+        }
       </style>
     </noscript>
     %sveltekit.head%

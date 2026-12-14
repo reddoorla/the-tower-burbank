@@ -43,12 +43,22 @@
   const showArrows = $derived(viewport.width >= 648);
 </script>
 
+<!-- Band 4b of the live page (#page-block-4-item-1,
+     matching/spec/capture/pages/index.html:9): the second half of band 4, so
+     the container carries only the band's bottom padding (120px; 80px at ≤700)
+     and its 4% sides at max 1280 (.blocks0container, pages/index.html:5).
+     Each slide is a grid-2 row from 601px whose halves share the row's height
+     (`cagridFlexHeight`): the photo at 3:2 (`padding-bottom:66.6667%`, cover) at
+     the top of its half, and a white panel with `padding:40px 8%`, the black
+     rule on its own 16px line and the copy (.text1, `padding:20px 8% 0 0`). The
+     live arrows overlay the slide; the controls here (Pause, Previous, Next) are
+     laid over the slide's foot for the same reason, so they add no height. -->
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass={ground === "none" ? "" : ground}
-  contentClass="w-full max-w-[1280px] px-4 md:px-[4%]"
+  contentClass="w-full max-w-[1280px] px-[4%] pb-[80px] min-[701px]:pb-[120px]"
 >
   {#if slides.length > 0}
     <Slider
@@ -60,43 +70,41 @@
       showDots={false}
       {showArrows}
       transitionClass="duration-500 ease-in-out"
+      navigationClass="absolute right-[4px] bottom-[4px]"
       dotClass="bg-dark group-hover:bg-primary group-active:bg-primary"
     >
       {#snippet children({ index })}
         {@const slide = slides[index]}
-        <!-- Two halves of a 1165px row (582px each from 1165 up); below that they
-             share the width, so the row never runs past the viewport. The row is
-             388px at least, and grows to hold its copy: a fixed height clips the
-             copy (and the rule above it) when the text runs longer. -->
-        <div class="flex flex-col md:mx-auto md:min-h-[388px] md:max-w-[1165px] md:flex-row">
-          <!-- The photo fills its half of the row. It is absolutely placed, so its
-               own aspect ratio does not set the row's height: the row is the
-               388px comp height, or taller when the copy is. -->
-          <div class="relative h-[239px] w-full md:h-auto md:w-1/2 md:min-w-0 md:self-stretch">
-            <PrismicImage
-              field={slide.image}
-              fallbackAlt=""
-              widths={cappedWidths(slide.image)}
-              sizes="(min-width: 768px) 582px, 100vw"
-              loading="lazy"
-              class="absolute inset-0 h-full w-full object-cover"
-            />
+        <div class="flex flex-col min-[601px]:flex-row">
+          <div class="w-full min-[601px]:w-1/2">
+            <div class="relative aspect-[3/2] w-full">
+              <PrismicImage
+                field={slide.image}
+                fallbackAlt=""
+                widths={cappedWidths(slide.image)}
+                sizes="(min-width: 601px) 582px, 100vw"
+                loading="lazy"
+                class="absolute inset-0 h-full w-full object-cover"
+              />
+            </div>
           </div>
-          <div
-            class="flex flex-col justify-center bg-white px-[29px] py-10 md:w-1/2 md:min-w-0 md:px-[46px] md:py-0"
-          >
-            <img
-              src="/rules/line-black.png"
-              alt=""
-              aria-hidden="true"
-              width="137"
-              height="26"
-              class="mb-6 h-auto w-[50px]"
-            />
-            <div
-              class="text-[18px] leading-[30px] font-light text-primary md:text-[20px] md:leading-[36px]"
-            >
-              <RichTextBody field={slide.body} />
+          <div class="w-full bg-white min-[601px]:w-1/2">
+            <div class="px-[8%] py-[40px]">
+              <div class="text-[16px] leading-[normal]">
+                <img
+                  src="/rules/line-black.png"
+                  alt=""
+                  aria-hidden="true"
+                  width="137"
+                  height="26"
+                  class="inline-block h-auto w-[50px] align-middle"
+                />
+              </div>
+              <div
+                class="pt-[20px] pr-[8%] text-[18px] leading-[30px] font-light text-primary min-[701px]:text-[20px] min-[701px]:leading-[36px]"
+              >
+                <RichTextBody field={slide.body} />
+              </div>
             </div>
           </div>
         </div>

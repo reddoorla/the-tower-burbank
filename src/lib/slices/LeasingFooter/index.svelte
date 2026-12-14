@@ -84,130 +84,142 @@
   const withinLinked = $derived(linkHasAddress(slice.primary.within_link));
 </script>
 
-<!-- The leasing-team footer. The site layout already owns the <footer>
-     landmark, so this is a labelled <section>, with each contact an <address>. -->
+<!-- The leasing-team footer: the live page's own footer (#footer0,
+     matching/spec/capture/pages/index.html:18). The site layout already owns
+     the <footer> landmark, so this is a labelled <section>, with each contact
+     an <address>.
+     .footer0{padding:50px 4%} and a 1280px row (pages/index.html:5); the
+     first row sits 16px lower again, the line strut of .footer0ul:before
+     (inline-block, vertical-align:middle), so 66px under the top. Two grid-2
+     halves from 601px (pages/index.html:5): the logo (150px) with padding
+     0 0 50px; then the rows, each .footer0ullia (300 16px, letter-spacing
+     .5px, padding:4px 10px), 27px apart: the team label, a 40px rule in a
+     row with padding:10px, each contact's lines, a blank row between
+     contacts, a 100px spacer (padding:50px), and the "A Property Within"
+     row. Live, a logo row follows it (the dead TBP-Outline-Web.png, 30px of
+     nothing) and the footer's 50px padding: 94px in all, of which the
+     site's Privacy Policy line takes the last 37 (app.css). -->
 <section
   aria-label={slice.primary.team_label?.trim() || "Leasing team"}
   id={slice.primary.anchor || undefined}
   data-slice-type={slice.slice_type}
   data-slice-variation={slice.variation}
-  class="mx-auto w-full max-w-[1280px] px-4 py-[50px] md:px-[4%]"
+  class="w-full px-[4%] pt-[66px] pb-[94px]"
 >
-  <div class="flex flex-col gap-12 md:flex-row md:justify-between md:gap-16">
+  <div class="mx-auto w-full max-w-[1280px] min-[601px]:flex min-[601px]:items-start">
     {#if hasLogo}
-      <div class="shrink-0">
-        <PrismicImage
-          field={slice.primary.logo}
-          fallbackAlt=""
-          widths={cappedWidths(slice.primary.logo)}
-          sizes="150px"
-          loading="lazy"
-          class="h-auto w-[150px]"
-        />
+      <div class="pb-[18px] min-[601px]:w-1/2 min-[601px]:pb-0">
+        <div class="pt-[2px] pb-[50px]">
+          <PrismicImage
+            field={slice.primary.logo}
+            fallbackAlt=""
+            widths={cappedWidths(slice.primary.logo)}
+            sizes="150px"
+            loading="lazy"
+            class="block h-auto w-[150px]"
+          />
+        </div>
       </div>
     {/if}
 
-    <div class="flex w-full flex-col md:w-[640px]">
+    <div
+      class="flex w-full flex-col text-[16px] leading-[normal] font-light tracking-[0.5px] min-[601px]:w-1/2"
+    >
       {#if slice.primary.team_label}
-        <p class="text-[16px] leading-[27px] font-light tracking-[0.5px] text-primary">
+        <p class="px-[10px] py-[4px] text-primary">
           {slice.primary.team_label}
         </p>
       {/if}
 
-      <img
-        src="/rules/line-black.png"
-        alt=""
-        aria-hidden="true"
-        width="137"
-        height="26"
-        class="my-4 block h-auto w-[50px]"
-      />
+      <div class="p-[10px] leading-[normal]">
+        <img
+          src="/rules/line-black.png"
+          alt=""
+          aria-hidden="true"
+          width="137"
+          height="26"
+          class="inline-block h-auto w-[40px] align-middle"
+        />
+      </div>
 
-      <div class="flex flex-col gap-8">
+      <div class="flex flex-col gap-[27px]">
         {#each contacts as contact, i (i)}
-          <address class="text-[16px] leading-[27px] font-light tracking-[0.5px] not-italic">
+          <address class="not-italic">
             {#if contact.name}
-              <p class="text-primary">{contact.name}</p>
+              <p class="px-[10px] py-[4px] text-primary">{contact.name}</p>
             {/if}
             {#if shownPhone(contact)}
               {@const dial = telHref(contact.phone_href ?? "")}
               {#if dial}
-                <p>
-                  <a
-                    class="inline-flex min-h-[24px] items-center text-secondary underline"
-                    href={dial}
-                  >
+                <p class="px-[10px] py-[4px]">
+                  <a class="py-[3px] text-secondary underline" href={dial}>
                     {shownPhone(contact)}
                   </a>
                 </p>
               {:else}
-                <p class="text-secondary">{shownPhone(contact)}</p>
+                <p class="px-[10px] py-[4px] text-secondary">{shownPhone(contact)}</p>
               {/if}
             {/if}
             {#if plainEmail(contact.email ?? "")}
-              <p>
-                <a
-                  class="inline-flex min-h-[24px] items-center text-secondary underline"
-                  href={mailHref(contact.email ?? "")}
-                >
+              <p class="px-[10px] py-[4px]">
+                <a class="py-[3px] text-secondary underline" href={mailHref(contact.email ?? "")}>
                   {plainEmail(contact.email ?? "")}
                 </a>
               </p>
             {/if}
             {#if contact.license}
-              <p class="text-primary">{contact.license}</p>
+              <p class="px-[10px] py-[4px] text-primary">{contact.license}</p>
             {/if}
           </address>
         {/each}
       </div>
 
       {#if slice.primary.within_label || hasWithin}
-        <div class="mt-[100px] flex flex-col gap-4">
+        <div class="pt-[100px]">
           {#if slice.primary.within_label}
             {#if withinLinked && !hasWithin}
               <!-- With no logo, the label is the portfolio link itself. -->
-              <p class="text-[16px] leading-[27px] font-light tracking-[0.5px] text-primary">
-                <PrismicLink
-                  field={slice.primary.within_link}
-                  class="inline-flex min-h-[24px] items-center underline"
-                >
+              <p class="px-[10px] py-[4px] text-primary">
+                <PrismicLink field={slice.primary.within_link} class="py-[3px] underline">
                   {slice.primary.within_label}
                 </PrismicLink>
               </p>
             {:else}
-              <p class="text-[16px] leading-[27px] font-light tracking-[0.5px] text-primary">
+              <p class="px-[10px] py-[4px] text-primary">
                 {slice.primary.within_label}
               </p>
             {/if}
           {/if}
           {#if hasWithin}
-            {#if withinLinked}
-              <PrismicLink
-                field={slice.primary.within_link}
-                class="inline-flex min-h-[24px] items-center"
-                aria-label={slice.primary.within_logo.alt
-                  ? undefined
-                  : linkName(slice.primary.within_link)}
-              >
+            <div class="px-[10px] py-[4px]">
+              {#if withinLinked}
+                <PrismicLink
+                  field={slice.primary.within_link}
+                  class="inline-block"
+                  aria-label={slice.primary.within_logo.alt
+                    ? undefined
+                    : linkName(slice.primary.within_link)}
+                >
+                  <PrismicImage
+                    field={slice.primary.within_logo}
+                    fallbackAlt=""
+                    widths={cappedWidths(slice.primary.within_logo)}
+                    sizes="300px"
+                    loading="lazy"
+                    class="block h-auto w-[300px] max-w-full"
+                  />
+                </PrismicLink>
+              {:else}
                 <PrismicImage
                   field={slice.primary.within_logo}
                   fallbackAlt=""
                   widths={cappedWidths(slice.primary.within_logo)}
                   sizes="300px"
                   loading="lazy"
-                  class="h-auto w-[300px] max-w-full"
+                  class="block h-auto w-[300px] max-w-full"
                 />
-              </PrismicLink>
-            {:else}
-              <PrismicImage
-                field={slice.primary.within_logo}
-                fallbackAlt=""
-                widths={cappedWidths(slice.primary.within_logo)}
-                sizes="300px"
-                loading="lazy"
-                class="h-auto w-[300px] max-w-full"
-              />
-            {/if}
+              {/if}
+            </div>
           {/if}
         </div>
       {/if}

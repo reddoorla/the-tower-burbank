@@ -179,14 +179,16 @@ describe("VideoHero default variation", () => {
 });
 
 describe("VideoHero photo_pair variation", () => {
-  it("renders two photos with their Prismic alt text, both eager", () => {
+  it("renders two photos with their Prismic alt text; the left is eager, the right lazy", () => {
     const { container } = render(VideoHero, { props: { slice: mockFor("photo_pair") } });
     const imgs = container.querySelectorAll("img");
     expect(imgs).toHaveLength(2);
     expect(imgs[0].getAttribute("alt")).toBe("Corner of The Tower with its rooftop sign");
     expect(imgs[1].getAttribute("alt")).toBe("The Tower seen from the street");
+    // The right photo is hidden below 601px beside the left one: lazy, so a phone
+    // never downloads it (the scaffold spec proves the fetch at 390px).
     expect(imgs[0].getAttribute("loading")).toBe("eager");
-    expect(imgs[1].getAttribute("loading")).toBe("eager");
+    expect(imgs[1].getAttribute("loading")).toBe("lazy");
   });
 
   it("renders only the filled photo when the other is empty", () => {

@@ -10,10 +10,10 @@ import { expect, test } from "@playwright/test";
 // /dev/* is a 404 on a plain production build; the fixture page needs
 // VITE_REDDOOR_GATE_FIXTURES=1 at build time (src/routes/dev/+layout.server.ts).
 const WIDTHS = [320, 390, 768, 834, 1024, 1163, 1440];
-const GUTTER_WIDTHS = [320, 390, 768, 834, 1024, 1163];
+const GUTTER_WIDTHS = [320, 390, 701, 768, 800, 834, 896, 900, 990, 1024, 1163];
 // Widths where a band's own fixed sizes meet its column (AmenityGrid's statement
 // overran its half-width column from 768 to about 1000; see docs/design.md R10).
-const COLUMN_WIDTHS = [320, 390, 768, 800, 896, 1000, 1024, 1163];
+const COLUMN_WIDTHS = [320, 390, 701, 768, 800, 834, 896, 900, 990, 1000, 1024, 1163];
 // The gallery's photo and panel sit in the same column as MediaRows, so they
 // carry the same side gutter from tablet up to the content edge.
 const GALLERY_WIDTHS = [768, 1024, 1200, 1440];
@@ -325,18 +325,17 @@ for (const width of [768, 1024, 1440]) {
   });
 }
 
-// A band that sits on the content edge starts its text and its figures at the
-// same x as the other bands on the page.
-// A band's content box is centred at max-width 1280px, and its side padding is
-// 4% of the section it sits in (a percentage pads against its containing block),
-// so the edge is the centring offset plus 4% of the body's width.
-const contentEdge = (bodyWidth: number) => {
-  const cw = Math.min(bodyWidth, 1280);
-  return (bodyWidth - cw) / 2 + 0.04 * bodyWidth;
-};
+// The stats band is two halves: the text half is inset 12% of its own width
+// (the live picture's padding). The figures sit in the right half, inset 4%.
+// The illustration is the picture itself, drawn full width to the band's edge.
+// Both were redesigned from the earlier 4%-edge layout; these checks pin the
+// current design (the scaffold tier may go stale once a human changes it).
+// The stats row is full width (it is not held to the 1280px column), so its
+// text edge is 12% of half the viewport, measured from the body's left.
+const statsTextEdge = (bodyWidth: number) => 0.12 * (bodyWidth / 2);
 
 for (const width of [768, 1024, 1280, 1440]) {
-  test(`the stats band starts on the content edge at ${width}px`, async ({ page }) => {
+  test(`the stats text starts 12% into its left half at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
@@ -345,15 +344,15 @@ for (const width of [768, 1024, 1280, 1440]) {
       const section = document.querySelector<HTMLElement>("section[data-slice-type=stats]");
       if (!section) return null;
       const body = document.body.getBoundingClientRect();
-      const boxes = Array.from(section.querySelectorAll<HTMLElement>("h2, p, img")).filter(
+      const boxes = Array.from(section.querySelectorAll<HTMLElement>("h2, p")).filter(
         (e) => !e.closest("[aria-hidden='true']") && e.getBoundingClientRect().width > 1,
       );
       return Math.min(...boxes.map((e) => e.getBoundingClientRect().left)) - body.left;
     });
     const edge = await page.evaluate(() => document.body.getBoundingClientRect().width);
-    console.log(`[${width}px] stats left ${left} content edge ${contentEdge(edge)}`);
+    console.log(`[${width}px] stats left ${left} text edge ${statsTextEdge(edge)}`);
     expect(left).not.toBeNull();
-    expect(Math.abs(left! - contentEdge(edge))).toBeLessThanOrEqual(1);
+    expect(Math.abs(left! - statsTextEdge(edge))).toBeLessThanOrEqual(1);
   });
 }
 
@@ -363,19 +362,131 @@ for (const width of [1016, 1024, 1056]) {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
 
+    // The figures' own box (inset 4% in the right half) keeps at least 16px to the edge.
     const gap = await page.evaluate(() => {
-      const section = document.querySelector<HTMLElement>("section[data-slice-type=stats]");
-      if (!section) return null;
+      const dl = document.querySelector<HTMLElement>("section[data-slice-type=stats] dl");
+      if (!dl) return null;
       const body = document.body.getBoundingClientRect();
-      const boxes = Array.from(section.querySelectorAll<HTMLElement>("h2, p, dd, dt, img")).filter(
-        (e) => !e.closest("[aria-hidden='true']") && e.getBoundingClientRect().width > 1,
-      );
-      return body.right - Math.max(...boxes.map((e) => e.getBoundingClientRect().right));
+      return body.right - dl.getBoundingClientRect().right;
     });
-    const bodyWidth = await page.evaluate(() => document.body.getBoundingClientRect().width);
-    console.log(`[${width}px] stats right gap ${gap} content edge ${contentEdge(bodyWidth)}`);
+    console.log(`[${width}px] stats figures right gap ${gap}`);
     expect(gap).not.toBeNull();
     expect(gap!).toBeGreaterThanOrEqual(16);
-    expect(Math.abs(gap! - contentEdge(bodyWidth))).toBeLessThanOrEqual(1);
   });
 }
+
+// Stats figures are text, so they grow with browser zoom (WCAG 1.4.4): their
+// size has a rem floor, so a zoomed window (a smaller CSS viewport) enlarges
+// them rather than shrinking them with the box.
+for (const width of [390, 768]) {
+  test(`the stats figures have a rem floor on their size at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
+
+    const size = await page.evaluate(() => {
+      const dl = document.querySelector<HTMLElement>("section[data-slice-type=stats] dl");
+      return dl ? parseFloat(getComputedStyle(dl).fontSize) : null;
+    });
+    console.log(`[${width}px] stats figure font size ${size}`);
+    expect(size).not.toBeNull();
+    expect(size!).toBeGreaterThanOrEqual(12);
+  });
+}
+
+// Tap targets: a link inside a sentence keeps a 24px tall hit area, even though
+// the sentence's line is shorter.
+for (const width of [390, 1440]) {
+  test(`footer and map links keep a 24px hit height at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
+
+    const short = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "section[data-slice-type=leasing_footer] a[href^='tel:'], section[data-slice-type=leasing_footer] a[href^='mailto:'], section[data-slice-type=leasing_footer] a.underline, section[data-slice-type=burbank_map] a",
+        ),
+      )
+        .filter((a) => a.getBoundingClientRect().width > 1 && a.textContent?.trim())
+        .map((a) => ({
+          text: a.textContent!.trim().slice(0, 30),
+          h: Math.round(a.getBoundingClientRect().height * 10) / 10,
+        }))
+        .filter((a) => a.h < 24),
+    );
+    console.log(`[${width}px] links under 24px tall: ${JSON.stringify(short)}`);
+    expect(short).toEqual([]);
+  });
+}
+
+// The right photo of a side-by-side hero is hidden below 601px. A hidden photo
+// that loads is a download a phone never sees, so beside the left photo it is
+// lazy: below 601px it is hidden and never fetched; at 1280px it is on screen. The network
+// proof is in the browser log of the `/` page (LEDGER), not here: the fixture's
+// photos all share one pixel file, so a request cannot be told apart by URL.
+for (const [width, shown] of [
+  [390, false],
+  [1280, true],
+] as const) {
+  test(`the right hero photo is ${shown ? "shown" : "hidden and lazy"} at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
+
+    // The side-by-side hero is the video_hero section with two photos. On this
+    // fixture page it sits below the fold, so it is scrolled into view.
+    await page.evaluate(() => {
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>("section[data-slice-type=video_hero]"),
+      );
+      sections.find((s) => s.querySelectorAll("img").length >= 2)?.scrollIntoView();
+    });
+
+    const state = await page.evaluate(() => {
+      const sections = Array.from(
+        document.querySelectorAll<HTMLElement>("section[data-slice-type=video_hero]"),
+      );
+      const pair = sections.find((s) => s.querySelectorAll("img").length >= 2);
+      const right = pair?.querySelectorAll<HTMLImageElement>("img")[1];
+      if (!right) return null;
+      return {
+        lazy: right.loading === "lazy",
+        hidden: getComputedStyle(right.parentElement!).display === "none",
+      };
+    });
+    console.log(`[${width}px] right hero photo ${JSON.stringify(state)}`);
+    expect(state).not.toBeNull();
+    expect(state!.hidden).toBe(!shown);
+    // Lazy beside the left photo at every width: on screen it loads when it is seen.
+    expect(state!.lazy).toBe(true);
+  });
+}
+
+// A partner logo is lazy, so it has no size until it loads unless its box is
+// reserved: a logo that loads late would push the band (and every anchor below
+// it) down. Each logo draws a box before it loads.
+test("presented-by logos hold their box before they load at 390px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 20_000 });
+
+  const boxes = await page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>(
+        "section[data-slice-type=presented_by] li img, section[data-slice-type=property_within] li img",
+      ),
+    ).map((img) => {
+      const r = img.getBoundingClientRect();
+      return { w: Math.round(r.width), h: Math.round(r.height) };
+    }),
+  );
+  console.log(`[390px] presented-by logo boxes ${JSON.stringify(boxes)}`);
+  expect(boxes.length).toBeGreaterThan(0);
+  for (const b of boxes) {
+    expect(b.w).toBeGreaterThan(0);
+    expect(b.h).toBeGreaterThan(0);
+  }
+});

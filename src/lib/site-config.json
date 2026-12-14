@@ -1,9 +1,31 @@
 {
   "nav": {
-    "logo": { "url": "/brand/the-tower-logo.png", "maxWidth": "200px" },
-    "items": []
+    "logo": {
+      "url": "/brand/the-tower-logo.png",
+      "maxWidth": "200px"
+    },
+    "items": [
+      {
+        "label": "Vision",
+        "href": "/#vision"
+      },
+      {
+        "label": "Amenities",
+        "href": "/#amenities"
+      },
+      {
+        "label": "Burbank",
+        "href": "/#burbank"
+      },
+      {
+        "label": "Contact Us",
+        "href": "/#contact"
+      }
+    ]
   },
-  "footer": { "socials": [] },
+  "footer": {
+    "socials": []
+  },
   "privacy": {
     "legalName": "Reddoor Creative",
     "contactEmail": "info@reddoorla.com",

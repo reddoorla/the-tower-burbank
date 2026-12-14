@@ -282,6 +282,47 @@ describe("Nav — navLinks (per-route override) mode", () => {
   });
 });
 
+// Choosing a menu link to an in-page section closes the menu and hands focus
+// to that section, so the next Tab continues inside it. Only Escape and Close
+// send focus back to the trigger.
+describe("Nav — a chosen hash link hands focus to its section", () => {
+  let section: HTMLElement;
+  beforeEach(() => {
+    section = document.createElement("section");
+    section.id = "services";
+    document.body.appendChild(section);
+  });
+  afterEach(() => section.remove());
+
+  it("closes the menu and focuses the target section, not the Open menu trigger", async () => {
+    const { getByLabelText, getByRole, queryByRole } = render(Nav, { items });
+    await fireEvent.click(getByLabelText("Open menu"));
+    await frame();
+
+    const link = getByRole("dialog").querySelector('a[href="#services"]') as HTMLElement;
+    await fireEvent.click(link);
+    expect(queryByRole("dialog")).toBeNull();
+
+    await frame();
+    await frame();
+    expect(document.activeElement).toBe(section);
+    expect(document.activeElement).not.toBe(getByLabelText("Open menu"));
+  });
+
+  it("falls back to the Open menu trigger when the hash has no target on this page", async () => {
+    const { getByLabelText, getByRole } = render(Nav, {
+      items: [{ label: "Missing", href: "#nowhere" }],
+    });
+    await fireEvent.click(getByLabelText("Open menu"));
+    await frame();
+
+    await fireEvent.click(getByRole("dialog").querySelector("a") as HTMLElement);
+    await frame();
+    await frame();
+    expect(document.activeElement).toBe(getByLabelText("Open menu"));
+  });
+});
+
 // The trigger unmounts while the menu is open and the overlay renders its own
 // Close in the same slot, so no single element can carry a flipping
 // aria-expanded. Both buttons carry the pair instead, pointing at the dialog's

@@ -26,31 +26,36 @@
   let hasQuote = $derived(!!p.quote?.trim());
 </script>
 
-<!-- The quote is a blockquote, centred in 920px. The vertical padding gives
-     the band its height at desktop: the quote, the rule and 229px each side.
-     A blank quote renders no band at all. -->
+<!-- Band 8 of the live page (#page-block-8, matching/spec/capture/pages/index.html:9):
+     the container's inline max-width:920px and padding:200px 4% (of the band,
+     at every width: the inline style outranks .blocks2container's own
+     padding, pages/index.html:5), the quote h2.text6 (300 44/60, 36/60 at
+     ≤700, letter-spacing 1px, margin:10px 0) and the white rule on its own
+     16px line. A blank quote renders no band at all. -->
 {#if hasQuote}
   <ContentBand
     sliceType={slice.slice_type}
     variation={slice.variation}
     id={p.anchor || undefined}
     {sectionClass}
-    contentClass="px-4 py-[229px] text-center"
+    contentClass="max-w-[920px] px-[4%] py-[200px] text-center"
   >
-    <blockquote class="mx-auto max-w-[920px]" data-ground={ground}>
+    <blockquote data-ground={ground}>
       <p
-        class="font-light text-[36px] leading-[60px] tracking-[1px] wrap-anywhere md:text-[44px] md:leading-[60px]"
+        class="my-[10px] text-[36px] leading-[60px] font-light tracking-[1px] wrap-anywhere min-[701px]:text-[44px]"
       >
         {p.quote}
       </p>
-      <img
-        src="/rules/line-white.png"
-        alt=""
-        aria-hidden="true"
-        width="50"
-        height="11"
-        class="mx-auto mt-[30px] block h-[11px] w-[50px]"
-      />
+      <div class="text-[16px] leading-[normal]">
+        <img
+          src="/rules/line-white.png"
+          alt=""
+          aria-hidden="true"
+          width="50"
+          height="11"
+          class="inline-block h-[11px] w-[50px] align-middle"
+        />
+      </div>
     </blockquote>
   </ContentBand>
 {/if}

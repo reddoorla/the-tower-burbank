@@ -270,6 +270,11 @@ main > section.hero-band:first-child {
   font-style: normal;
   font-weight: 300 600;
   font-display: swap;
+  /* The hinted build Google serves Chromium for the live page
+     (fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2,
+     with fpgm/prep/cvt/cvar), not the unhinted one the capture saved: Chromium
+     rounds the hinted advances, so 24px 300 "Fly, surf, ski, all within an
+     hour" is 346px live and was 352px here, and lines wrapped a word early. */
   src: url("/fonts/montserrat-latin.woff2") format("woff2");
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -320,12 +325,20 @@ main > section.hero-band:first-child {
 @layer base {
   html {
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
+    /* No reserved gutter: the Blux page this site matches reads the full
+       viewport (body clientWidth 1440 at 1440, matching/spec-sections/_chrome.md),
+       and a reserved 15px shrank every band and moved line wraps. A page that
+       scrolls still draws its scrollbar where the platform has one. */
+    scrollbar-gutter: auto;
     /* The header is fixed at 100px: anchor jumps land below it, not under it. */
     scroll-padding-top: 100px;
   }
 
   body {
+    /* As the live page's body (matching/spec/capture/pages/index.html:5,
+       body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}). */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     font-family: var(--font-body);
     font-weight: 300;
     color: var(--color-primary);
@@ -454,4 +467,111 @@ main > section.hero-band:first-child {
     will-change: transform;
     filter: blur(0.5px);
   }
+}
+
+/* Live band 4 (#page-block-4, matching/spec/capture/pages/index.html:9) is one
+   Blux band holding both the amenity grid and the gallery, under one ground:
+   `linear-gradient(#fff 10%, #afada8 100%)` across both. Here they are two
+   slices, so when an amenity grid on band-rise-10 is followed directly by a
+   gallery on band-rise-10, the one gradient is split between them: the grid
+   is taken as the top 60% of the band (the live split is 57.9% at 1440 and
+   62.3% at 900 and 834) or 66% at phone width (65.7% at 390), and each half's
+   stops are that band's stops in its own box, so the colour is continuous at
+   the seam. */
+section[data-slice-type="amenity_grid"].band-rise-10:has(
+    + section[data-slice-type="gallery_slider"].band-rise-10
+  ) {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) 15.15%,
+    var(--color-stone) 151.5%
+  );
+}
+section[data-slice-type="amenity_grid"].band-rise-10
+  + section[data-slice-type="gallery_slider"].band-rise-10 {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) -164.7%,
+    var(--color-stone) 100%
+  );
+}
+@media (min-width: 601px) {
+  section[data-slice-type="amenity_grid"].band-rise-10:has(
+      + section[data-slice-type="gallery_slider"].band-rise-10
+    ) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) 16.67%,
+      var(--color-stone) 166.67%
+    );
+  }
+  section[data-slice-type="amenity_grid"].band-rise-10
+    + section[data-slice-type="gallery_slider"].band-rise-10 {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) -125%,
+      var(--color-stone) 100%
+    );
+  }
+}
+
+/* Live band 9 (#page-block-9) is likewise one band holding "a property
+   within" and the local-amenities rows, under
+   `linear-gradient(#fff 10%, rgba(175,173,168,.59) 100%)`
+   (matching/spec/capture/pages/index.html:9). Split as band 4 is: the first
+   slice is taken as the top 38% (measured 38.0% at 1440, 37.6% at 900) or
+   24.5% at phone width (24.5% at 390). */
+section[data-slice-type="property_within"].band-rise-soft:has(
+    + section[data-slice-type="media_rows"].band-rise-soft
+  ) {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) 40.8%,
+    color-mix(in srgb, var(--color-stone) 59%, transparent) 408.2%
+  );
+}
+section[data-slice-type="property_within"].band-rise-soft
+  + section[data-slice-type="media_rows"].band-rise-soft {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) -19.2%,
+    color-mix(in srgb, var(--color-stone) 59%, transparent) 100%
+  );
+}
+@media (min-width: 601px) {
+  section[data-slice-type="property_within"].band-rise-soft:has(
+      + section[data-slice-type="media_rows"].band-rise-soft
+    ) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) 26.3%,
+      color-mix(in srgb, var(--color-stone) 59%, transparent) 263.2%
+    );
+  }
+  section[data-slice-type="property_within"].band-rise-soft
+    + section[data-slice-type="media_rows"].band-rise-soft {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) -45.16%,
+      color-mix(in srgb, var(--color-stone) 59%, transparent) 100%
+    );
+  }
+}
+
+/* The leasing footer is the live page's own footer (#footer0), and it ends in
+   94px of space: a 30px row for its dead TBP-Outline-Web.png logo and the
+   footer's 50px padding, with a 14px line residue. On a page that ends in it,
+   the site footer's Privacy Policy line is set into the last 37px of that
+   space (24px tall, 13px under it), not as a 144px block under the page, so
+   the page keeps the live footer's height. */
+main:has(> section[data-slice-type="leasing_footer"]:last-child)
+  > section[data-slice-type="leasing_footer"] {
+  padding-bottom: 57px;
+}
+main:has(> section[data-slice-type="leasing_footer"]:last-child) + footer {
+  padding-top: 0;
+  padding-bottom: 13px;
+}
+main:has(> section[data-slice-type="leasing_footer"]:last-child) + footer > p {
+  margin-top: 0;
 }

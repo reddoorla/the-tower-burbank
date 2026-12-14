@@ -3,6 +3,7 @@
   "cand": "http://localhost:5173",
   "matrix": [
     1440,
+    900,
     834,
     390
   ],
@@ -17,9 +18,23 @@
     "home": {
       "uid": "home",
       "ref": "/",
-      "cand": "/dev/match/home",
+      "cand": "/",
       "published": "/",
-      "anchors": [],
+      "anchors": [
+        "Stand above the rest",
+        "The Tower is an iconic asset",
+        "Creative.",
+        "Renew and recover",
+        "bold",
+        "A One-of-a-Kind Opportunity",
+        "Be part of the community",
+        "a property within",
+        "local amenities",
+        "EVERYTHING WITHIN REACH",
+        "The Pointe",
+        "COME BE A PART OF IT.",
+        "Todd Doney"
+      ],
       "spec": "home",
       "group": "nav"
     }

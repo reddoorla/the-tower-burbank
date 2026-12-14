@@ -44,43 +44,58 @@
   );
 </script>
 
-<!-- "A Property Within": a centred eyebrow and outlined logo over a video
-     with visible controls (never autoplay), then the copy beside the
-     "presented by" partners. Phone stacks the two columns. -->
+<!-- Band 9a of the live page (#page-block-9 items 0-2,
+     matching/spec/capture/pages/index.html:9). Band 9 is one Blux band holding
+     this slice and the local-amenities rows after it: .blocks0container
+     padding:120px 4% (80px 4% at ≤700) at max 1280 (pages/index.html:5), so
+     this slice draws the top padding and the rows the bottom.
+     #page-block-9-item-0 (inline padding:0 0 80px): the eyebrow h4.text11,
+     centred, inline padding:0 0 30px; the outlined logo in a 700px box (ratio
+     6.1245%); the rule in a row with inline padding:40px 0 0, on its own 16px
+     line. Then the film, full width at 16:9 (padding-bottom:56.25%), with
+     controls (never autoplay). #page-block-9-item-2 (inline padding:20px 0 0)
+     is a grid-2 row from 601px (pages/index.html:5): the copy .text1 with
+     .pd_0px-10pc-40px-0, beside the "presented by" block. -->
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass="band-rise-soft text-primary"
-  contentClass="w-full max-w-[1280px] px-4 py-16 md:px-[4%]"
+  contentClass="w-full max-w-[1280px] px-[4%] pt-[80px] min-[701px]:pt-[120px]"
 >
-  {#if slice.primary.eyebrow}
-    <h2
-      class="text-center font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
-    >
-      {slice.primary.eyebrow}
-    </h2>
-  {/if}
+  <div class="pb-[80px] text-center">
+    {#if slice.primary.eyebrow}
+      <h2
+        class="pb-[30px] font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] uppercase"
+      >
+        {slice.primary.eyebrow}
+      </h2>
+    {/if}
 
-  {#if hasLogo}
-    <PrismicImage
-      field={slice.primary.logo}
-      fallbackAlt=""
-      widths={cappedWidths(slice.primary.logo)}
-      sizes="(min-width: 768px) 700px, calc(100vw - 2rem)"
-      loading="lazy"
-      class="mx-auto mt-6 h-auto w-full max-w-[700px]"
-    />
-  {/if}
+    {#if hasLogo}
+      <div class="mx-auto mt-px aspect-[100/6.1245] w-full max-w-[700px]">
+        <PrismicImage
+          field={slice.primary.logo}
+          fallbackAlt=""
+          widths={cappedWidths(slice.primary.logo)}
+          sizes="(min-width: 760px) 700px, 92vw"
+          loading="lazy"
+          class="h-full w-full object-contain"
+        />
+      </div>
+    {/if}
 
-  <img
-    src="/rules/line-black.png"
-    alt=""
-    aria-hidden="true"
-    width="137"
-    height="26"
-    class="mx-auto my-8 block h-auto w-[50px]"
-  />
+    <div class="pt-[40px] text-[16px] leading-[normal]">
+      <img
+        src="/rules/line-black.png"
+        alt=""
+        aria-hidden="true"
+        width="137"
+        height="26"
+        class="inline-block h-auto w-[50px] align-middle"
+      />
+    </div>
+  </div>
 
   {#if videoUrl}
     <!-- No autoplay, no loop, not muted: a visitor starts it. crossorigin lets the
@@ -90,7 +105,7 @@
          handoff list, so a film with no captions file simply has no track. -->
     <!-- svelte-ignore a11y_media_has_caption -->
     <video
-      class="aspect-video w-full"
+      class="block aspect-video w-full"
       src={videoUrl}
       poster={hasPoster ? slice.primary.poster?.url : undefined}
       controls
@@ -106,15 +121,19 @@
     </video>
   {/if}
 
-  <div class="mt-12 grid gap-10 md:grid-cols-2 md:gap-16">
-    <div
-      class="richtext-block text-[18px] leading-[30px] font-light md:text-[20px] md:leading-[36px]"
-    >
-      <RichTextBody field={slice.primary.body} />
+  <div class="pt-[20px] min-[601px]:flex min-[601px]:items-start">
+    <div class="min-[601px]:w-1/2">
+      <div
+        class="pr-[10%] pb-[40px] text-[18px] leading-[30px] font-light min-[701px]:text-[20px] min-[701px]:leading-[36px]"
+      >
+        <RichTextBody field={slice.primary.body} />
+      </div>
     </div>
-    <PresentedByBlock
-      label={slice.primary.presented_label ?? ""}
-      partners={slice.primary.partners ?? []}
-    />
+    <div class="min-[601px]:w-1/2">
+      <PresentedByBlock
+        label={slice.primary.presented_label ?? ""}
+        partners={slice.primary.partners ?? []}
+      />
+    </div>
   </div>
 </ContentBand>
