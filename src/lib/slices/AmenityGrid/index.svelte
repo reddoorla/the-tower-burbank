@@ -55,7 +55,7 @@
     <div class="min-w-0 min-[601px]:w-1/2">
       {#if hasStatement}
         <h2
-          class="my-[4px] pt-[20px] text-[40px] leading-[60px] font-light tracking-[1.5px] text-primary uppercase min-[701px]:text-[70px] min-[701px]:leading-[100px]"
+          class="wrap-anywhere my-[4px] pt-[20px] text-[40px] leading-[60px] font-light tracking-[1.5px] text-primary uppercase min-[701px]:text-[min(70px,calc((46vw_-_16px)/6.6))] min-[701px]:leading-[min(100px,calc((46vw_-_16px)/4.7))]"
         >
           {#each statementLines as line, i (i)}
             {#if i > 0}<br />{/if}{line}
@@ -70,7 +70,7 @@
           {#each amenities as amenity, i (i)}
             <!-- The label names each icon, so the icon itself is decorative (alt=""). -->
             <div
-              class="flex h-[162px] w-full flex-col items-center pt-px min-[601px]:w-1/2 min-[901px]:w-[33.3%]"
+              class="flex min-h-[162px] w-full flex-col items-center pt-px min-[601px]:w-1/2 min-[901px]:w-[33.3%]"
             >
               <PrismicImage
                 field={amenity.icon}
