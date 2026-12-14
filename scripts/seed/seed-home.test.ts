@@ -435,8 +435,36 @@ const linesOfField = (key: string, value: unknown, path: string): string[] =>
   copyOf(value, path, key)
     .filter((c) => c.kind === "text")
     .flatMap((c) => c.text.split("\n"));
-const sameLines = (a: string[], b: string[]): boolean =>
-  [...a].sort().join("\n") === [...b].sort().join("\n");
+// One group row's fields: each field's own lines, in order, field by field.
+const fieldLinesOfRow = (row: Record<string, unknown>, path: string): string[][] =>
+  Object.entries(row)
+    .map(([k, v]) => linesOfField(k, v, `${path}.${k}`))
+    .filter((lines) => lines.length > 0);
+// The page's run of text against a row's fields: each field's lines run in order
+// within the field. The fields may come in either order across the row, since the
+// page's order across a row's fields is not checked.
+const inFieldOrder = (run: string[], fields: string[][]): boolean => {
+  const orders = (idx: number[]): number[][] =>
+    idx.length <= 1
+      ? [idx]
+      : idx.flatMap((x, i) =>
+          orders([...idx.slice(0, i), ...idx.slice(i + 1)]).map((o) => [x, ...o]),
+        );
+  return orders(fields.map((_, i) => i)).some(
+    (o) => JSON.stringify(o.flatMap((i) => fields[i]!)) === JSON.stringify(run),
+  );
+};
+// The leaf runs from `from` on: each run is the consecutive nodes on one leaf.
+const leafRuns = (nodes: Seen[], from: number): Array<[number, number]> => {
+  const runs: Array<[number, number]> = [];
+  for (let i = from; i < nodes.length;) {
+    let j = i;
+    while (j < nodes.length && nodes[j]!.leaf === nodes[i]!.leaf) j++;
+    runs.push([i, j]);
+    i = j;
+  }
+  return runs;
+};
 
 // Each slice type's visible fields in the order the page renders them. The
 // content file's key order is free; this list is the page's order. A key that
@@ -459,6 +487,15 @@ const FIELD_ORDER: Record<string, string[]> = {
 // contact takes its line count in order here; the tuple test above holds each
 // contact exactly.
 const ROWS_BY_COUNT = new Set(["leasing_footer.contacts"]);
+// The only fields allowed to share a leaf with the field before them. The live page
+// puts media_rows' body on its heading's leaf (page-block-9-item-3-item-0). The
+// footer is one container with no items, so every footer field sits on its leaf.
+// Any other field that shares a leaf with the one before it fails the test, and an
+// exception that no longer shares its leaf fails too.
+const SHARES_LEAF: Record<string, string[]> = {
+  media_rows: ["body"],
+  leasing_footer: ["within_label"],
+};
 // The map band's lines: each grid row's name, then its address lines, in row order.
 const mapLines = (slice: SliceOf): string[] =>
   (slice.primary.properties as Array<{ name: string; address: Array<{ text: string }> }>).flatMap(
@@ -542,10 +579,11 @@ describe("the seeded copy is the live page's, exactly", () => {
     );
   });
 
-  // Every other slice: its visible lines, in the order its fields appear on the
-  // page, against its units' text in document order. A group row must be exactly
-  // the text of its own item, and the rows follow one another in item order.
-  it("holds each slice's lines in the page's order, each group row on its own item", () => {
+  // Every other slice: its visible lines, against its units' text in document order.
+  // A text field's lines sit on one leaf, and a field starts on a new leaf (SHARES_LEAF
+  // lists the exceptions). A group's rows are the leaf runs from its first row on, one
+  // row per run, and each row's lines run in order within each of its fields.
+  it("holds each slice's lines in the page's order, each field on its own leaf", () => {
     const failures: string[] = [];
     for (const r of SLICE_SECTIONS) {
       if (isMap(r)) continue;
@@ -570,32 +608,69 @@ describe("the seeded copy is the live page's, exactly", () => {
       for (const key of order) {
         const path = `${type}.${key}`;
         if (model.primary[key]?.type === "Group") {
-          ((slice.primary[key] ?? []) as unknown[]).forEach((row, i) => {
-            const lines = linesOfField(key, row, `${path}[${i}]`);
-            if (lines.length === 0) return;
-            let end = at;
-            if (ROWS_BY_COUNT.has(path)) {
-              end = at + lines.length;
-            } else {
-              const leaf = nodes[at]?.leaf;
-              while (end < nodes.length && nodes[end]!.leaf === leaf) end++;
-            }
-            const run = nodes.slice(at, end).map((n) => n.text);
-            if (!sameLines(run, lines))
+          const rows = (slice.primary[key] ?? []) as Array<Record<string, unknown>>;
+          if (ROWS_BY_COUNT.has(path)) {
+            // Each row takes as many nodes as its lines; the tuple test holds each row.
+            rows.forEach((row, i) => {
+              const fields = fieldLinesOfRow(row, `${path}[${i}]`);
+              const size = fields.flat().length;
+              if (size === 0) return;
+              const run = nodes.slice(at, at + size).map((n) => n.text);
+              if (!inFieldOrder(run, fields))
+                failures.push(
+                  `${path}[${i}] ${JSON.stringify(fields.flat())} is not the page's text there (it is ${JSON.stringify(run)})`,
+                );
+              at += size;
+            });
+          } else {
+            const runs = leafRuns(nodes, at);
+            if (runs.length !== rows.length)
               failures.push(
-                `${path}[${i}] ${JSON.stringify(lines)} is not its own item's text (the page has ${JSON.stringify(run)} there)`,
+                `${path}: ${rows.length} row(s), but the page has ${runs.length} leaf run(s) there`,
               );
-            at = end;
-          });
+            if (
+              runs.length > 0 &&
+              at > 0 &&
+              at < nodes.length &&
+              nodes[at - 1]!.leaf === nodes[at]!.leaf
+            )
+              failures.push(`${path} starts on the leaf of the field before it`);
+            rows.forEach((row, i) => {
+              const fields = fieldLinesOfRow(row, `${path}[${i}]`);
+              const [start, end] = runs[i] ?? [nodes.length, nodes.length];
+              const run = nodes.slice(start, end).map((n) => n.text);
+              // An empty row is not skipped: the page's run there must be its text too.
+              if (!inFieldOrder(run, fields))
+                failures.push(
+                  `${path}[${i}] ${JSON.stringify(fields.flat())} is not its own item's text, in order (the page has ${JSON.stringify(run)} there)`,
+                );
+              at = end;
+            });
+          }
         } else {
-          for (const line of linesOfField(key, slice.primary[key], path)) {
-            const node = nodes[at];
-            at += 1;
+          const lines = linesOfField(key, slice.primary[key], path);
+          if (lines.length === 0) continue;
+          const first = nodes[at];
+          const continues = (SHARES_LEAF[type] ?? []).includes(key);
+          const shares = at > 0 && first !== undefined && nodes[at - 1]!.leaf === first.leaf;
+          if (at > 0 && first !== undefined && shares !== continues)
+            failures.push(
+              continues
+                ? `${path} is listed as sharing the leaf before it, but the page puts it on its own leaf`
+                : `${path} starts on the leaf of the field before it`,
+            );
+          if (lines.some((_, j) => nodes[at + j]?.leaf !== first?.leaf))
+            failures.push(
+              `${path} is not on one leaf: ${JSON.stringify(lines)} is spread over ${JSON.stringify(nodes.slice(at, at + lines.length).map((n) => n.leaf))}`,
+            );
+          lines.forEach((line, j) => {
+            const node = nodes[at + j];
             if (node?.text !== line)
               failures.push(
                 `${path} "${line}" is not the next line on the page${node ? ` (it is "${node.text}")` : ""}`,
               );
-          }
+          });
+          at += lines.length;
         }
       }
       if (at !== nodes.length)
