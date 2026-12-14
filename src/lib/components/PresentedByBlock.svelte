@@ -42,7 +42,10 @@
      margin:10px 0), then the logos laid inline and bottom-aligned, each in a
      cell with inline padding:10px 40px 0 0, wrapping when they do not fit. The
      live logos are 140 and 160 wide (36 and 63 tall); here each is held to
-     160px wide and 63px tall. -->
+     160px wide and 63px tall. The image keeps its width and height attributes
+     (no `w-auto`/`h-auto`), so its box is reserved before the lazy logo loads:
+     a logo that loads late must not move the band, or a jump to `#contact`
+     lands short. -->
 <div>
   {#if label}
     <svelte:element
@@ -68,7 +71,7 @@
                 widths={cappedWidths(partner.logo)}
                 sizes="160px"
                 loading="lazy"
-                class="block h-auto max-h-[63px] w-auto max-w-[160px]"
+                class="block max-h-[63px] max-w-[160px]"
               />
             </PrismicLink>
           {:else}
@@ -78,7 +81,7 @@
               widths={cappedWidths(partner.logo)}
               sizes="160px"
               loading="lazy"
-              class="block h-auto max-h-[63px] w-auto max-w-[160px]"
+              class="block max-h-[63px] max-w-[160px]"
             />
           {/if}
         </li>
