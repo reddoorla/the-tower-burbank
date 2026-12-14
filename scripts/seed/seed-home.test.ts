@@ -239,7 +239,15 @@ function unitOf(node: Node, container: Element): string {
   }
   return container.id;
 }
-type Seen = { text: string; unit: string };
+// A text node's leaf: the nearest Blux item it sits in, at any depth, or the
+// container when it sits in none. A group row's text is one leaf's text.
+function leafOf(node: Node, container: Element): string {
+  for (let el = node.parentElement; el && el !== container; el = el.parentElement) {
+    if (/-item-\d+$/.test(el.id)) return el.id;
+  }
+  return container.id;
+}
+type Seen = { text: string; unit: string; leaf: string };
 const NON_VISIBLE = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
 function seenIn(container: Element): Seen[] {
   const out: Seen[] = [];
@@ -248,7 +256,8 @@ function seenIn(container: Element): Seen[] {
       if (child.nodeType === 3) {
         for (const part of (child.textContent ?? "").split("\n")) {
           const text = norm(part);
-          if (text) out.push({ text, unit: unitOf(child, container) });
+          if (text)
+            out.push({ text, unit: unitOf(child, container), leaf: leafOf(child, container) });
         }
       } else if (child.nodeType === 1 && !NON_VISIBLE.has((child as Element).tagName)) {
         walk(child as Element);
@@ -420,6 +429,36 @@ const linesOfValue = (value: unknown, path: string): string[] =>
   copyOf(value, path)
     .filter((c) => c.kind === "text")
     .flatMap((c) => c.text.split("\n"));
+// The same for a top-level field, so the key's own exemptions (NOT_COPY, the
+// figures, the gallery label) apply to it as they do inside a row.
+const linesOfField = (key: string, value: unknown, path: string): string[] =>
+  copyOf(value, path, key)
+    .filter((c) => c.kind === "text")
+    .flatMap((c) => c.text.split("\n"));
+const sameLines = (a: string[], b: string[]): boolean =>
+  [...a].sort().join("\n") === [...b].sort().join("\n");
+
+// Each slice type's visible fields in the order the page renders them. The
+// content file's key order is free; this list is the page's order. A key that
+// carries visible lines and is not listed here fails the test below.
+const FIELD_ORDER: Record<string, string[]> = {
+  video_hero: [],
+  feature_split: ["eyebrow", "heading"],
+  intro_text: ["body", "caption"],
+  photo_band: [],
+  amenity_grid: ["statement", "amenities"],
+  gallery_slider: ["slides"],
+  stats: ["heading", "rows"],
+  quote_band: ["quote"],
+  property_within: ["eyebrow", "body", "presented_label"],
+  media_rows: ["eyebrow", "heading", "body", "rows"],
+  section_title: ["heading"],
+  leasing_footer: ["team_label", "contacts", "within_label"],
+};
+// The footer's contacts sit in one flat list with no item per contact, so each
+// contact takes its line count in order here; the tuple test above holds each
+// contact exactly.
+const ROWS_BY_COUNT = new Set(["leasing_footer.contacts"]);
 // The map band's lines: each grid row's name, then its address lines, in row order.
 const mapLines = (slice: SliceOf): string[] =>
   (slice.primary.properties as Array<{ name: string; address: Array<{ text: string }> }>).flatMap(
@@ -490,18 +529,81 @@ describe("the seeded copy is the live page's, exactly", () => {
     expect(inSections).toBe(seenIn(pageDoc.body).length);
   });
 
-  it("holds each slice's lines as the same multiset as its section's text (the map's chrome aside)", () => {
+  it("holds the map band's lines as the same multiset as its section's text, the chrome aside", () => {
+    const r = SLICE_SECTIONS.find((s) => isMap(s))!;
+    const lines = mapLines(sliceOf(r));
+    const have = ownedBy(r).map((n) => n.text);
+    expect(
+      lines.length === 0 && have.length > 0,
+      `${r.section} has text, the map yields none`,
+    ).toBe(false);
+    expect([...have].sort(), `${r.type} (slice ${r.slice}) against ${r.section}`).toEqual(
+      [...lines].sort(),
+    );
+  });
+
+  // Every other slice: its visible lines, in the order its fields appear on the
+  // page, against its units' text in document order. A group row must be exactly
+  // the text of its own item, and the rows follow one another in item order.
+  it("holds each slice's lines in the page's order, each group row on its own item", () => {
+    const failures: string[] = [];
     for (const r of SLICE_SECTIONS) {
-      const lines = isMap(r) ? mapLines(sliceOf(r)) : linesOfValue(sliceOf(r).primary, r.type);
-      const have = ownedBy(r).map((n) => n.text);
-      expect(
-        lines.length === 0 && have.length > 0,
-        `${r.type} (slice ${r.slice}) yields no lines, but ${r.section} has text`,
-      ).toBe(false);
-      expect([...have].sort(), `${r.type} (slice ${r.slice}) against ${r.section}`).toEqual(
-        [...lines].sort(),
-      );
+      if (isMap(r)) continue;
+      const slice = sliceOf(r);
+      const type = slice.slice_type;
+      const where = `${type} (slice ${r.slice})`;
+      const order = FIELD_ORDER[type];
+      if (!order) {
+        failures.push(`${where}: no field order is listed for this type`);
+        continue;
+      }
+      const model = sliceModels.get(type)!.variations.find((v) => v.id === slice.variation)!;
+      for (const key of Object.keys(slice.primary)) {
+        if (
+          linesOfField(key, slice.primary[key], `${type}.${key}`).length > 0 &&
+          !order.includes(key)
+        )
+          failures.push(`${where}: ${key} carries visible lines but is not in its field order`);
+      }
+      const nodes = ownedBy(r);
+      let at = 0;
+      for (const key of order) {
+        const path = `${type}.${key}`;
+        if (model.primary[key]?.type === "Group") {
+          ((slice.primary[key] ?? []) as unknown[]).forEach((row, i) => {
+            const lines = linesOfField(key, row, `${path}[${i}]`);
+            if (lines.length === 0) return;
+            let end = at;
+            if (ROWS_BY_COUNT.has(path)) {
+              end = at + lines.length;
+            } else {
+              const leaf = nodes[at]?.leaf;
+              while (end < nodes.length && nodes[end]!.leaf === leaf) end++;
+            }
+            const run = nodes.slice(at, end).map((n) => n.text);
+            if (!sameLines(run, lines))
+              failures.push(
+                `${path}[${i}] ${JSON.stringify(lines)} is not its own item's text (the page has ${JSON.stringify(run)} there)`,
+              );
+            at = end;
+          });
+        } else {
+          for (const line of linesOfField(key, slice.primary[key], path)) {
+            const node = nodes[at];
+            at += 1;
+            if (node?.text !== line)
+              failures.push(
+                `${path} "${line}" is not the next line on the page${node ? ` (it is "${node.text}")` : ""}`,
+              );
+          }
+        }
+      }
+      if (at !== nodes.length)
+        failures.push(
+          `${where}: the page holds ${nodes.length - at} more line(s) than its field order places, first "${nodes[at]?.text}"`,
+        );
     }
+    expect(failures).toEqual([]);
   });
 
   it("leaves no text in a mapped section outside the units its slices own", () => {
@@ -532,37 +634,6 @@ describe("the seeded copy is the live page's, exactly", () => {
       .flatMap((id) => sectionText.get(id)!.map((n) => n.text))
       .filter((t) => MAP_CHROME.has(t));
     expect(elsewhere).toEqual([]);
-  });
-
-  it("holds each group's rows in the page's order, row by row (key order inside a row is free)", () => {
-    const out: string[] = [];
-    for (const r of SLICE_SECTIONS) {
-      if (isMap(r)) continue; // the grid's rows are held to their order by the tuple test below
-      const slice = sliceOf(r);
-      const model = sliceModels
-        .get(slice.slice_type)!
-        .variations.find((v) => v.id === slice.variation)!;
-      const seq = ownedBy(r).map((n) => n.text);
-      for (const [key, field] of Object.entries(model.primary)) {
-        // The figures are baked into the stats image: no visible text to order.
-        if (field.type !== "Group" || key === "figures") continue;
-        let cursor = -1;
-        ((slice.primary[key] ?? []) as unknown[]).forEach((row, i) => {
-          const lines = linesOfValue(row, `${slice.slice_type}.${key}[${i}]`);
-          let end = cursor;
-          for (const line of lines) {
-            const at = seq.findIndex((t, j) => j > cursor && t === line);
-            if (at < 0)
-              out.push(
-                `${slice.slice_type}.${key}[${i}] "${line}" is not on the page after row ${i - 1}`,
-              );
-            else end = Math.max(end, at);
-          }
-          cursor = end;
-        });
-      }
-    }
-    expect(out).toEqual([]);
   });
 
   it("finds every link target and phone number as an attribute of the live page", () => {
