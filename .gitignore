@@ -63,5 +63,9 @@ matching/*.json
 # The Blux reference (capture and PoC export): kept so it outlives the Blux account.
 !matching/spec/
 matching/*.png
+# The full-load diagnostic's pin (LEDGER 2026-12-14 [instrument]); its runs stay ignored.
+!matching/diagnostic/
+matching/diagnostic/*
+!matching/diagnostic/*.js
 
 # end reddoor-maint match-harness

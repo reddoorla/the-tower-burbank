@@ -39,4 +39,14 @@ export const ACCEPTED = [
     why: "home: the stats figures as text in place of the picture Tower-Info.png (decided 2026-12-10); accepted at 1440/900/834/390 with dh <= 5% (p5r4) and census.sh home clean",
     match: (r, page) => page === "home" && r.label === "A One-of-a-Kind Opportunity",
   },
+  {
+    decision: "decisions/2026-12-14-2007-p1-145-tower-matching-instrument.md (a)",
+    why: "home: the header, band 0 and band 1 to its heading: the darkened -ink gradient on band 1, the right hero photo kept at 90vh in its band (LEDGER 2026-12-10, video_hero), and the hamburger menu at 900 and 834 (the lg breakpoint, a listed invention); every width",
+    match: (r, page) => page === "home" && r.label === "top",
+  },
+  {
+    decision: "decisions/2026-12-14-2007-p1-145-tower-matching-instrument.md (a)",
+    why: "home: the gallery: the live slider autoplays (4000ms) while the harness forces reduced motion, which this slider honours, so the two pages are photographed on different slides; every width",
+    match: (r, page) => page === "home" && r.label === "Renew and recover",
+  },
 ];
