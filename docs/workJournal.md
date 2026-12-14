@@ -901,6 +901,20 @@ All four are fixed in one commit, each shown red first. The smoke spec now trial
 
 Out of scope and carried to P5: BurbankMap grows a lot when the map mounts and shifts every band below it, a Lighthouse CLS matter.
 
+## 2026-12-13 — The seed: the Tower's home page into Prismic, every original uploaded (`claude/seed`)
+
+`scripts/seed/seed-home.mjs` writes the `page` document with uid `home` from `scripts/seed/tower-home.content.mjs`, which carries the live page's copy exactly as written, band by band (15 slices). The PoC document with that uid (`alp8-hIAAC0AWRks`, exported at `matching/spec/poc-export/page-home.json`) is updated in place, so no archive ask was needed. Run at 4:38pm PT 12-12, it uploaded 49 assets to the `the-tower-burbank` media library (the 45 Tower originals from Blux's CDN, the worthe and Blackstone logos from their committed renditions, and the film with its poster) and wrote `home` into the repository's Migration release as a draft. Every original was checked against the capture manifest's sha256 before upload; all 47 matched.
+
+**Re-runnable, and why that took its own code.** `@prismicio/client`'s Migration helper uploads every asset it is handed, including an existing one, so a second run would duplicate all 49. Each upload carries the note `sha256:<hash>`; a run lists the media library through the Asset API and reuses what it finds. The second and third runs uploaded nothing ("49 already there"). The first document write was refused ("Validation failed": an empty image must be `{}`, not `null`, on FeatureSplit's photo and the footer's logo); the error's field-level detail is now printed.
+
+**Alt text** is in `scripts/seed/alt-text.json`, each entry `clientReview: true`, written by looking at every image (an Opus agent, 47 images, the longest 104 characters). Icons beside a label that says the same thing get an empty alt on the page and keep their description in the media library. Two things it found go on the handoff list: the gallery's third slide, which the page's copy calls recreation ("get in the game"), is a photo of a valet opening a car door; and `Tower-alt.png`'s full file has a suite-availability table below the illustration that the live page crops off, with figures that differ from the info panel's "3,000 SF to 19,300 SF".
+
+**The film** (67.5 MB, 1280x720, 130.8 s, AAC) was re-encoded with `reddoor-maint video --profile player`: a 33.5 MB 720p mp4 and a poster. The source's sha256 matched the manifest.
+
+Tests: `scripts/seed/seed-home.test.ts` checks the uploads against the capture (47 originals; each placed on the page or named in a not-placed list with its reason), that a missing asset refuses to seed, and that every field and select value fits its slice model. `src/lib/slices/seeded-home.test.ts` renders the seeded page through the real components: every band renders, exactly one h1 (issue #4), every image has an alt, the leasing numbers as written. Each went red under a mutation: the seed skipping one original (3 failed), a select value the model lacks, a misspelt field, the content dropping a photo, and the page losing its h1.
+
+**Not done here: the draft is unpublished.** A Migration release is published from the Prismic dashboard; the connector refuses to. Until it is, the preview shows the PoC's old published `home`.
+
 ## 2026-12-14 — Routes review round 1: privacy, the gates, the header (`claude/routes`, 11 commits `9befca5`..`ce7f88c`, not pushed)
 
 Every item of the round-1 list landed as its own commit, RED before GREEN where the change was behaviour. `pnpm verify` is green at `ce7f88c` (lint, svelte-check, build, a11y, 1473 unit and 30 smoke tests).
@@ -920,3 +934,21 @@ Every item of the round-1 list landed as its own commit, RED before GREEN where 
 ## 2026-12-14 — Routes review round 2: clean, three minors folded (#16)
 
 Round 2 (three Opus lenses on the fix diff `71a8c92..c482dfe`) came back with no real defect: lens B clean, lens A one nit, lens C two minors and a nit. Both minors were test gaps in this PR's own specs, folded in here. The `/contact` rule check only matched a source of exactly `/contact` in multi-line `[[redirects]]` blocks, so a splat (`/contact/*`), a domain-qualified source, an inline `redirects = [...]` table and an `[[edge_functions]] path` all passed; it now normalises the source and reads `from` and `path` anywhere in netlify.toml, and all five went from green to red. The source-map skip covered maps under `build/`, which Netlify serves: with `build.sourcemap: true` and a Blux comment in Nav, 11 maps landed in `build/` and the gate stayed green; maps are now skipped only in the server bundle, and that case is red. The nit (form-ingest variables still declared in `src/env.ts`, a file this PR does not touch) is #17. Belief corrected: `/` is prerendered, not rendered per request as round 1's comment said; the HTTP title check on it is redundant, not wrong.
+
+## 2026-12-14 — Seed review rounds 1 to 6: the content held, the test kept leaking (#13)
+
+The seed (`scripts/seed/seed-home.mjs`) wrote the Tower's `home` into the Prismic Migration release on 12-12, and round 1 of its review found the only two content defects this PR ever had. The `stats` illustration, `Tower-alt.png`, was uploaded whole: the file is 1952×3026, and its lower 576px hold a suite table whose figures differ from the page's own "3,000 SF to 19,300 SF". The live page crops it with `data-opt="crop:1952x2450x0x0"`. Band 10's heading had been recased. Both were fixed in `565a4df`, and the content file has not changed since.
+
+Every round after that (2 to 6, one Opus lens each on the fix diff) found that the fidelity test passed content it should have failed, never that the content was wrong. Each reviewer re-checked every string, the map list, the footer and the figures against the capture, and found them exact. The test's history is the useful record here, because each fix opened the next hole:
+
+- Round 2: the check was a substring search over the whole page, so "the tower" → "The Tower" or a truncated sentence passed. Also, every `label` key was exempt, which hid the amenity labels.
+- Round 3: the ordered walk only proved the content was a subsequence of the page, so a deleted band passed. Footer link targets were checked as a set, so Todd's `tel:` could become Doug's.
+- Round 4: round 3's rewrite took each band's span from the content's own lines. So a line moved into the neighbouring band re-formed the spans and passed. Within a band only a multiset was compared, so two rows could trade captions. Both were regressions.
+- Round 5: the band boundaries came from the page by then (jsdom, `#page-content` > `page-block-N`, Blux `-item-N` units). But a row's lines were not bounded by the next row, and a line was not tied to its field: eyebrow and heading could swap.
+- Round 6: fields ran in page order, but nothing tied a field to its own page element. So "On-site Gym" could move into the amenity heading with its tile's label emptied, and the order still held. Lines inside one row were compared sorted.
+
+The five-round stop came at round 5. The operator chose one more round (decision `2026-12-14-1750`). At round 6 he chose to fix and land with no round 7 (`2026-12-14-1804`). The final test maps each slice to its Blux band or item by an explicit table, runs each slice's lines in page order with a per-type field order, puts each field on its own page element, and checks each group row against its own item. One exception is named: media rows' heading and body share an element on the live page.
+
+**Belief corrected.** I assumed the Migration API might rebuild an image URL from its asset id and drop an imgix `rect`. It does not: the stored draft (read with the Prismic connector, 12-14) keeps `rect=0,0,1952,2450` and dimensions 1952×2450 against a 1952×3026 origin. Confirming that it survives on the published document waits on the operator's publish.
+
+**Honest accounting.** Six rounds cost about $4 each in list price (inferred from session totals that also covered the routes PR). They bought a stronger test, not better content. A test of exact fidelity to a frozen page has many independent ways to be fooled, and one lens finds one class per round. Next time, enumerate the classes up front (string, band, field, row, order, link target, image) and write the check against the page's own structure from the first commit.
