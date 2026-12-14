@@ -35,18 +35,26 @@
   // A figure with no label continues the one before it (the Tower's
   // "Contiguous to 38,500" qualifies AVAILABLE), so it becomes a second <dd>
   // in that group: a <dl> group without a <dt> is invalid. A leading
-  // unlabelled figure has nothing to continue and renders as a paragraph.
+  // unlabelled figure has nothing to continue, so it is a paragraph above the
+  // groups, never an empty <dt>.
   // A figure with no value is left out whole: a term with no description is an
   // empty <dt>, and a value-less description is an empty <dd>.
-  const figureGroups = $derived(
-    (slice.primary.figures ?? []).reduce<{ label: string; values: string[] }[]>((groups, f) => {
-      const value = (f.value ?? "").trim();
-      if (!value) return groups;
-      const label = (f.label ?? "").trim();
-      if (label || groups.length === 0) groups.push({ label, values: [value] });
-      else groups[groups.length - 1].values.push(value);
-      return groups;
-    }, []),
+  const figures = $derived(
+    (slice.primary.figures ?? []).reduce<{
+      leads: string[];
+      groups: { label: string; values: string[] }[];
+    }>(
+      (acc, f) => {
+        const value = (f.value ?? "").trim();
+        if (!value) return acc;
+        const label = (f.label ?? "").trim();
+        if (label) acc.groups.push({ label, values: [value] });
+        else if (acc.groups.length === 0) acc.leads.push(value);
+        else acc.groups[acc.groups.length - 1].values.push(value);
+        return acc;
+      },
+      { leads: [], groups: [] },
+    ),
   );
 </script>
 
@@ -131,7 +139,7 @@
       class="h-auto w-full"
     />
 
-    {#if figureGroups.length}
+    {#if figures.leads.length || figures.groups.length}
       <!-- Tower-Info.png's grid, measured on its 1399px rendition: the rule
            63px wide at 38,53; rows 64px apart with cap tops from 121; labels
            at x 21 (500), values at x 275 (400); cap height 25.5px, so a
@@ -146,8 +154,17 @@
             height="26"
             class="ml-[2.72cqw] block h-auto w-[4.5cqw] pt-[3.6cqw]"
           />
-          <dl class="mt-[2.8cqw] ml-[1.5cqw] text-[length:2.6cqw] leading-[4.57cqw] text-ink">
-            {#each figureGroups as group, i (i)}
+          {#each figures.leads as lead, i (i)}
+            <p
+              class="ml-[1.5cqw] pt-[2.8cqw] text-[length:max(0.75rem,2.6cqw)] leading-[4.57cqw] font-normal text-ink"
+            >
+              {lead}
+            </p>
+          {/each}
+          <dl
+            class="mt-[2.8cqw] ml-[1.5cqw] text-[length:max(0.75rem,2.6cqw)] leading-[4.57cqw] text-ink"
+          >
+            {#each figures.groups as group, i (i)}
               <div class="grid grid-cols-[18.16cqw_auto]">
                 <dt
                   class="col-start-1 font-medium uppercase"

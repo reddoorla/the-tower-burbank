@@ -92,6 +92,25 @@ describe("Stats slice", () => {
     expect(getByText("490,000 SF")).toBeTruthy();
   });
 
+  it("renders a leading unlabelled figure as a paragraph, with no empty term", () => {
+    const { container } = render(Stats, {
+      props: withPrimary({
+        figures: [
+          { label: "", value: "First" },
+          { label: "TOTAL", value: "490,000 SF" },
+        ],
+      }),
+    });
+    const terms = Array.from(container.querySelectorAll("dt")).map((dt) => dt.textContent?.trim());
+    expect(terms).not.toContain("");
+    expect(terms).toEqual(["TOTAL"]);
+    const first = Array.from(container.querySelectorAll("p")).find(
+      (p) => p.textContent?.trim() === "First",
+    );
+    expect(first).toBeTruthy();
+    expect(container.querySelector("dd")?.textContent).toBe("490,000 SF");
+  });
+
   it("renders a null ground exactly as the model's default ground", () => {
     const modelDefault = (model.variations[0].primary.ground.config as { default_value: string })
       .default_value;
