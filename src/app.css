@@ -320,7 +320,11 @@ main > section.hero-band:first-child {
 @layer base {
   html {
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
+    /* No reserved gutter: the Blux page this site matches reads the full
+       viewport (body clientWidth 1440 at 1440, matching/spec-sections/_chrome.md),
+       and a reserved 15px shrank every band and moved line wraps. A page that
+       scrolls still draws its scrollbar where the platform has one. */
+    scrollbar-gutter: auto;
     /* The header is fixed at 100px: anchor jumps land below it, not under it. */
     scroll-padding-top: 100px;
   }
