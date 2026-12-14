@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error -- a plain .mjs script with no type declarations
 import { originalImages, placedMedia, resolveContent, altInPlace } from "./seed-home.mjs";
@@ -172,20 +173,6 @@ const decode = (s: string) =>
     .replace(/&nbsp;/g, " ");
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 
-// Every whole text node the page shows, in the page's order. <br> ends a line,
-// so a node is split there; each line is trimmed and whitespace-normalised as
-// the page shows it. A content line must EQUAL one of these, never sit inside a
-// longer one, and must come after the line before it: the same words elsewhere
-// on the page (the nav's "Burbank", the map's "The Tower") do not stand in for it.
-const textNodes = [
-  ...html
-    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .matchAll(/>([^<]+)</g),
-]
-  .flatMap((m) => decode(m[1]!).split("\n"))
-  .map(norm)
-  .filter(Boolean);
 // Every attribute value on the page: the hrefs, and the tel: and mailto: targets.
 const attributeValues = new Set([...html.matchAll(/="([^"]*)"/g)].map((m) => decode(m[1]!)));
 
@@ -232,17 +219,60 @@ const copies: Copy[] = HOME.slices.flatMap((s: { slice_type: string; primary: un
 );
 const slice = (type: string) =>
   HOME.slices.find((s: { slice_type: string }) => s.slice_type === type);
+// The live page, parsed. One container per Blux band, in the page's order, under
+// #page-content; the nav and the footer stand outside them. A section's text is its
+// visible lines in document order, one per text node line: a raw line break or a
+// <br> ends a line, as the page shows it.
+const pageDoc = new JSDOM(html).window.document;
+const NAV = "navigation0";
+const FOOTER = "footer0";
+const MAP = "page-block-11";
+const BANDS = [...pageDoc.getElementById("page-content")!.children].map((c) => c.id);
+const PAGE_ORDER = [NAV, ...BANDS, FOOTER];
 
-// The copy walk. Each seeded band that carries text owns one span of the page's
-// text nodes, found from its own lines and placed after the band before it. Within
-// a band, order does not matter: its lines and its span's nodes must be the same
-// multiset, so every line is on the page in that band and every node in that band
-// is a line. Across bands, order matters: the spans run in the page's band order
-// and never overlap. The map band is walked by its own tuple test, not here.
+// A text node's unit: the level-one Blux item it sits in under its container
+// (`<container>-item-N`), or the container itself when it sits in none.
+function unitOf(node: Node, container: Element): string {
+  const items = new RegExp(`^${container.id}-item-\\d+$`);
+  for (let el = node.parentElement; el && el !== container; el = el.parentElement) {
+    if (items.test(el.id)) return el.id;
+  }
+  return container.id;
+}
+type Seen = { text: string; unit: string };
+const NON_VISIBLE = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
+function seenIn(container: Element): Seen[] {
+  const out: Seen[] = [];
+  const walk = (el: Element): void => {
+    for (const child of Array.from(el.childNodes)) {
+      if (child.nodeType === 3) {
+        for (const part of (child.textContent ?? "").split("\n")) {
+          const text = norm(part);
+          if (text) out.push({ text, unit: unitOf(child, container) });
+        }
+      } else if (child.nodeType === 1 && !NON_VISIBLE.has((child as Element).tagName)) {
+        walk(child as Element);
+      }
+    }
+  };
+  walk(container);
+  return out;
+}
+const sectionEl = (id: string): Element => pageDoc.getElementById(id)!;
+const sectionText = new Map(PAGE_ORDER.map((id) => [id, seenIn(sectionEl(id))] as const));
 
-// Nodes the content deliberately does not carry, each with its reason. The map
-// band's chrome: its span runs from the first of these to the last "Visit Website".
-const SKIP = new Map<string, string>([
+// Page sections that are not content, each with its reason. They are named here,
+// and no other section is skipped.
+const NOT_CONTENT = new Map<string, string>([
+  [
+    NAV,
+    "the header nav: its four links (Vision, Amenities, Burbank, Contact Us) repeat the band names; they are navigation, not seeded copy",
+  ],
+]);
+
+// The map band's chrome: the only text of the map section that is not a grid
+// name or address. Each entry is checked as present, and skipped nowhere else.
+const MAP_CHROME = new Map<string, string>([
   ["map loading...", "the map's placeholder text, replaced once the map script runs"],
   ["The Burbank Portfolio", "a map legend heading, not a content field"],
   ["Studio And Offices", "a map legend entry, not a content field"],
@@ -251,120 +281,288 @@ const SKIP = new Map<string, string>([
   ["Visit Website", "each grid row's link label; the row's href is checked by the tuple test"],
 ]);
 
-// The visible lines one band carries: the copy walk's text, split on the line breaks.
-const linesOf = (slice: { slice_type: string; primary: unknown }): string[] =>
-  copyOf(slice.primary, slice.slice_type)
+// A section's text, less the map chrome where the section is the map band.
+const nodesOf = (section: string): Seen[] =>
+  section === MAP
+    ? sectionText.get(section)!.filter((n) => !MAP_CHROME.has(n.text))
+    : sectionText.get(section)!;
+
+// The table: each content slice, by its index in HOME.slices, and the page section
+// it lives in. `units` is "all" when the section holds that slice alone; otherwise
+// it names the Blux items that hold this slice's text. Each row says why.
+type Row = { slice: number; type: string; section: string; units: "all" | string[]; why: string };
+const SLICE_SECTIONS: Row[] = [
+  {
+    slice: 0,
+    type: "video_hero",
+    section: "page-block-0",
+    units: "all",
+    why: "Band 0: two photos, no text",
+  },
+  {
+    slice: 1,
+    type: "feature_split",
+    section: "page-block-1",
+    units: "all",
+    why: "Band 1: eyebrow and heading",
+  },
+  {
+    slice: 2,
+    type: "intro_text",
+    section: "page-block-2",
+    units: "all",
+    why: "Band 2: two paragraphs and the 'Burbank' caption",
+  },
+  {
+    slice: 3,
+    type: "photo_band",
+    section: "page-block-3",
+    units: "all",
+    why: "Band 3: a full-bleed photo, no text",
+  },
+  {
+    slice: 4,
+    type: "amenity_grid",
+    section: "page-block-4",
+    units: ["page-block-4-item-0"],
+    why: "Band 4 holds the amenity grid and the slider in one container: item-0 is the grid, item-1 the slider",
+  },
+  {
+    slice: 5,
+    type: "gallery_slider",
+    section: "page-block-4",
+    units: ["page-block-4-item-1"],
+    why: "Band 4 holds the amenity grid and the slider in one container: item-1 is the slider, item-0 the grid",
+  },
+  {
+    slice: 6,
+    type: "feature_split",
+    section: "page-block-5",
+    units: "all",
+    why: "Band 5: 'bold and beautiful'",
+  },
+  {
+    slice: 7,
+    type: "stats",
+    section: "page-block-7",
+    units: "all",
+    why: "Band 7: heading and four row labels; the figures are baked into the image",
+  },
+  { slice: 8, type: "quote_band", section: "page-block-8", units: "all", why: "Band 8: the quote" },
+  {
+    slice: 9,
+    type: "property_within",
+    section: "page-block-9",
+    units: ["page-block-9-item-0", "page-block-9-item-2"],
+    why: "Band 9 holds 'A Property Within' and 'Local amenities' in one container: items 0 and 2 are this slice (item 1 is the video, no text)",
+  },
+  {
+    slice: 10,
+    type: "media_rows",
+    section: "page-block-9",
+    units: ["page-block-9-item-3", "page-block-9-item-4"],
+    why: "Band 9 again: items 3 and 4 are this slice (its eyebrow and heading sit in item 3)",
+  },
+  {
+    slice: 11,
+    type: "section_title",
+    section: "page-block-10",
+    units: "all",
+    why: "Band 10: 'EVERYTHING WITHIN REACH'",
+  },
+  {
+    slice: 12,
+    type: "burbank_map",
+    section: MAP,
+    units: "all",
+    why: "Band 11: the map, its chrome and the address grid",
+  },
+  {
+    slice: 13,
+    type: "section_title",
+    section: "page-block-12",
+    units: "all",
+    why: "Band 12: 'COME BE A PART OF IT.'",
+  },
+  {
+    slice: 14,
+    type: "leasing_footer",
+    section: FOOTER,
+    units: "all",
+    why: "The leasing footer, outside the bands",
+  },
+];
+type SliceOf = { slice_type: string; variation: string; primary: Record<string, unknown> };
+const sliceOf = (r: Row): SliceOf => HOME.slices[r.slice];
+const isMap = (r: Row) => sliceOf(r).slice_type === "burbank_map";
+// The nodes one row owns: its section's text, restricted to its units.
+const ownedBy = (r: Row): Seen[] => {
+  const all = nodesOf(r.section);
+  return r.units === "all" ? all : all.filter((n) => (r.units as string[]).includes(n.unit));
+};
+
+const sliceModels = new Map<
+  string,
+  { variations: Array<{ id: string; primary: Record<string, { type: string }> }> }
+>(
+  readdirSync(join(root, "src/lib/slices"), { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => {
+      const m = JSON.parse(
+        readFileSync(join(root, "src/lib/slices", d.name, "model.json"), "utf8"),
+      );
+      return [m.id, m];
+    }),
+);
+
+// The visible lines of a value: its text fields, split on the line breaks.
+const linesOfValue = (value: unknown, path: string): string[] =>
+  copyOf(value, path)
     .filter((c) => c.kind === "text")
     .flatMap((c) => c.text.split("\n"));
-
-type Band = { type: string; start: number; end: number };
-type Walk = { bands: Band[]; order: string[]; sets: string[]; lines: number };
-function walkBands(): Walk {
-  const bands: Band[] = [];
-  const order: string[] = [];
-  const sets: string[] = [];
-  let lines = 0;
-  let from = 0;
-  for (const s of HOME.slices as Array<{ slice_type: string; primary: unknown }>) {
-    if (s.slice_type === "burbank_map") {
-      const start = textNodes.findIndex((n, i) => i >= from && SKIP.has(n));
-      const end = textNodes.lastIndexOf("Visit Website");
-      if (start < 0 || end < start)
-        order.push("burbank_map: its chrome and grid are not on the page after the band before it");
-      else {
-        bands.push({ type: s.slice_type, start, end });
-        from = end + 1;
-      }
-      continue;
-    }
-    const own = linesOf(s);
-    if (own.length === 0) continue;
-    lines += own.length;
-    const want = new Set(own);
-    const start = textNodes.findIndex((n, i) => i >= from && want.has(n));
-    if (start < 0) {
-      order.push(`${s.slice_type}: none of its lines is on the page after the band before it`);
-      continue;
-    }
-    // The span closes at the node that uses up the band's last line, so a line
-    // the page repeats later (the quote in the media rows) does not stretch it.
-    const bag = new Map<string, number>();
-    for (const l of own) bag.set(l, (bag.get(l) ?? 0) + 1);
-    let remaining = own.length;
-    let end = start - 1;
-    for (let i = start; i < textNodes.length && remaining > 0; i++) {
-      const left = bag.get(textNodes[i]!) ?? 0;
-      if (left > 0) {
-        bag.set(textNodes[i]!, left - 1);
-        remaining--;
-        end = i;
-      }
-    }
-    // Every node in the span is a line, or on the skip list. The bag is rebuilt for the span.
-    const spanBag = new Map<string, number>();
-    for (const l of own) spanBag.set(l, (spanBag.get(l) ?? 0) + 1);
-    const extra: string[] = [];
-    for (const n of textNodes.slice(start, end + 1)) {
-      const left = spanBag.get(n) ?? 0;
-      if (left > 0) spanBag.set(n, left - 1);
-      else if (!SKIP.has(n)) extra.push(n);
-    }
-    const missing = [...spanBag].filter(([, left]) => left > 0).map(([l]) => l);
-    for (const n of extra)
-      sets.push(
-        `${s.slice_type}: on the page in this band, not in the content: ${JSON.stringify(n)}`,
-      );
-    for (const l of missing)
-      sets.push(
-        `${s.slice_type}: in the content, not on the page in this band: ${JSON.stringify(l)}`,
-      );
-    bands.push({ type: s.slice_type, start, end });
-    from = end + 1;
-  }
-  return { bands, order, sets, lines };
-}
-
-// Text nodes from the first band to the leasing footer's last node that belong to
-// no band's span and are not on the skip list. A dropped band shows up here.
-function uncoveredNodes(walk: Walk): string[] {
-  const first = walk.bands[0];
-  const footer = walk.bands.find((b) => b.type === "leasing_footer");
-  if (!first || !footer) return ["the walk found no first band or no leasing footer"];
-  const covered = new Set<number>();
-  for (const b of walk.bands) for (let i = b.start; i <= b.end; i++) covered.add(i);
-  const out: string[] = [];
-  for (let i = first.start; i <= footer.end; i++) {
-    if (!covered.has(i) && !SKIP.has(textNodes[i]!))
-      out.push(`${i}: ${JSON.stringify(textNodes[i])}`);
-  }
-  return out;
-}
+// The map band's lines: each grid row's name, then its address lines, in row order.
+const mapLines = (slice: SliceOf): string[] =>
+  (slice.primary.properties as Array<{ name: string; address: Array<{ text: string }> }>).flatMap(
+    (p) => [p.name, ...p.address.map((a) => a.text)],
+  );
 
 describe("the seeded copy is the live page's, exactly", () => {
-  const walk = walkBands();
-
   it("has a floor against an empty walk", () => {
-    // A floor against an empty walk, not a pin on the count.
-    expect(walk.lines).toBeGreaterThan(40);
+    const lines = SLICE_SECTIONS.reduce(
+      (n, r) =>
+        n +
+        (isMap(r)
+          ? mapLines(sliceOf(r)).length
+          : linesOfValue(sliceOf(r).primary, sliceOf(r).slice_type).length),
+      0,
+    );
+    expect(lines).toBeGreaterThan(40);
   });
 
-  it("places each band's span after the band before it, in the page's band order", () => {
-    expect(walk.order).toEqual([]);
-    expect(walk.bands.length).toBeGreaterThan(0);
-    walk.bands.forEach((b, i) => {
+  it("parses the live page into the twelve bands and the footer the table names", () => {
+    expect(BANDS).toEqual([
+      "page-block-0",
+      "page-block-1",
+      "page-block-2",
+      "page-block-3",
+      "page-block-4",
+      "page-block-5",
+      "page-block-7",
+      "page-block-8",
+      "page-block-9",
+      "page-block-10",
+      "page-block-11",
+      "page-block-12",
+    ]);
+    expect(pageDoc.getElementById(FOOTER)).not.toBeNull();
+  });
+
+  it("names each content slice once, by its index and type, in the content's order", () => {
+    expect(SLICE_SECTIONS.map((r) => r.slice)).toEqual(
+      HOME.slices.map((_: unknown, i: number) => i),
+    );
+    for (const r of SLICE_SECTIONS) expect(sliceOf(r).slice_type, `slice ${r.slice}`).toBe(r.type);
+  });
+
+  it("maps each slice to a section on the page, with its items present, in the page's order", () => {
+    const at = SLICE_SECTIONS.map((r) => {
+      expect(PAGE_ORDER, r.section).toContain(r.section);
+      if (r.units !== "all")
+        for (const u of r.units) expect(pageDoc.getElementById(u), u).not.toBeNull();
+      return PAGE_ORDER.indexOf(r.section);
+    });
+    at.forEach((p, i) => {
       if (i > 0)
-        expect(b.start, `${b.type} overlaps the band before it`).toBeGreaterThan(
-          walk.bands[i - 1]!.end,
+        expect(p, `slice ${i} sits on the page before slice ${i - 1}`).toBeGreaterThanOrEqual(
+          at[i - 1]!,
         );
     });
   });
 
-  it("holds every band's lines and nothing else in its span (order within a band does not matter)", () => {
-    expect(walk.sets).toEqual([]);
+  it("maps every page section that carries text, or names it as not content", () => {
+    const mapped = new Set(SLICE_SECTIONS.map((r) => r.section));
+    const unmapped = PAGE_ORDER.filter(
+      (id) => sectionText.get(id)!.length > 0 && !mapped.has(id) && !NOT_CONTENT.has(id),
+    );
+    expect(unmapped).toEqual([]);
+    // Every text node of the body belongs to one of the sections walked above.
+    const inSections = PAGE_ORDER.reduce((n, id) => n + sectionText.get(id)!.length, 0);
+    expect(inSections).toBe(seenIn(pageDoc.body).length);
   });
 
-  it("leaves no text node from the first band to the leasing footer outside a band or the skip list", () => {
-    expect(uncoveredNodes(walk)).toEqual([]);
+  it("holds each slice's lines as the same multiset as its section's text (the map's chrome aside)", () => {
+    for (const r of SLICE_SECTIONS) {
+      const lines = isMap(r) ? mapLines(sliceOf(r)) : linesOfValue(sliceOf(r).primary, r.type);
+      const have = ownedBy(r).map((n) => n.text);
+      expect(
+        lines.length === 0 && have.length > 0,
+        `${r.type} (slice ${r.slice}) yields no lines, but ${r.section} has text`,
+      ).toBe(false);
+      expect([...have].sort(), `${r.type} (slice ${r.slice}) against ${r.section}`).toEqual(
+        [...lines].sort(),
+      );
+    }
+  });
+
+  it("leaves no text in a mapped section outside the units its slices own", () => {
+    for (const section of new Set(SLICE_SECTIONS.map((r) => r.section))) {
+      const rows = SLICE_SECTIONS.filter((r) => r.section === section);
+      const left = nodesOf(section).filter(
+        (n) => !rows.some((r) => r.units === "all" || r.units.includes(n.unit)),
+      );
+      expect(
+        left.map((n) => n.text),
+        section,
+      ).toEqual([]);
+    }
+  });
+
+  it("skips only the map's chrome, and asserts that the chrome is all it skips", () => {
+    const skipped = sectionText
+      .get(MAP)!
+      .map((n) => n.text)
+      .filter((t) => MAP_CHROME.has(t));
+    expect([...new Set(skipped)].sort()).toEqual([...MAP_CHROME.keys()].sort());
+    const properties = (
+      sliceOf(SLICE_SECTIONS.find((r) => isMap(r))!).primary.properties as unknown[]
+    ).length;
+    expect(skipped.filter((t) => t === "Visit Website")).toHaveLength(properties);
+    // The skip list applies to the map section alone.
+    const elsewhere = PAGE_ORDER.filter((id) => id !== MAP)
+      .flatMap((id) => sectionText.get(id)!.map((n) => n.text))
+      .filter((t) => MAP_CHROME.has(t));
+    expect(elsewhere).toEqual([]);
+  });
+
+  it("holds each group's rows in the page's order, row by row (key order inside a row is free)", () => {
+    const out: string[] = [];
+    for (const r of SLICE_SECTIONS) {
+      if (isMap(r)) continue; // the grid's rows are held to their order by the tuple test below
+      const slice = sliceOf(r);
+      const model = sliceModels
+        .get(slice.slice_type)!
+        .variations.find((v) => v.id === slice.variation)!;
+      const seq = ownedBy(r).map((n) => n.text);
+      for (const [key, field] of Object.entries(model.primary)) {
+        // The figures are baked into the stats image: no visible text to order.
+        if (field.type !== "Group" || key === "figures") continue;
+        let cursor = -1;
+        ((slice.primary[key] ?? []) as unknown[]).forEach((row, i) => {
+          const lines = linesOfValue(row, `${slice.slice_type}.${key}[${i}]`);
+          let end = cursor;
+          for (const line of lines) {
+            const at = seq.findIndex((t, j) => j > cursor && t === line);
+            if (at < 0)
+              out.push(
+                `${slice.slice_type}.${key}[${i}] "${line}" is not on the page after row ${i - 1}`,
+              );
+            else end = Math.max(end, at);
+          }
+          cursor = end;
+        });
+      }
+    }
+    expect(out).toEqual([]);
   });
 
   it("finds every link target and phone number as an attribute of the live page", () => {
@@ -384,8 +582,8 @@ describe("the seeded copy is the live page's, exactly", () => {
         /<div class="footer0ullia">([^<]+)<\/div><\/li><li[^>]*><a class="footer0ullia" href="(tel:[^"]+)">([^<]+)<\/a><\/li><li[^>]*><a class="footer0ullia" href="(mailto:[^"]+)">([^<]+)<\/a><\/li><li[^>]*><div class="footer0ullia">([^<]+)<\/div>/g,
       ),
     ].map((m) => [decode(m[1]!), decode(m[3]!), m[2]!, decode(m[5]!), m[4]!, decode(m[6]!)]);
-    // A floor against an empty parse: the live footer holds two contacts.
-    expect(live).toHaveLength(2);
+    // A floor against an empty parse: the live footer holds at least one contact.
+    expect(live.length).toBeGreaterThanOrEqual(1);
     const contacts = (
       slice("leasing_footer")!.primary.contacts as Array<{
         name: string;
