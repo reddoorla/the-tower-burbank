@@ -154,9 +154,13 @@ for (const run of runs) {
       // or another scroll page time (a run from before harness.json set it
       // captured a timer-loaded reference blank below the first screen).
       // Asked of uncountable() itself, so the stall history and the score
-      // cannot drift about what counts. The one exception is "schema": a
-      // report from another schema still carries the two fields read here.
-      dirty: !["schema", null].includes(uncountable(run.meta)),
+      // cannot drift about what counts. The schema is the one thing not
+      // asked: a report from another schema still carries the two fields read
+      // here. It is waived by asking as if the report were current, NOT by
+      // accepting a "schema" answer: uncountable() returns "schema" before
+      // any other arm, so accepting it would wave an old report's mask, pin
+      // or missing scroll page time straight through.
+      dirty: uncountable({ ...run.meta, schemaVersion: REPORT_SCHEMA }) !== null,
     });
   }
 }
