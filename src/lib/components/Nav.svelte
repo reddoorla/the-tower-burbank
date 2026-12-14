@@ -45,6 +45,39 @@
     openMobileIndex = null;
   };
 
+  // Set when a menu link to an in-page hash is chosen. The menu then closes
+  // and focus goes to that section, not back to the trigger, so the next Tab
+  // continues inside the section the visitor asked for. Escape and Close never
+  // set it, and they still return focus to "Open menu".
+  let pendingHashId: string | null = null;
+
+  /** The element id a same-page hash link points at, or null for any other link. */
+  const sameDocumentHashId = (href: string): string | null => {
+    const url = new URL(href, window.location.href);
+    if (url.pathname !== window.location.pathname || url.hash.length < 2) return null;
+    return decodeURIComponent(url.hash.slice(1));
+  };
+
+  const chooseMenuLink = (href: string) => {
+    pendingHashId = sameDocumentHashId(href);
+    closeMenu();
+  };
+
+  /** Runs one frame after the overlay is destroyed, once the hash navigation has
+   *  scrolled. A chosen section takes focus here, without scrolling again. The
+   *  trap only restores the returned trigger while focus is still unclaimed, so
+   *  the section keeps focus. */
+  const restoreMenuFocus = (): HTMLElement | undefined => {
+    const id = pendingHashId;
+    pendingHashId = null;
+    const section = id === null ? null : document.getElementById(id);
+    if (section) {
+      if (!section.hasAttribute("tabindex")) section.setAttribute("tabindex", "-1");
+      section.focus({ preventScroll: true });
+    }
+    return openButtonEl;
+  };
+
   /** The overlay's id, so the trigger and the Close can both point at it. The
    *  trigger unmounts while the menu is open and the overlay renders its own
    *  Close in the same slot, so no single element can carry a flipping
@@ -107,6 +140,7 @@
         aria-label="Open menu"
         aria-expanded={isMenuOpen}
         aria-controls={MENU_ID}
+        data-nav-toggle
         {...pressProps("trigger")}
       >
         <span class={ICON_GLYPH}>
@@ -117,11 +151,12 @@
   </nav>
 {:else}
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
-  <nav class="fixed top-0 left-0 z-50 h-[100px] w-full bg-background">
+  <nav class="fixed top-0 left-0 z-50 h-[100px] w-full bg-background" data-nav>
     <div
       class="mx-auto flex h-full w-full max-w-[1280px] items-center justify-between px-5 md:px-[10px]"
+      data-nav-bar
     >
-      <a href="/" class="flex items-center py-3 text-lg font-bold">
+      <a href="/" class="flex items-center py-3 text-lg font-bold" data-nav-logo>
         {#if logo}
           <img
             src={logo.url}
@@ -140,7 +175,9 @@
            for pointer/keyboard-tab users. Keyed by index: nav labels/hrefs aren't
            unique (two "" heading hrefs or repeated labels would collide and Svelte
            throws each_key_duplicate at hydration). -->
-        <ul class="hidden items-center gap-5 lg:flex">
+        <!-- data-nav-links: with scripting off, app.html's <noscript> style shows
+             this row below lg, where the hamburger that opens the menu cannot work. -->
+        <ul class="hidden items-center gap-5 lg:flex" data-nav-links>
           {#each items as item, i (i)}
             {#if item.children && item.children.length > 0}
               <li class="group relative">
@@ -197,6 +234,7 @@
             aria-label="Open menu"
             aria-expanded={isMenuOpen}
             aria-controls={MENU_ID}
+            data-nav-toggle
             {...pressProps("trigger")}
           >
             <span class={ICON_GLYPH}>
@@ -221,7 +259,7 @@
       id={MENU_ID}
       class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-8 bg-background lg:hidden"
       transition:fade
-      use:trapFocus={{ onEscape: closeMenu, restoreFocus: () => openButtonEl }}
+      use:trapFocus={{ onEscape: closeMenu, restoreFocus: restoreMenuFocus }}
     >
       <button
         type="button"
@@ -238,7 +276,9 @@
       </button>
 
       {#each navLinks as link (link.href)}
-        <a href={link.href} class="px-4 py-3" onclick={closeMenu}>{link.text}</a>
+        <a href={link.href} class="px-4 py-3" onclick={() => chooseMenuLink(link.href)}>
+          {link.text}
+        </a>
       {/each}
     </div>
   {:else}
@@ -247,9 +287,9 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 lg:hidden"
+      class="nav-menu fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 lg:hidden"
       transition:fade
-      use:trapFocus={{ onEscape: closeMenu, restoreFocus: () => openButtonEl }}
+      use:trapFocus={{ onEscape: closeMenu, restoreFocus: restoreMenuFocus }}
     >
       <!-- The bar's own width, container and height, so the Close lands on the trigger's box.
            w-full, not w-screen: 100vw counts the stable scrollbar gutter that the bar's w-full does not. -->
@@ -289,7 +329,11 @@
             {#if openMobileIndex === i}
               {#each item.children as child, ci (ci)}
                 {#if child.href}
-                  <a href={child.href} class="px-4 py-2 opacity-80" onclick={closeMenu}>
+                  <a
+                    href={child.href}
+                    class="nav-menu-link px-4 py-2 opacity-80"
+                    onclick={() => chooseMenuLink(child.href)}
+                  >
                     {child.label}
                   </a>
                 {:else}
@@ -299,11 +343,32 @@
             {/if}
           </div>
         {:else if item.href}
-          <a href={item.href} class="px-4 py-3 font-normal" onclick={closeMenu}>{item.label}</a>
+          <a
+            href={item.href}
+            class="nav-menu-link px-4 py-3 font-normal"
+            onclick={() => chooseMenuLink(item.href)}
+          >
+            {item.label}
+          </a>
         {:else}
-          <span class="px-4 py-3">{item.label}</span>
+          <span class="nav-menu-link px-4 py-3">{item.label}</span>
         {/if}
       {/each}
     </div>
   {/if}
 {/if}
+
+<style>
+  /* Landscape phones and other short viewports: the open menu must fit without
+     scrolling, since a scrollbar drawn inside the page is not a styled control.
+     Tighter padding and gaps, and links still 44px tall (24px line + 2 x 10px). */
+  @media (max-height: 500px) {
+    .nav-menu {
+      padding-block: 1rem;
+      gap: 0.5rem;
+    }
+    .nav-menu-link {
+      padding-block: 0.625rem;
+    }
+  }
+</style>
