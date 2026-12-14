@@ -8,6 +8,7 @@
   ],
   "threshold": 0.1,
   "maxHeightDelta": 0.05,
+  "scrollPageTime": 250,
   "refMark": "26c9ecb9-bc35-4562-8155-fadfee8df2b2",
   "candMark": "_app/immutable",
   "selfHosts": [

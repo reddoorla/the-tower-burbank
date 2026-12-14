@@ -29,8 +29,22 @@
 set -u
 # Everything configurable lives in matching/harness.json; harness.mjs is the one
 # reader. --env emits shell-safe assignments (REF, CAND, MATRIX, VIEWPORTS_SP,
-# THRESHOLD, MAX_HEIGHT_DELTA, PD, SC, REPORT_SCHEMA).
-eval "$(node "$(dirname "$0")/harness.mjs" --env)"
+# THRESHOLD, MAX_HEIGHT_DELTA, PD, SC, REPORT_SCHEMA, SCROLL_PAGE_TIME,
+# SCROLL_STEPS, PIN_STATE). A bad harness.json value throws there, and an eval
+# of nothing would run the gate on unset variables, so its failure stops here.
+HARNESS_ENV="$(node "$(dirname "$0")/harness.mjs" --env)" || exit 2
+eval "$HARNESS_ENV"
+
+# How the reference is loaded (harness.mjs, "HOW THE REFERENCE IS LOADED").
+# Only what harness.json sets is passed, so a site that sets none of it runs
+# page-diff exactly as before.
+PD_LOAD=()
+if [ "$SCROLL_PAGE_TIME" != "0" ]; then
+  PD_LOAD+=(--scroll-page-time "$SCROLL_PAGE_TIME" --scroll-steps "$SCROLL_STEPS")
+fi
+if [ -n "$PIN_STATE" ]; then
+  PD_LOAD+=(--pin-state "$PIN_STATE")
+fi
 
 # The skill must be able to write reports this site's scripts can read. Cheap,
 # local, and it fails before any browser starts.
@@ -38,6 +52,17 @@ PD_SCHEMA="$(node "$PD" --version 2>/dev/null | awk '{print $4}')"
 if [ "$PD_SCHEMA" != "$REPORT_SCHEMA" ]; then
   echo "gate.sh: page-diff writes report schema '${PD_SCHEMA:-none}', this harness reads $REPORT_SCHEMA." >&2
   echo "         Update matching/harness.mjs REPORT_SCHEMA or the matching-a-page skill." >&2
+  exit 2
+fi
+# A page-diff from before claude-skills#30 (c3a80da) does not know
+# --scroll-page-time. Its argument parser drops an unknown flag silently, so
+# the run would capture the reference blank below the first screen and only
+# --check-run would notice, a whole run later. Its usage line names every flag
+# it takes; ask it before spending a run.
+if [ "$SCROLL_PAGE_TIME" != "0" ] && ! node "$PD" 2>&1 | grep -q -- "--scroll-page-time"; then
+  echo "gate.sh: harness.json sets scrollPageTime, and the installed page-diff ($PD)" >&2
+  echo "         does not take --scroll-page-time. Update the matching-a-page skill" >&2
+  echo "         to claude-skills main at c3a80da or later." >&2
   exit 2
 fi
 SPEC="$(dirname "$0")/SPEC.md"
@@ -134,11 +159,16 @@ run() { # tag refpath candpath sections
   node "$PD" --ref "$REF$refpath" --cand "$CAND$candpath" \
     --viewports "$MATRIX" --threshold "$THRESHOLD" \
     --sections "$sections" --out "matching/out-$TAG-$page" \
+    ${PD_LOAD[@]+"${PD_LOAD[@]}"} \
     > "matching/out-$TAG-$page.log" 2>&1
   # IMMEDIATELY after the invocation. Any command in between — the echo
   # included — destroys $?.
   local status=$?
   echo "$page exit=$status"
+  # page-diff's own header, which names every condition the pixels were taken
+  # under (threshold, masks, clock, scroll page time). Printed here so the
+  # header rule 4 asks for is in the gate's output, not only in the log.
+  grep -m1 '^page-diff — ' "matching/out-$TAG-$page.log" | sed 's/^/  /'
   ATTEMPTED=$((ATTEMPTED + 1))
   # $status may DENY a green; it may never GRANT one, and here it does neither.
   # page-diff exits 1 for a region that legitimately FAILED (page-diff.mjs:227)

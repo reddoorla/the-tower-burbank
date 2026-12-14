@@ -76,6 +76,51 @@ export const REF_MARK = CFG.refMark;
 export const CAND_MARK = CFG.candMark;
 export const SELF_HOSTS = CFG.selfHosts ?? [];
 
+// HOW THE REFERENCE IS LOADED, all three optional and passed by gate.sh to
+// page-diff. Without them page-diff scrolls with the page clock paused, which
+// is right for a page that loads its media from scroll EVENTS and wrong for one
+// that loads them from TIMERS. Blux arms its photo loader from a 200ms scroll
+// debounce and reveals .block-effects from timers, so on the live Tower the
+// default capture loaded 5 of 41 photos, and every band below the hero was
+// compared against a blank. With scroll-page-time 250 it loaded 41 of 41 and
+// 12 of 12 reveals at 1440, 900, 834 and 390 (reddoor-workspace
+// reports/2026-12-14-p1-145-matching-scroll-capture/; claude-skills#30).
+//
+//   scrollPageTime  ms of page time granted at each scroll step; 0 = off
+//   scrollSteps     how many steps the scroll takes (page-diff's default, 80)
+//   pinState        a .js file, relative to this directory, page-diff
+//                   evaluates on BOTH pages before the capture
+//
+// Each is a condition the pixels were taken under, so uncountable() below
+// refuses a report taken under any other: a run without the scroll page time
+// is exactly the blank-below-the-hero capture this setting exists to stop.
+// Refused here, at load, rather than passed through: page-diff exits 2 on a
+// bad value, but only after gate.sh has spent the reference check.
+export const SCROLL_PAGE_TIME = CFG.scrollPageTime ?? 0;
+if (
+  !(typeof SCROLL_PAGE_TIME === "number" && Number.isFinite(SCROLL_PAGE_TIME) && SCROLL_PAGE_TIME >= 0)
+)
+  throw new Error(
+    `harness.json: scrollPageTime ${JSON.stringify(CFG.scrollPageTime)} must be a number of ms, 0 or more`,
+  );
+export const SCROLL_STEPS = CFG.scrollSteps ?? 80;
+if (!(Number.isInteger(SCROLL_STEPS) && SCROLL_STEPS > 0))
+  throw new Error(
+    `harness.json: scrollSteps ${JSON.stringify(CFG.scrollSteps)} must be a positive integer`,
+  );
+if (CFG.scrollSteps !== undefined && SCROLL_PAGE_TIME === 0)
+  throw new Error(
+    "harness.json: scrollSteps is set but scrollPageTime is 0 — page-diff ignores the steps without page time, so the setting would do nothing",
+  );
+if (CFG.pinState !== undefined && !(typeof CFG.pinState === "string" && CFG.pinState))
+  throw new Error(
+    `harness.json: pinState ${JSON.stringify(CFG.pinState)} must be the path of a .js file, relative to matching/`,
+  );
+// The file's CONTENTS, because that is what page-diff takes and what it stamps
+// into meta.pinState, so uncountable() compares like with like. A missing file
+// throws here, naming the path, rather than pinning nothing.
+export const PIN_STATE = CFG.pinState ? readFileSync(join(DIR, CFG.pinState), "utf8") : "";
+
 /** One record per gated page, in harness.json order. `key` is the gate key
  *  (out-<TAG>-<key>, the SPEC heading, spec-sections/<key>.md); `uid` is the
  *  Prismic uid or null where the page has no /dev/match twin. */
@@ -256,6 +301,14 @@ export function uncountable(m) {
   if (m.maskPhotos) return "mask-photos";
   if (m.truncated) return "truncated";
   if (m.threshold !== THRESHOLD) return `threshold ${m.threshold} != ${THRESHOLD}`;
+  // A report written before page-diff had the flag carries no
+  // scrollPageTimeMs; it was taken with none, so it reads as 0.
+  const spt = m.scrollPageTimeMs ?? 0;
+  if (spt !== SCROLL_PAGE_TIME) return `scroll-page-time ${spt}ms != ${SCROLL_PAGE_TIME}ms`;
+  if (SCROLL_PAGE_TIME > 0 && m.scrollSteps !== SCROLL_STEPS)
+    return `scroll-steps ${m.scrollSteps} != ${SCROLL_STEPS}`;
+  if ((m.pinState ?? "") !== PIN_STATE)
+    return m.pinState ? "pin-state differs from harness.json's" : "pin-state missing";
   return null;
 }
 
@@ -413,6 +466,9 @@ if (isMain()) {
       ["PD", PD],
       ["SC", SC],
       ["REPORT_SCHEMA", REPORT_SCHEMA],
+      ["SCROLL_PAGE_TIME", SCROLL_PAGE_TIME],
+      ["SCROLL_STEPS", SCROLL_STEPS],
+      ["PIN_STATE", PIN_STATE],
     ];
     for (const [k, v] of pairs) console.log(`${k}=${q(v)}`);
   } else if (mode === "--table") {
