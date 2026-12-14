@@ -240,7 +240,7 @@
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
   sectionClass="bg-background"
-  contentClass="max-w-[1280px] px-4 md:px-[4%] pb-20"
+  contentClass="max-w-[1280px] px-[4%] pb-[40px]"
 >
   {#if mounted && unsupported}
     <p class="py-6 text-[18px] leading-[28px] font-normal text-primary">
@@ -249,14 +249,17 @@
   {:else if mounted}
     <div bind:this={container} data-map class="relative h-[600px] w-full bg-white"></div>
 
-    <div role="group" aria-label="Show on the map" class="flex flex-wrap">
+    <!-- The live legend (pages/index.html:9, after #burbank_map): a row with
+         margin-top:40px of .map_icon tabs, 25% wide (50% at ≤990, 100% at
+         ≤500), padding:8px, 14px uppercase, a 1px white edge (pages/index.html:5). -->
+    <div role="group" aria-label="Show on the map" class="mt-[40px] flex flex-wrap">
       {#each MAP_TABS as tab (tab.id)}
         {@const on = active === tab.id}
         <button
           type="button"
           aria-pressed={on}
           onclick={() => (active = tab.id)}
-          class="flex w-full items-center justify-between border-r border-white px-2 py-2 text-left text-[14px] font-light tracking-normal uppercase min-[500px]:w-1/2 min-[990px]:w-1/4 {on
+          class="flex w-full items-center justify-between border border-white px-2 py-2 text-left text-[14px] leading-[18px] font-light tracking-normal uppercase min-[501px]:w-1/2 min-[991px]:w-1/4 min-[991px]:border-0 min-[991px]:border-r {on
             ? 'bg-white text-dark'
             : 'bg-slate text-white'}"
         >
@@ -265,9 +268,48 @@
         </button>
       {/each}
     </div>
+  {/if}
 
-    <details class="group py-4 text-primary">
-      <summary class="min-h-6 cursor-pointer text-[15px] font-medium tracking-[1.5px] uppercase">
+  {#if properties.length}
+    <!-- The live list (#page-block-11-item-0, pages/index.html:18): padding:20px 0,
+         grid-4 cells (25%, 33.33% at ≤1200, 50% at ≤900, 100% at ≤600,
+         pages/index.html:5) with padding:20px 4%: the name h4.text5
+         (margin:10px 0), the address and the link .text8 (400 18/28,
+         margin:10px 0). -->
+    <ul
+      aria-label="Properties on this map"
+      class="grid grid-cols-1 py-[20px] min-[601px]:grid-cols-2 min-[901px]:grid-cols-3 min-[1201px]:grid-cols-4"
+    >
+      {#each properties as property, i (i)}
+        <li class="px-[4%] py-[20px] text-primary">
+          {#if property.name}
+            <h3 class="my-[10px] text-[15px] leading-[26px] font-medium tracking-[1.5px] uppercase">
+              {property.name}
+            </h3>
+          {/if}
+          {#if lines(property.address).length}
+            <p class="my-[10px] text-[18px] leading-[28px] font-normal">
+              {#each lines(property.address) as line, j (j)}{#if j > 0}<br />{/if}{line}{/each}
+            </p>
+          {/if}
+          {#if linkHasAddress(property.link)}
+            <p class="my-[10px] text-[18px] leading-[28px] font-normal">
+              <PrismicLink field={property.link} class="text-secondary underline">
+                Visit Website{#if property.name}<span class="sr-only">: {property.name}</span>{/if}
+              </PrismicLink>
+            </p>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+  {#if mounted && !unsupported}
+    <!-- The live band ends 100px under the list (its 20px padding and the
+         container's 80px); this disclosure sits in that space. -->
+    <details class="group mt-[14px] text-primary">
+      <summary
+        class="min-h-[26px] cursor-pointer leading-[26px] text-[15px] font-medium tracking-[1.5px] uppercase"
+      >
         Places on this map ({placeNames.length})
       </summary>
       <ul
@@ -279,36 +321,6 @@
         {/each}
       </ul>
     </details>
-  {/if}
-
-  {#if properties.length}
-    <ul
-      aria-label="Properties on this map"
-      class="grid grid-cols-1 gap-y-8 py-5 md:grid-cols-2 lg:grid-cols-4"
-    >
-      {#each properties as property, i (i)}
-        <li class="pr-4 text-primary">
-          {#if property.name}
-            <h3 class="text-[15px] leading-[26px] font-medium tracking-[1.5px] uppercase">
-              {property.name}
-            </h3>
-          {/if}
-          {#if lines(property.address).length}
-            <p class="text-[18px] leading-[28px] font-normal">
-              {#each lines(property.address) as line, j (j)}{#if j > 0}<br />{/if}{line}{/each}
-            </p>
-          {/if}
-          {#if linkHasAddress(property.link)}
-            <PrismicLink
-              field={property.link}
-              class="inline-block min-h-6 text-[18px] leading-[28px] font-normal text-secondary underline"
-            >
-              Visit Website{#if property.name}<span class="sr-only">: {property.name}</span>{/if}
-            </PrismicLink>
-          {/if}
-        </li>
-      {/each}
-    </ul>
   {/if}
 </ContentBand>
 
