@@ -78,3 +78,36 @@ test("no built page title carries the Reddoor brand", { tag: "@smoke" }, () => {
   });
   expect(titled, "pages whose <title> names Reddoor").toEqual([]);
 });
+
+// The removed /contact route must not be answered by a redirect or rewrite
+// either. Netlify reads a `_redirects` file from the project root, which the
+// adapter copies into the published directory, and `[[redirects]]` blocks from
+// netlify.toml. Each source is read when present; netlify.toml is always read,
+// so a missing file cannot pass by being absent.
+const NETLIFY_TOML = fileURLToPath(new URL("../../netlify.toml", import.meta.url));
+const ROOT_REDIRECTS = fileURLToPath(new URL("../../_redirects", import.meta.url));
+const BUILT_REDIRECTS = join(BUILD, "_redirects");
+const isContact = (source: string) =>
+  source.trim().replace(/\/+$/, "").toLowerCase() === "/contact";
+
+const redirectSources = (file: string) =>
+  existsSync(file)
+    ? readFileSync(file, "utf8")
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line && !line.startsWith("#"))
+        .map((line) => line.split(/\s+/)[0])
+    : [];
+
+test("no redirect or rewrite rule takes /contact as its source", { tag: "@smoke" }, () => {
+  const toml = readFileSync(NETLIFY_TOML, "utf8");
+  expect(toml, "netlify.toml read").toContain("[build]");
+  const tomlSources = [...toml.matchAll(/^\s*from\s*=\s*["']([^"']+)["']/gm)].map((m) => m[1]);
+
+  const offending = [
+    ...tomlSources,
+    ...redirectSources(ROOT_REDIRECTS),
+    ...redirectSources(BUILT_REDIRECTS),
+  ].filter(isContact);
+  expect(offending, "rules whose source is /contact").toEqual([]);
+});
