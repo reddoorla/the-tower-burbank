@@ -548,3 +548,21 @@ section[data-slice-type="property_within"].band-rise-soft
     );
   }
 }
+
+/* The leasing footer is the live page's own footer (#footer0), and it ends in
+   94px of space: a 30px row for its dead TBP-Outline-Web.png logo and the
+   footer's 50px padding, with a 14px line residue. On a page that ends in it,
+   the site footer's Privacy Policy line is set into the last 37px of that
+   space (24px tall, 13px under it), not as a 144px block under the page, so
+   the page keeps the live footer's height. */
+main:has(> section[data-slice-type="leasing_footer"]:last-child)
+  > section[data-slice-type="leasing_footer"] {
+  padding-bottom: 57px;
+}
+main:has(> section[data-slice-type="leasing_footer"]:last-child) + footer {
+  padding-top: 0;
+  padding-bottom: 13px;
+}
+main:has(> section[data-slice-type="leasing_footer"]:last-child) + footer > p {
+  margin-top: 0;
+}
