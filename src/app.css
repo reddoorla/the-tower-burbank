@@ -459,3 +459,49 @@ main > section.hero-band:first-child {
     filter: blur(0.5px);
   }
 }
+
+/* Live band 4 (#page-block-4, matching/spec/capture/pages/index.html:9) is one
+   Blux band holding both the amenity grid and the gallery, under one ground:
+   `linear-gradient(#fff 10%, #afada8 100%)` across both. Here they are two
+   slices, so when an amenity grid on band-rise-10 is followed directly by a
+   gallery on band-rise-10, the one gradient is split between them: the grid
+   is taken as the top 60% of the band (the live split is 57.9% at 1440 and
+   62.3% at 900 and 834) or 66% at phone width (65.7% at 390), and each half's
+   stops are that band's stops in its own box, so the colour is continuous at
+   the seam. */
+section[data-slice-type="amenity_grid"].band-rise-10:has(
+    + section[data-slice-type="gallery_slider"].band-rise-10
+  ) {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) 15.15%,
+    var(--color-stone) 151.5%
+  );
+}
+section[data-slice-type="amenity_grid"].band-rise-10
+  + section[data-slice-type="gallery_slider"].band-rise-10 {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-background) -164.7%,
+    var(--color-stone) 100%
+  );
+}
+@media (min-width: 601px) {
+  section[data-slice-type="amenity_grid"].band-rise-10:has(
+      + section[data-slice-type="gallery_slider"].band-rise-10
+    ) {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) 16.67%,
+      var(--color-stone) 166.67%
+    );
+  }
+  section[data-slice-type="amenity_grid"].band-rise-10
+    + section[data-slice-type="gallery_slider"].band-rise-10 {
+    background-image: linear-gradient(
+      180deg,
+      var(--color-background) -125%,
+      var(--color-stone) 100%
+    );
+  }
+}
