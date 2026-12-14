@@ -110,9 +110,11 @@ describe("resolveContent", () => {
     expect(() => resolveContent(HOME, missing, altText)).toThrow(/no uploaded asset/);
   });
 
-  it("gives a photo its written alt and an icon beside its label an empty one", () => {
+  it("gives a photo its written alt, and an icon or badge beside its label an empty one", () => {
     expect(altInPlace("a83f06e5-2299-44e3-8115-bae4a19bc629.jpg", altText)).toMatch(/lobby/i);
     expect(altInPlace("11c5ff49-17f1-4bbc-a60e-47cb7f3dd8f7.png", altText)).toBe("");
+    // The LEED badge sits beside its 'LEED GOLD CERTIFIED' label and is decorative in place.
+    expect(altInPlace("9d9c88d3-4d3e-4b71-aacc-c545baaca8bb.png", altText)).toBe("");
   });
 });
 
@@ -168,25 +170,27 @@ const decode = (s: string) =>
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&nbsp;/g, " ");
-// Every text the page shows, with <br> as a line break, plus every attribute
-// value (hrefs, the mailto: and tel: targets).
-const shownText = decode(
-  html
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+
+// Every whole text node the page shows, in the page's order. <br> ends a line,
+// so a node is split there; each line is trimmed and whitespace-normalised as
+// the page shows it. A content line must EQUAL one of these, never sit inside a
+// longer one, and must come after the line before it: the same words elsewhere
+// on the page (the nav's "Burbank", the map's "The Tower") do not stand in for it.
+const textNodes = [
+  ...html
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ")
     .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]+>/g, " "),
-)
-  .split("\n")
-  .map((line) => line.replace(/\s+/g, " ").trim())
-  .join("\n");
-const attributeValues = [...html.matchAll(/="([^"]*)"/g)].map((m) => decode(m[1]!));
-const onLivePage = (s: string) =>
-  s
-    .split("\n")
-    .every((line) => shownText.includes(line) || attributeValues.some((v) => v.includes(line)));
+    .matchAll(/>([^<]+)</g),
+]
+  .flatMap((m) => decode(m[1]!).split("\n"))
+  .map(norm)
+  .filter(Boolean);
+// Every attribute value on the page: the hrefs, and the tel: and mailto: targets.
+const attributeValues = new Set([...html.matchAll(/="([^"]*)"/g)].map((m) => decode(m[1]!)));
 
-// Fields that hold no visible copy (layout choices), or accessible names and
-// labels the live page has no text for (inventions named in the PR body).
+// Keys that hold no visible copy: layout choices, and accessible names or
+// labels the live page has no text for (named in the PR body).
 const NOT_COPY = new Set([
   "slice_type",
   "variation",
@@ -199,52 +203,101 @@ const NOT_COPY = new Set([
   "height",
   "link_type",
   "target",
-  "label", // GallerySlider's accessible name; Stats figures' labels are checked below
   "video_title",
   "map_label",
 ]);
+// Fields exempt by path, not by key: GallerySlider's label is its accessible
+// name. Every other `label` is visible copy and is checked.
+const EXEMPT_PATHS = new Set(["gallery_slider.label"]);
 
-function copyOf(value: unknown, key = ""): string[] {
+type Copy = { path: string; text: string; kind: "text" | "url" | "tel" };
+function copyOf(value: unknown, path: string, key = ""): Copy[] {
   // The stats figures are text the live page bakes into Tower-Info.png: checked below.
   if (key === "figures") return [];
-  if (typeof value === "string") return NOT_COPY.has(key) || value === "" ? [] : [value];
-  if (Array.isArray(value)) return value.flatMap((v) => copyOf(v, key));
+  if (typeof value === "string") {
+    if (value === "" || NOT_COPY.has(key) || EXEMPT_PATHS.has(path)) return [];
+    const kind = key === "url" ? "url" : key === "phone_href" ? "tel" : "text";
+    return [{ path, text: value, kind }];
+  }
+  if (Array.isArray(value)) return value.flatMap((v) => copyOf(v, path, key));
   if (value === null || typeof value !== "object") return [];
   if ("__img" in value || "__media" in value) return [];
-  if ("type" in value && "text" in value && "spans" in value) return copyOf(value.text);
-  return Object.entries(value).flatMap(([k, v]) => copyOf(v, k));
+  if ("type" in value && "text" in value && "spans" in value) return copyOf(value.text, path);
+  return Object.entries(value).flatMap(([k, v]) => copyOf(v, `${path}.${k}`, k));
 }
+// The address grid's names, addresses and links are checked in order against the
+// live grid below, so the copy walk leaves that band out.
+const copies: Copy[] = HOME.slices.flatMap((s: { slice_type: string; primary: unknown }) =>
+  s.slice_type === "burbank_map" ? [] : copyOf(s.primary, s.slice_type),
+);
+const slice = (type: string) =>
+  HOME.slices.find((s: { slice_type: string }) => s.slice_type === type);
 
 describe("the seeded copy is the live page's, exactly", () => {
-  it("finds every string of the content on the captured page", () => {
-    const strings = copyOf(HOME.slices);
-    expect(strings.length).toBeGreaterThan(50);
-    const missing = strings.filter((s) => !onLivePage(s));
+  it("finds every line of every string as a whole text node, in the page's order", () => {
+    const lines = copies
+      .filter((c) => c.kind === "text")
+      .flatMap((c) => c.text.split("\n").map((line) => ({ path: c.path, line })));
+    // A floor against an empty walk, not a pin on the count.
+    expect(lines.length).toBeGreaterThan(40);
+    let from = 0;
+    const missing: string[] = [];
+    for (const { path, line } of lines) {
+      const at = textNodes.indexOf(line, from);
+      if (at < 0) missing.push(`${path}: ${JSON.stringify(line)}`);
+      else from = at + 1;
+    }
     expect(missing).toEqual([]);
   });
 
-  it("finds the stats figures, which the live page bakes into an image, in that image's alt", () => {
-    const figures = (
-      HOME.slices as Array<{ slice_type: string; primary: Record<string, unknown> }>
-    ).find((s) => s.slice_type === "stats")!.primary.figures as Array<{
-      label: string;
-      value: string;
-    }>;
-    const panel = altText["8a13d429-7d69-4b22-badf-3397e04c3747.png"]!.alt.toLowerCase();
-    for (const f of figures) expect(panel, f.value).toContain(f.value.toLowerCase());
+  it("finds every link target and phone number as an attribute of the live page", () => {
+    const missing = copies
+      .filter((c) => c.kind !== "text")
+      .filter((c) => !attributeValues.has(c.kind === "tel" ? `tel:${c.text}` : c.text))
+      .map((c) => `${c.path}: ${c.text}`);
+    expect(missing).toEqual([]);
   });
 
-  it("lists every property of the live address grid, in its order", () => {
-    const live = [...html.matchAll(/<a[^>]*href="([^"]*)"[^>]*>[^<]*Visit Website/g)].map(
-      (m) => m[1],
-    );
-    const map = (
-      HOME.slices as Array<{ slice_type: string; primary: Record<string, unknown> }>
-    ).find((s) => s.slice_type === "burbank_map")!.primary.properties as Array<{
-      link: { url: string };
-    }>;
+  it("states the stats figures exactly, as the image bakes them in", () => {
+    const figures = slice("stats")!.primary.figures as Array<{ label: string; value: string }>;
+    expect(figures).toEqual([
+      { label: "TOTAL", value: "490,000 SF" },
+      { label: "AVAILABLE", value: "3,000 SF to 19,300 SF" },
+      { label: "", value: "Contiguous to 38,500" },
+    ]);
+    // The image's own written alt carries each figure as one phrase.
+    const panel = altText["8a13d429-7d69-4b22-badf-3397e04c3747.png"]!.alt.toLowerCase();
+    for (const f of figures) {
+      expect(panel, f.value).toContain(`${f.label} ${f.value}`.trim().toLowerCase());
+    }
+  });
+
+  it("lists every property of the live address grid, in its order, with its address and link", () => {
+    const live = [
+      ...html.matchAll(
+        /<h4 class="block-title text5">([^<]*)<\/h4><div class="block-body text8">([\s\S]*?)<\/div><div class="block-subbody text8"><a href="([^"]*)"[^>]*>Visit Website<\/a>/g,
+      ),
+    ].map((m) => [
+      norm(decode(m[1]!)),
+      decode(m[2]!)
+        .split(/<br\s*\/?>/i)
+        .map((s) => norm(s.replace(/<[^>]+>/g, "")))
+        .filter(Boolean),
+      m[3]!,
+    ]);
+    const mapPrimary = slice("burbank_map")!.primary as {
+      highlight: string;
+      properties: Array<{ name: string; address: Array<{ text: string }>; link: { url: string } }>;
+    };
+    const map = mapPrimary.properties.map((p) => [
+      p.name,
+      p.address.map((a) => a.text),
+      p.link.url,
+    ]);
     expect(live.length).toBeGreaterThan(0);
-    expect(map.map((p) => p.link.url)).toEqual(live);
+    expect(map).toEqual(live);
+    // The property the map marks is one of the grid's own names.
+    expect(live.map((row) => row[0])).toContain(mapPrimary.highlight);
   });
 
   it("places the images in the order the live page shows them", () => {
@@ -364,13 +417,19 @@ describe("resolveContent writes the shapes the Migration API accepts", () => {
   });
 
   it("crops the tower illustration as the live page does, hiding the suite table", () => {
+    // The live page's own crop, read from its markup: data-opt="crop:WxHxXxY".
+    const opt = html.match(
+      /data-media="503ecf5b-aedf-4788-a3cd-8a04d70e124e\.png" data-opt="crop:(\d+)x(\d+)x(\d+)x(\d+)"/,
+    );
+    expect(opt, "the live page's crop of the illustration").not.toBeNull();
+    const [w, h, x, y] = opt!.slice(1).map(Number);
     const stats = (
       data.slices as Array<{
         slice_type: string;
         primary: { illustration: { url: string; dimensions: unknown } };
       }>
     ).find((s) => s.slice_type === "stats")!;
-    expect(stats.primary.illustration.url).toContain("rect=0,0,1952,2450");
-    expect(stats.primary.illustration.dimensions).toEqual({ width: 1952, height: 2450 });
+    expect(stats.primary.illustration.url).toContain(`rect=${x},${y},${w},${h}`);
+    expect(stats.primary.illustration.dimensions).toEqual({ width: w, height: h });
   });
 });
