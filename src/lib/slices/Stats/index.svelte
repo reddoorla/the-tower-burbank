@@ -50,90 +50,117 @@
   );
 </script>
 
+<!-- Band 7 of the live page (#page-block-7, matching/spec/capture/pages/index.html:9):
+     a white Blux grid-2 row from 601px (stacked at max-width:600px,
+     pages/index.html:5) whose halves share its height (cagridFlexHeight).
+     Left (#page-block-7-item-0): the ground, with inline padding:80px 12% of
+     the half; the heading h4.text11 (600 20/30) with inline padding:20px 0 30px;
+     the rule on its own 16px line; then the rows with inline padding:80px 0 0,
+     40px apart (.grid-1-s40), each a 20% icon holder (the icon 120px, never
+     wider than its holder) beside an 80% label, h5.text5 (margin:10px 0); at
+     ≤700 the holders are full width, so the label sits under the icon
+     (.grid-2-r20/.grid-2-r80, pages/index.html:5).
+     Right (#page-block-7-item-1, inline padding:0 0 40px): the illustration at
+     full width, then the figures. Live they are the picture Tower-Info.png in a
+     box at padding:0 4%, its ratio 34.1033%; here they are text laid out on the
+     picture's own grid in container units, so they scale with the box as the
+     picture does (LEDGER 2026-12-10, stats). -->
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
   id={slice.primary.anchor || undefined}
-  sectionClass={ground}
-  contentClass="grid w-full max-w-[1280px] md:grid-cols-2 md:px-[4%]"
+  contentClass="flex w-full flex-col min-[601px]:flex-row"
 >
-  <div use:animateIn class="px-4 py-16 md:py-20 md:pr-[clamp(24px,calc(6.25vw-4px),87px)] md:pl-0">
-    {#if slice.primary.heading?.trim()}
-      <h2
-        class="font-display text-[20px] leading-[30px] font-semibold uppercase tracking-[1.5px] text-primary"
-      >
-        {slice.primary.heading?.trim()}
-      </h2>
-    {/if}
-    <img
-      src="/rules/line-black.png"
-      alt=""
-      aria-hidden="true"
-      width="137"
-      height="26"
-      class="mt-6 mb-8 h-auto w-[50px]"
-    />
+  <div class="w-full min-[601px]:w-1/2 {ground}">
+    <div use:animateIn class="px-[12%] py-[80px]">
+      {#if slice.primary.heading?.trim()}
+        <h2
+          class="pt-[20px] pb-[30px] font-display text-[20px] leading-[30px] font-semibold tracking-[1.5px] text-primary uppercase"
+        >
+          {slice.primary.heading?.trim()}
+        </h2>
+      {/if}
+      <div class="text-[16px] leading-[19.5px]">
+        <img
+          src="/rules/line-black.png"
+          alt=""
+          aria-hidden="true"
+          width="137"
+          height="26"
+          class="inline-block h-auto w-[50px] align-middle"
+        />
+      </div>
 
-    <div class="flex flex-col gap-8">
-      {#each rows as row, i (i)}
-        <!-- Below 390px the 120px icon and a 16px gap leave room for the longest
-             label word; from 390 up the gap is the comp's 24px. -->
-        <div class="flex items-center gap-4 min-[390px]:gap-6">
-          <PrismicImage
-            field={row.icon}
-            alt=""
-            widths={cappedWidths(row.icon)}
-            sizes="120px"
-            loading="lazy"
-            class="h-[100px] w-[100px] shrink-0 min-[390px]:h-[120px] min-[390px]:w-[120px] md:h-[109px] md:w-[109px]"
-          />
-          <p
-            class="min-w-0 text-[15px] leading-[26px] font-medium uppercase tracking-[1.5px] text-primary"
-          >
-            {#each linesOf(row.label) as line, j (j)}
-              {#if j > 0}<br />{/if}{line}
-            {/each}
-          </p>
-        </div>
-      {/each}
+      <div class="flex flex-col gap-[40px] pt-[80px]">
+        {#each rows as row, i (i)}
+          <div class="min-[701px]:flex min-[701px]:items-start">
+            <div class="pt-px min-[701px]:w-1/5">
+              <PrismicImage
+                field={row.icon}
+                alt=""
+                widths={cappedWidths(row.icon)}
+                sizes="120px"
+                loading="lazy"
+                class="aspect-square h-auto w-full max-w-[120px]"
+              />
+            </div>
+            <p
+              class="my-[10px] min-w-0 text-[15px] leading-[26px] font-medium tracking-[1.5px] text-primary uppercase min-[701px]:w-4/5"
+            >
+              {#each linesOf(row.label) as line, j (j)}
+                {#if j > 0}<br />{/if}{line}
+              {/each}
+            </p>
+          </div>
+        {/each}
+      </div>
     </div>
   </div>
 
-  <div use:animateIn class="px-4 pb-16 md:px-0 md:pb-0">
-    <!-- The illustration keeps its own aspect ratio: full column width, up to the comp's 720px. -->
+  <div use:animateIn class="w-full pb-[40px] min-[601px]:w-1/2">
     <PrismicImage
       field={slice.primary.illustration}
       fallbackAlt=""
       widths={cappedWidths(slice.primary.illustration)}
-      sizes="(min-width: 768px) 720px, 100vw"
+      sizes="(min-width: 601px) 50vw, 100vw"
       loading="lazy"
-      class="h-auto w-full max-w-[720px]"
+      class="h-auto w-full"
     />
 
     {#if figureGroups.length}
-      <img
-        src="/rules/line-black.png"
-        alt=""
-        aria-hidden="true"
-        width="137"
-        height="26"
-        class="mt-8 h-auto w-[50px]"
-      />
-      {#each figureGroups.filter((g) => !g.label) as lead, i (i)}
-        {#each lead.values as value, j (j)}
-          <p class="mt-6 text-[28px] leading-[40px] font-light text-primary">{value}</p>
-        {/each}
-      {/each}
-      <dl class="mt-6 flex flex-wrap gap-x-12 gap-y-6 text-primary">
-        {#each figureGroups.filter((g) => g.label) as group, i (i)}
-          <div>
-            <dt class="text-sm font-semibold uppercase tracking-[1.5px]">{group.label}</dt>
-            {#each group.values as value, j (j)}
-              <dd class="text-[28px] leading-[40px] font-light">{value}</dd>
+      <!-- Tower-Info.png's grid, measured on its 1399px rendition: the rule
+           63px wide at 38,53; rows 64px apart with cap tops from 121; labels
+           at x 21 (500), values at x 275 (400); cap height 25.5px, so a
+           Montserrat size of 2.6% of the box. -->
+      <div class="px-[4%]">
+        <div class="@container mx-auto aspect-[100/34.1033] w-full max-w-[1645px]">
+          <img
+            src="/rules/line-black.png"
+            alt=""
+            aria-hidden="true"
+            width="137"
+            height="26"
+            class="ml-[2.72cqw] block h-auto w-[4.5cqw] pt-[3.6cqw]"
+          />
+          <dl
+            class="mt-[2.8cqw] ml-[1.5cqw] text-[max(12px,2.6cqw)] leading-[max(21px,4.57cqw)] text-ink"
+          >
+            {#each figureGroups as group, i (i)}
+              <div class="grid grid-cols-[18.16cqw_auto]">
+                <dt
+                  class="col-start-1 font-medium uppercase"
+                  style="grid-row: span {group.values.length}"
+                >
+                  {group.label}
+                </dt>
+                {#each group.values as value, j (j)}
+                  <dd class="col-start-2 font-normal">{value}</dd>
+                {/each}
+              </div>
             {/each}
-          </div>
-        {/each}
-      </dl>
+          </dl>
+        </div>
+      </div>
     {/if}
   </div>
 </ContentBand>
