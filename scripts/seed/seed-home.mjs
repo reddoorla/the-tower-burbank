@@ -153,7 +153,7 @@ export function resolveContent(content, assets, altText) {
 // The network part: run only from the command line.
 
 /** @param {string} token @returns {Promise<Asset[]>} */
-async function listAssets(token) {
+export async function listAssets(token) {
   /** @type {Asset[]} */
   const all = [];
   let cursor;

@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" />
+    <!-- The Tower's own icon, live's two sizes (matching/spec/capture/, sha256
+         pinned in tests/smoke/favicon.spec.ts). -->
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" sizes="96x96" />
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon-192.png" sizes="192x192" />
     <link
       rel="preload"
       href="%sveltekit.assets%/fonts/montserrat-latin.woff2"
@@ -10,7 +13,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon.png" />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/favicon-192.png" />
     <meta name="viewport" content="width=device-width" />
     <!-- The no-JS half of the scroll reveal's first-paint hidden state (app.css,
          `[data-reveal]`). With scripting off this style applies and every
