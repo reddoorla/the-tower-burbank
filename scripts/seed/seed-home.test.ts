@@ -233,21 +233,138 @@ const copies: Copy[] = HOME.slices.flatMap((s: { slice_type: string; primary: un
 const slice = (type: string) =>
   HOME.slices.find((s: { slice_type: string }) => s.slice_type === type);
 
-describe("the seeded copy is the live page's, exactly", () => {
-  it("finds every line of every string as a whole text node, in the page's order", () => {
-    const lines = copies
-      .filter((c) => c.kind === "text")
-      .flatMap((c) => c.text.split("\n").map((line) => ({ path: c.path, line })));
-    // A floor against an empty walk, not a pin on the count.
-    expect(lines.length).toBeGreaterThan(40);
-    let from = 0;
-    const missing: string[] = [];
-    for (const { path, line } of lines) {
-      const at = textNodes.indexOf(line, from);
-      if (at < 0) missing.push(`${path}: ${JSON.stringify(line)}`);
-      else from = at + 1;
+// The copy walk. Each seeded band that carries text owns one span of the page's
+// text nodes, found from its own lines and placed after the band before it. Within
+// a band, order does not matter: its lines and its span's nodes must be the same
+// multiset, so every line is on the page in that band and every node in that band
+// is a line. Across bands, order matters: the spans run in the page's band order
+// and never overlap. The map band is walked by its own tuple test, not here.
+
+// Nodes the content deliberately does not carry, each with its reason. The map
+// band's chrome: its span runs from the first of these to the last "Visit Website".
+const SKIP = new Map<string, string>([
+  ["map loading...", "the map's placeholder text, replaced once the map script runs"],
+  ["The Burbank Portfolio", "a map legend heading, not a content field"],
+  ["Studio And Offices", "a map legend entry, not a content field"],
+  ["Retail And Dining", "a map legend entry, not a content field"],
+  ["Hotel And Services", "a map legend entry, not a content field"],
+  ["Visit Website", "each grid row's link label; the row's href is checked by the tuple test"],
+]);
+
+// The visible lines one band carries: the copy walk's text, split on the line breaks.
+const linesOf = (slice: { slice_type: string; primary: unknown }): string[] =>
+  copyOf(slice.primary, slice.slice_type)
+    .filter((c) => c.kind === "text")
+    .flatMap((c) => c.text.split("\n"));
+
+type Band = { type: string; start: number; end: number };
+type Walk = { bands: Band[]; order: string[]; sets: string[]; lines: number };
+function walkBands(): Walk {
+  const bands: Band[] = [];
+  const order: string[] = [];
+  const sets: string[] = [];
+  let lines = 0;
+  let from = 0;
+  for (const s of HOME.slices as Array<{ slice_type: string; primary: unknown }>) {
+    if (s.slice_type === "burbank_map") {
+      const start = textNodes.findIndex((n, i) => i >= from && SKIP.has(n));
+      const end = textNodes.lastIndexOf("Visit Website");
+      if (start < 0 || end < start)
+        order.push("burbank_map: its chrome and grid are not on the page after the band before it");
+      else {
+        bands.push({ type: s.slice_type, start, end });
+        from = end + 1;
+      }
+      continue;
     }
-    expect(missing).toEqual([]);
+    const own = linesOf(s);
+    if (own.length === 0) continue;
+    lines += own.length;
+    const want = new Set(own);
+    const start = textNodes.findIndex((n, i) => i >= from && want.has(n));
+    if (start < 0) {
+      order.push(`${s.slice_type}: none of its lines is on the page after the band before it`);
+      continue;
+    }
+    // The span closes at the node that uses up the band's last line, so a line
+    // the page repeats later (the quote in the media rows) does not stretch it.
+    const bag = new Map<string, number>();
+    for (const l of own) bag.set(l, (bag.get(l) ?? 0) + 1);
+    let remaining = own.length;
+    let end = start - 1;
+    for (let i = start; i < textNodes.length && remaining > 0; i++) {
+      const left = bag.get(textNodes[i]!) ?? 0;
+      if (left > 0) {
+        bag.set(textNodes[i]!, left - 1);
+        remaining--;
+        end = i;
+      }
+    }
+    // Every node in the span is a line, or on the skip list. The bag is rebuilt for the span.
+    const spanBag = new Map<string, number>();
+    for (const l of own) spanBag.set(l, (spanBag.get(l) ?? 0) + 1);
+    const extra: string[] = [];
+    for (const n of textNodes.slice(start, end + 1)) {
+      const left = spanBag.get(n) ?? 0;
+      if (left > 0) spanBag.set(n, left - 1);
+      else if (!SKIP.has(n)) extra.push(n);
+    }
+    const missing = [...spanBag].filter(([, left]) => left > 0).map(([l]) => l);
+    for (const n of extra)
+      sets.push(
+        `${s.slice_type}: on the page in this band, not in the content: ${JSON.stringify(n)}`,
+      );
+    for (const l of missing)
+      sets.push(
+        `${s.slice_type}: in the content, not on the page in this band: ${JSON.stringify(l)}`,
+      );
+    bands.push({ type: s.slice_type, start, end });
+    from = end + 1;
+  }
+  return { bands, order, sets, lines };
+}
+
+// Text nodes from the first band to the leasing footer's last node that belong to
+// no band's span and are not on the skip list. A dropped band shows up here.
+function uncoveredNodes(walk: Walk): string[] {
+  const first = walk.bands[0];
+  const footer = walk.bands.find((b) => b.type === "leasing_footer");
+  if (!first || !footer) return ["the walk found no first band or no leasing footer"];
+  const covered = new Set<number>();
+  for (const b of walk.bands) for (let i = b.start; i <= b.end; i++) covered.add(i);
+  const out: string[] = [];
+  for (let i = first.start; i <= footer.end; i++) {
+    if (!covered.has(i) && !SKIP.has(textNodes[i]!))
+      out.push(`${i}: ${JSON.stringify(textNodes[i])}`);
+  }
+  return out;
+}
+
+describe("the seeded copy is the live page's, exactly", () => {
+  const walk = walkBands();
+
+  it("has a floor against an empty walk", () => {
+    // A floor against an empty walk, not a pin on the count.
+    expect(walk.lines).toBeGreaterThan(40);
+  });
+
+  it("places each band's span after the band before it, in the page's band order", () => {
+    expect(walk.order).toEqual([]);
+    expect(walk.bands.length).toBeGreaterThan(0);
+    walk.bands.forEach((b, i) => {
+      if (i > 0)
+        expect(b.start, `${b.type} overlaps the band before it`).toBeGreaterThan(
+          walk.bands[i - 1]!.end,
+        );
+    });
+  });
+
+  it("holds every band's lines and nothing else in its span (order within a band does not matter)", () => {
+    expect(walk.sets).toEqual([]);
+  });
+
+  it("leaves no text node from the first band to the leasing footer outside a band or the skip list", () => {
+    expect(uncoveredNodes(walk)).toEqual([]);
   });
 
   it("finds every link target and phone number as an attribute of the live page", () => {
@@ -256,6 +373,44 @@ describe("the seeded copy is the live page's, exactly", () => {
       .filter((c) => !attributeValues.has(c.kind === "tel" ? `tel:${c.text}` : c.text))
       .map((c) => `${c.path}: ${c.text}`);
     expect(missing).toEqual([]);
+  });
+
+  // Each contact as an ordered tuple: name, shown phone, tel: href, email text,
+  // mailto: href, licence. Todd Doney's shown and dialled numbers differ on the
+  // live page, and that mismatch is carried on purpose.
+  it("states each leasing contact as the live footer has it", () => {
+    const live = [
+      ...html.matchAll(
+        /<div class="footer0ullia">([^<]+)<\/div><\/li><li[^>]*><a class="footer0ullia" href="(tel:[^"]+)">([^<]+)<\/a><\/li><li[^>]*><a class="footer0ullia" href="(mailto:[^"]+)">([^<]+)<\/a><\/li><li[^>]*><div class="footer0ullia">([^<]+)<\/div>/g,
+      ),
+    ].map((m) => [decode(m[1]!), decode(m[3]!), m[2]!, decode(m[5]!), m[4]!, decode(m[6]!)]);
+    // A floor against an empty parse: the live footer holds two contacts.
+    expect(live).toHaveLength(2);
+    const contacts = (
+      slice("leasing_footer")!.primary.contacts as Array<{
+        name: string;
+        phone_display: string;
+        phone_href: string;
+        email: string;
+        license: string;
+      }>
+    ).map((c) => [
+      c.name,
+      c.phone_display,
+      `tel:${c.phone_href}`,
+      c.email,
+      `mailto:${c.email}`,
+      c.license,
+    ]);
+    expect(contacts).toEqual(live);
+  });
+
+  it("links 'A Property Within' where the live footer does", () => {
+    const live = html.match(
+      /<div class="footer0ullia">A Property Within<\/div><\/li><li[^>]*><a class="footer0ullia" href="([^"]+)"/,
+    );
+    expect(live, "the live footer's 'A Property Within' link").not.toBeNull();
+    expect(slice("leasing_footer")!.primary.within_link.url).toBe(decode(live![1]!));
   });
 
   it("states the stats figures exactly, as the image bakes them in", () => {
