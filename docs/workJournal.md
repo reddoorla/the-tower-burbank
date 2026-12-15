@@ -964,3 +964,47 @@ The five-round stop came at round 5. The operator chose one more round (decision
 **Measured.** On a local merge of this branch with P5 (`claude/p5` at `df73a8a`): `page-diff — FAIL  (threshold=0.1, scroll-page-time=250ms x 80 steps)`, 36 of 56 regions passing, every failure on ACCEPTED. The full-load diagnostic before it read 30 of 56, P5's `diag1` 32. That score belongs to the native rebuild; this lands on `main` without P5.
 
 **Landing order changed.** This PR was to wait for #19 (P5), because both append to this file and to `matching/LEDGER.md`. On 12-14 the operator switched the Tower to a frozen page (the workspace's `decisions/2026-12-14-2209-p1-145-switch-to-frozen-page.md`), and #19 is parked, not to be landed. The frozen-page brief uses this gate once it has landed, so it lands on `main` directly. Left open: reddoorla/reddoor-maintenance#2380 (`next.mjs` drops an other-scroll-time run without saying why) and #2382 (`--scroll-page-time` is a silent no-op on an installed site).
+
+## 2026-12-14 — The home page is the live page's own markup again, bound to Prismic, and three review rounds found what the gate could not (#22, `a495266`)
+
+**Why.** On 12-14 the operator dropped the native band-set rebuild of the Tower's home page for the July PoC's frozen page (home base `decisions/2026-12-14-2209-p1-145-switch-to-frozen-page.md`). `/` is now the live Blux page's captured HTML and CSS. Every visible text and image is a slot of the Prismic `frozen_page` document `home`, which `scripts/seed/seed-frozen-home.mjs` fills re-runnably: it found the uploaded assets by their sha256 notes, so nothing was uploaded, and took alt text from `alt-text.json`. Routes, `/privacy`, the handoff list and the MapLibre map carried over from the earlier batches. The native `page` `home` stays published as the fallback (the operator, 12-14).
+
+**Measured at the end.**
+
+- **The gate** against live, at 1440/900/834/390, runs `frozen1` to `frozen8`:
+  - 24 of 40 section-widths PASS at 0.0–1.9%.
+  - The 16 FAILs are the four LEDGER'd patches: three darkened slate grounds at 15–50%, and the map at 10–15%.
+- **Lighthouse mobile** (medians of 3, same hour), preview / live:
+  - Performance 93 / 83
+  - Accessibility 98 / 71
+  - Best practices 100 / 96
+  - SEO 58 / 92. All of SEO's gap is the mirror's own `X-Robots-Tag: noindex`; without it, both score 88.
+- **axe:** 0 serious or critical; live has 9.
+- **Sideways scroll:** none from 320 to 1440; live overflows from 710 to 1080.
+
+**Defects the gate did not see, and what hid them.**
+
+- **The starter's base styles leaked into a page that was meant to be byte-faithful.** The gate found three of them:
+  - `scrollbar-gutter:stable` narrowed every column by 15 px;
+  - `scroll-padding-top` doubled the anchor offset;
+  - the root `line-height` added 5 px per divider.
+
+  Review found the fourth, Tailwind's preflight: `box-sizing`, link underlines and list margins. A computed-style diff against live showed it, but the pixel gate never did, because the template's own CSS overrode it nearly everywhere. The fix is a `frozen-ua` cascade layer that reverts everything inside `.frozen-root`. It needed an explicit layer-order statement, because the injected style lands before `app.css`, and layers rank by first mention. The statement must name Tailwind's `properties` layer first, or older Safari and Firefox rank it above the utilities (round 2).
+
+- **The amenities slider changed height on every slide**, so the page below jumped every 4 s (at 900 px: 408 → 372 → 277). Live stacks its slides and holds 408. This build hides inactive slides with `display:none`, which the screen-reader story needs. The gate compares settled frames, so it never saw it.
+  - `holdTallest` holds the track at its tallest slide.
+  - Round 3 found that its first form read 1 px high, and lost the height on a resize mid-fade and on a late webfont.
+  - It now puts each slide in flow alone and reads the track, waits out a fade, and measures again on `document.fonts.ready`. The scripted height equals the no-JS height, which is live's.
+- **A catch-all** turned any Prismic failure into the native fallback page. A 5xx at build time would have shipped the wrong home page with no error. Only a genuine not-found now falls back.
+- **An image URL could break out of its CSS `url()`** through an HTML entity, because the parser decodes `&apos;` before CSS reads the attribute. Percent-encoding the quote was not enough; the URL is attribute-escaped as well.
+
+**Belief corrected.** I took the first headline probe ("text runs past the viewport, none clip from 701 to 990") as the whole answer. "INNOVATIVE" runs past its _column_, under the amenities panel, by up to 126 px. It does so on live too, and only a column-relative probe sees it. It is now `min(70px,7vw)` above 700 px.
+
+**Left as live has it, labelled `decision` in review.**
+
+- The phone link dials 213.593.1360 while the page shows 213.613.3330 (handoff Q1).
+- Live hides the slider's arrows at phone width and has no pause control. Here the arrows stay under reduced motion, where the slides would otherwise be out of reach.
+
+**Editor proof.** A release changed the closing headline to "COME BE A PART OF IT. (EDITOR TEST)". The operator published it, and the mirror showed it within minutes, in the prerendered HTML and the hydration data. A revert release is staged.
+
+**Tests.** The layout repairs are tested as rendered (`tests/smoke/frozen-layout.spec.ts`, `frozen-skip-link.spec.ts`), not as rule text: a rule that is present but outranked still fails. Each new test was seen red against a mutant; the table is in #22's body.
