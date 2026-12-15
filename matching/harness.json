@@ -3,6 +3,7 @@
   "cand": "http://localhost:5173",
   "matrix": [
     1440,
+    900,
     834,
     390
   ],
@@ -18,7 +19,7 @@
     "home": {
       "uid": "home",
       "ref": "/",
-      "cand": "/dev/match/home",
+      "cand": "/",
       "published": "/",
       "anchors": [],
       "spec": "home",

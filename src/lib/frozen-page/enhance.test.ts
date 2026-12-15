@@ -10,6 +10,7 @@ import {
 } from "./enhance";
 import { substitute } from "./substitute";
 import template from "./frozen/home.html?raw";
+import { readFileSync } from "node:fs";
 
 describe("rewriteHashlinks", () => {
   it("maps Blux digit hashlinks to their page-block ids", () => {
@@ -193,5 +194,24 @@ describe("the menu toggle", () => {
     expect(enhanceFrozenHtml(template)).toContain(
       'id="navigation0-menuicon" type="checkbox" aria-label="Menu"',
     );
+  });
+});
+
+describe("the starter's html rule", () => {
+  it("is reset on the frozen page: no gutter, no extra anchor padding, normal line height", () => {
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "html{scrollbar-gutter:auto;scroll-padding-top:0;line-height:normal}",
+    );
+  });
+});
+
+describe("the eyebrow face", () => {
+  it("defines ysxc, the family the artifact's eyebrow titles name", () => {
+    const style = readFileSync("src/lib/frozen-page/frozen/home.style.css", "utf8");
+    const named = new Set(
+      [...style.matchAll(/font-family:([^;,}]+)/g)].map((m) => m[1].trim().replace(/"/g, "")),
+    );
+    expect(named).toContain("ysxc");
+    expect(FROZEN_ENHANCE_CSS).toMatch(/@font-face\{font-family:ysxc;[^}]*font-weight:600/);
   });
 });

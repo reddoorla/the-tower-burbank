@@ -170,6 +170,19 @@ export const FROZEN_ENHANCE_CSS = [
   ".block-effects.rd-fx-wait{opacity:0!important;transform:translateY(18px)!important;transition:none!important}",
   ".block-effects.rd-fx-run{opacity:1!important;transform:none!important;transition:opacity .65s cubic-bezier(.2,.55,.88,.95),transform .65s cubic-bezier(.2,.55,.88,.95)!important}",
   '[id^="page-block-"]{scroll-margin-top:100px}',
+  // The starter's base `html` rule reserves a scrollbar gutter and pads anchor
+  // jumps by 100px. Live has neither: the gutter narrowed every column by 15px
+  // where scrollbars overlay (the matching gate's 834 run wrapped band 9's
+  // logos), and the padding stacked on the scroll-margin above, landing every
+  // nav anchor 200px down. Tailwind's preflight also sets `line-height:1.5`
+  // on html, which every line box with an inline-block in it (the divider
+  // rules) inherits: 25px instead of live's 20px, a 5px drift per divider
+  // (the gate's band 9 at 900). Unlayered, so it beats `@layer base`.
+  "html{scrollbar-gutter:auto;scroll-padding-top:0;line-height:normal}",
+  // The four eyebrow titles (`.text11`) name live's Typekit family `ysxc`,
+  // which is Montserrat SemiBold. Without this face they fell back to the
+  // system sans-serif. Same self-hosted file as Montserrat (app.css).
+  '@font-face{font-family:ysxc;font-style:normal;font-weight:600;font-display:swap;src:url("/fonts/montserrat-latin.woff2") format("woff2")}',
   "@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}",
   // Map legend plus/minus glyph: the live CSS centers the horizontal bar at
   // 50% of the chip but hardcodes the vertical bar at top:10px (and the active
