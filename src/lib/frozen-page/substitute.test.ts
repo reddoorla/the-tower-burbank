@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { substitute, styleTag, ANY_TOKEN_RE, type SlotValue } from "./substitute";
+import { substitute, styleTag, ANY_TOKEN_RE, DECORATIVE_SLOTS, type SlotValue } from "./substitute";
 
 const vals = (o: Record<string, SlotValue>) => new Map(Object.entries(o));
 
@@ -67,5 +67,48 @@ describe("styleTag", () => {
       expect(out).not.toContain("role=");
       expect(out).not.toContain("⟦");
     });
+  });
+});
+
+describe("substitute — editor-typed URLs", () => {
+  const one = (template: string, url: string) =>
+    substitute(template, new Map<string, SlotValue>([["k", { url }]]));
+
+  it("cannot break out of a video src attribute", () => {
+    const out = one('<video src="⟦i:k⟧" controls>', 'https://x/a.mp4" onloadstart="alert(1)');
+    expect(out).toBe('<video src="https://x/a.mp4&quot; onloadstart=&quot;alert(1)" controls>');
+  });
+
+  it("cannot break out of a CSS url() or its style attribute", () => {
+    const out = one(
+      '<div style="background-image: url(⟦i:k⟧);">',
+      'https://x/a.png\') ;" onmouseover="alert(1)',
+    );
+    expect(out).not.toMatch(/onmouseover="/);
+    expect(out).toMatch(
+      /^<div style="background-image: url\('https:\/\/x\/a\.png%27%29%20;%22%20onmouseover=%22alert%281%29'\);">$/,
+    );
+  });
+
+  it("keeps a Prismic image URL's query string intact", () => {
+    const url = "https://images.prismic.io/r/a.png?auto=format,compress&rect=0,0,10,10&w=10&h=10";
+    expect(one('<div style="background-image: url(⟦i:k⟧);">', url)).toContain(`url('${url}')`);
+  });
+
+  it("drops a URL that is not http(s) or root-relative", () => {
+    expect(one('<video src="⟦i:k⟧">', "javascript:alert(1)")).toBe('<video src="">');
+  });
+});
+
+describe("substitute — decorative icon slots", () => {
+  it("never names an icon that sits beside its own label, whatever its alt", () => {
+    const tpl = '<div class="ib" style="background-image: url(⟦i:s2.i0⟧);"></div>';
+    const out = substitute(
+      tpl,
+      new Map<string, SlotValue>([["s2.i0", { url: "https://x/gym.png", alt: "Kettlebell icon" }]]),
+    );
+    expect(DECORATIVE_SLOTS.has("s2.i0")).toBe(true);
+    expect(out).not.toContain("aria-label");
+    expect(out).not.toContain('role="img"');
   });
 });

@@ -19,6 +19,24 @@ const IMG_BARE_RE = /⟦i:([^⟧]+)⟧/g;
 /** Any residual token — a render bug if one survives substitution. */
 export const ANY_TOKEN_RE = /⟦[ti]:[^⟧]+⟧/;
 
+/**
+ * Image slots that sit beside their own text label (the amenity icons and the
+ * stats panel's icons and badge): decorative wherever they are, whatever the
+ * field's alt says. Prismic fills an empty image alt from the asset's library
+ * alt, so an editor cannot clear it to mark one decorative; the place decides.
+ */
+export const DECORATIVE_SLOTS: ReadonlySet<string> = new Set([
+  "s2.i0",
+  "s2.i1",
+  "s2.i2",
+  "s2.i3",
+  "s2.i4",
+  "s4.i1",
+  "s4.i2",
+  "s4.i3",
+  "s4.i4",
+]);
+
 const escapeAttr = (s: string): string =>
   s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -38,10 +56,27 @@ export function annotateAlts(template: string, values: Map<string, SlotValue>): 
   return template.replace(
     BG_TAG_RE,
     (tag, name: string, attrs: string, key: string, rest: string) => {
-      const alt = values.get(key)?.alt?.trim();
+      const alt = DECORATIVE_SLOTS.has(key) ? "" : values.get(key)?.alt?.trim();
       if (!alt || /\brole=/.test(tag)) return tag;
       return `<${name}${attrs}${rest} role="img" aria-label="${escapeAttr(alt)}">`;
     },
+  );
+}
+
+/** Only an http(s) or root-relative URL reaches the markup. A slot's
+ *  `media_url` is free text an editor types, so anything else renders empty. */
+function safeUrl(url: string | undefined): string {
+  const u = (url ?? "").trim();
+  return /^(https?:\/\/|\/)/i.test(u) ? u : "";
+}
+
+/** A URL inside `style="…url('…')…"`: the quote, the parentheses and the
+ *  attribute's own quote are percent-encoded, so the value cannot close the
+ *  `url()`, the declaration or the attribute. */
+function cssUrl(url: string | undefined): string {
+  return safeUrl(url).replace(
+    /['"()\\<>\s]/g,
+    (c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0").toUpperCase(),
   );
 }
 
@@ -53,8 +88,8 @@ export function annotateAlts(template: string, values: Map<string, SlotValue>): 
 export function substitute(template: string, values: Map<string, SlotValue>): string {
   return annotateAlts(template, values)
     .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-    .replace(IMG_URL_RE, (_, key: string) => `url('${values.get(key)?.url ?? ""}')`)
-    .replace(IMG_BARE_RE, (_, key: string) => values.get(key)?.url ?? "");
+    .replace(IMG_URL_RE, (_, key: string) => `url('${cssUrl(values.get(key)?.url)}')`)
+    .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
 }
 
 /**

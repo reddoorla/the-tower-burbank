@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { buildFrozenData, resolveFrozen, frozenUids } from "./load";
+import { NotFoundError } from "@prismicio/client";
+import { buildFrozenData, resolveFrozen } from "./load";
 import type { FrozenArtifact } from "./artifacts";
 import type { FrozenPageDoc } from "./frozen-page-doc";
 
@@ -74,7 +75,7 @@ describe("resolveFrozen — the Blux-only fall-through guarantee", () => {
   it("returns null (falls through) when the artifact exists but no frozen_page doc is published", async () => {
     const missClient = {
       getByUID: async () => {
-        throw new Error("No documents were returned");
+        throw new NotFoundError("No documents were returned", "https://x", undefined);
       },
     };
     expect(await resolveFrozen(missClient, "home", { home: art })).toBeNull();
@@ -96,11 +97,5 @@ describe("resolveFrozen — the Blux-only fall-through guarantee", () => {
     };
     await resolveFrozen(spyClient, "home", {});
     expect(queried).toBe(false);
-  });
-});
-
-describe("frozenUids", () => {
-  it("lists the uids that have a committed artifact", () => {
-    expect(frozenUids({ home: art, about: art }).sort()).toEqual(["about", "home"]);
   });
 });

@@ -12,15 +12,11 @@ import template from "./frozen/home.html?raw";
 // the only one that ever looked right.
 const parkedAt = (i: number) => (i === 0 ? "translateX(0%)" : `translateX(-${i}00%)`);
 
-// Each caption carries the double-rule mark that `restyleCarouselCaptions`
-// inserts, because redrawing it on every change is part of the contract now.
 const slide = (i: number, active: boolean) =>
   `<div class="block-subcontent cagriditem top grid-1 " style="width: 100%; ` +
   `transform: ${parkedAt(i)}; ${active ? "" : "pointer-events: none; "}` +
   `opacity: ${active ? 1 : 0};display:${active ? "block" : "none"}">` +
-  `<div id="page-block-8-item-${i}"><span class="rd-rule-box">` +
-  `<svg class="rd-rule"><line/><line/></svg></span>` +
-  `<h5>caption ${i}</h5></div></div>`;
+  `<div id="page-block-8-item-${i}"><h5>caption ${i}</h5></div></div>`;
 
 const markup = (slides = 3) =>
   `<section id="page-block-8" class="blocks0">` +
@@ -35,8 +31,6 @@ const els = () => [...document.querySelectorAll<HTMLElement>(".cagriditem")];
 const visible = () => els().map((e) => e.style.display);
 const shownIndex = () => visible().findIndex((d) => d === "block");
 const click = (id: string) => document.getElementById(id)!.click();
-const marks = (i: number) =>
-  [...els()[i].querySelectorAll(".rd-rule")].map((m) => m.getAttribute("class"));
 
 /** Run the cross-fade to completion: one frame to arm, then its timeout. */
 const settle = async () => {
@@ -168,6 +162,8 @@ describe("hydrateCarousels", () => {
   it("names the track as a carousel for screen readers", () => {
     hydrate();
     const track = document.querySelector(".caslider")!;
+    // aria-roledescription is only allowed on an element with a role.
+    expect(track.getAttribute("role")).toBe("region");
     expect(track.getAttribute("aria-roledescription")).toBe("carousel");
     expect(track.getAttribute("aria-label")).toBeTruthy();
   });
@@ -422,37 +418,6 @@ describe("preloading the offscreen photographs", () => {
   });
 });
 
-describe("the caption's rule mark", () => {
-  it("re-arms on the arriving slide and draws once the fade is done", async () => {
-    hydrate();
-    click("page-block-8-right");
-    // Armed immediately, so the mark is hidden for the whole fade rather than
-    // sitting there finished while the photograph arrives.
-    expect(marks(1)).toEqual(["rd-rule rd-fx-wait"]);
-    await settle();
-    expect(marks(1)).toEqual(["rd-rule rd-fx-run"]);
-  });
-
-  it("redraws every time, not just the first visit to a slide", async () => {
-    hydrate();
-    for (const _ of [0, 1, 2]) {
-      click("page-block-8-right");
-      await settle();
-    }
-    click("page-block-8-right"); // back to slide 1, seen before
-    expect(marks(1)).toEqual(["rd-rule rd-fx-wait"]);
-    await settle();
-    expect(marks(1)).toEqual(["rd-rule rd-fx-run"]);
-  });
-
-  it("leaves the first slide's mark to the page's own scroll reveal", () => {
-    // Hydration must not draw anything: the carousel may be far below the fold,
-    // and FrozenPage's IntersectionObserver owns that first reveal.
-    hydrate();
-    expect(marks(0)).toEqual(["rd-rule"]);
-  });
-});
-
 describe("the auto-advance", () => {
   it("moves on by itself every 7 seconds", async () => {
     hydrate();
@@ -530,13 +495,6 @@ describe("under prefers-reduced-motion", () => {
     expect(visible()).toEqual(["none", "block", "none"]);
     expect(els()[0].style.position).toBe("");
     expect(els()[0].style.transform).toBe("translateX(0%)");
-  });
-
-  it("leaves the rule mark finished rather than redrawing it", async () => {
-    hydrate();
-    click("page-block-8-right");
-    await settle();
-    expect(marks(1)).toEqual(["rd-rule"]);
   });
 
   it("never advances on its own", async () => {

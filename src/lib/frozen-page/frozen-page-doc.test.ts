@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { NotFoundError, RepositoryNotFoundError } from "@prismicio/client";
 import { getFrozenPageDoc, FROZEN_PAGE_TYPE } from "./frozen-page-doc";
 
 describe("getFrozenPageDoc", () => {
@@ -21,9 +22,23 @@ describe("getFrozenPageDoc", () => {
   it("returns null when the doc — or the frozen_page type — is absent", async () => {
     const client = {
       getByUID: async () => {
-        throw new Error("No documents were returned");
+        throw new NotFoundError("No documents were returned", "https://x", undefined);
       },
     };
     expect(await getFrozenPageDoc(client, "home")).toBeNull();
+  });
+
+  it("rethrows any other failure, so a prerender cannot quietly ship the fallback page", async () => {
+    for (const err of [
+      new Error("fetch failed"),
+      new RepositoryNotFoundError("Repository not found", "https://x", undefined),
+    ]) {
+      const client = {
+        getByUID: async () => {
+          throw err;
+        },
+      };
+      await expect(getFrozenPageDoc(client, "home")).rejects.toBe(err);
+    }
   });
 });

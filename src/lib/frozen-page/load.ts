@@ -60,8 +60,3 @@ export async function resolveFrozen(
   const doc = await getFrozenPageDoc(client, uid);
   return doc ? buildFrozenData(art, doc) : null;
 }
-
-/** Uids with a committed frozen artifact — the prerender entry list. */
-export function frozenUids(artifacts: Record<string, FrozenArtifact> = frozenArtifacts): string[] {
-  return Object.keys(artifacts);
-}

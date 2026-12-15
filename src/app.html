@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- The Tower's own icon, live's two sizes (matching/spec/capture/, sha256
-         pinned in tests/smoke/favicon.spec.ts). -->
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" sizes="96x96" />
-    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon-192.png" sizes="192x192" />
+    <!-- The Tower's own icon, live's two renditions (matching/spec/capture/,
+         sha256 pinned in tests/smoke/favicon.spec.ts). The builder served its
+         w:96 and w:192 requests as 100 and 134 pixels, so those are the sizes. -->
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon.png" sizes="100x100" />
+    <link rel="icon" type="image/png" href="%sveltekit.assets%/favicon-192.png" sizes="134x134" />
     <link
       rel="preload"
       href="%sveltekit.assets%/fonts/montserrat-latin.woff2"

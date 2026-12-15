@@ -38,4 +38,13 @@ describe("frozenSlotsFromDoc", () => {
     const [slot] = frozenSlotsFromDoc([{ key: "s0.i0", kind: "image", image: {} }]);
     expect(slot!.url).toBeUndefined();
   });
+
+  it("renders an empty text slot as &nbsp;, keeping the line live's markup keeps", () => {
+    const [blank, spaces] = frozenSlotsFromDoc([
+      { key: "h.t10", kind: "text", text: [] },
+      { key: "h.t11", kind: "text", text: [{ type: "paragraph", text: "  ", spans: [] }] },
+    ]);
+    expect(blank.text).toBe("&nbsp;");
+    expect(spaces.text).toBe("&nbsp;");
+  });
 });

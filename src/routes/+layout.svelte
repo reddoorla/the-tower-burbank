@@ -48,7 +48,15 @@
 {#if page.data.frozen}
   <!-- The frozen home page is a whole document of its own (its nav,
        footer and stylesheet are in the template): the app's chrome would
-       double them, so it renders bare (src/lib/frozen-page/). -->
+       double them, so it renders bare (src/lib/frozen-page/). The skip link
+       stays: its target is the bands' container, which enhance.ts marks
+       role="main" (WCAG 2.4.1). -->
+  <a
+    href="#page-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded focus:shadow"
+  >
+    Skip to main content
+  </a>
   {@render children?.()}
 {:else}
   <a

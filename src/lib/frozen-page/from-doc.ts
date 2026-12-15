@@ -33,10 +33,10 @@ export function frozenSlotsFromDoc(slots: FrozenDocSlot[]): FrozenRenderSlot[] {
       const url = s.image?.url || s.media_url || undefined;
       return { key: s.key, kind: "image", url, alt: s.image?.alt ?? "" };
     }
-    return {
-      key: s.key,
-      kind: "text",
-      text: escapeHtml(asText(s.text as never) ?? ""),
-    };
+    // An empty text slot renders `&nbsp;`, as live's markup has where a slot
+    // is blank (the spacer line between the two leasing agents, `h.t10`): an
+    // empty string would collapse that line.
+    const text: string = asText(s.text as never) ?? "";
+    return { key: s.key, kind: "text", text: text.trim() ? escapeHtml(text) : "&nbsp;" };
   });
 }

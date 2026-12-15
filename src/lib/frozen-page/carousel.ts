@@ -37,7 +37,7 @@
 //
 // — Motion (2026-08-03, Tucker) —
 //
-// Three behaviours sit on top of that resting contract:
+// Two behaviours sit on top of that resting contract:
 //
 //   1. Slides CROSS-FADE rather than cut. The swap used to be instant: the
 //      freeze's `transition` computes to `all 0s`, so setting opacity did
@@ -47,14 +47,7 @@
 //      slide is therefore lifted to `position:absolute` for the length of the
 //      fade only, so it overlays instead of displacing, and every property it
 //      borrowed is handed back when the fade ends.
-//   2. The caption's rule mark REDRAWS on each change, once the fade has
-//      finished, using the same wait/run classes and the same easing as every
-//      other mark on the page (see RULE_MARK_CSS). Marks inside a hidden slide
-//      were never observed by FrozenPage's IntersectionObserver — a
-//      `display:none` element reports a zero rect, so it never counted as
-//      below-the-fold — which left slides 2 and 3 showing a finished mark that
-//      had never animated.
-//   3. The slider AUTO-ADVANCES every 7s, in whichever direction the last
+//   2. The slider AUTO-ADVANCES every 4s (live's autoplay:4000), in whichever direction the last
 //      arrow click went, and the countdown restarts from zero on every click so
 //      a reader is never interrupted mid-look.
 //
@@ -80,8 +73,7 @@ const ARROWS = { prev: "-left", next: "-right" } as const;
 export const FADE_MS = 500;
 
 /**
- * The site's one motion curve, shared with the rule marks and the body-link
- * underlines (see RULE_MARK_CSS and UNDERLINE_DRAW_CSS).
+ * The fade's motion curve.
  *
  * The fade shipped on the CSS default `ease` at first, which was a default
  * rather than a decision — the page already had a curve and this was quietly
@@ -154,32 +146,6 @@ function settle(s: Slider, slide: HTMLElement, i: number, on: boolean): void {
   slide.style.inset = "";
   slide.style.zIndex = "";
   slide.setAttribute("aria-hidden", on ? "false" : "true");
-}
-
-/**
- * Re-arm the caption's rule mark and draw it in.
- *
- * The mark rides the same two classes the scroll reveal uses, so the animation
- * is defined in exactly one place (RULE_MARK_CSS) and a change to the site's
- * draw easing reaches the carousel for free. `rd-fx-wait` carries
- * `transition:none`, so the reset to a hidden mark is instant and only the
- * run back to zero is animated.
- */
-function drawMarks(s: Slider, slide: HTMLElement, delay: number): void {
-  const marks = [...slide.querySelectorAll<SVGElement>(".rd-rule")];
-  if (!marks.length) return;
-  for (const m of marks) {
-    m.classList.remove("rd-fx-run");
-    m.classList.add("rd-fx-wait");
-  }
-  s.timers.push(
-    window.setTimeout(() => {
-      for (const m of marks) {
-        m.classList.remove("rd-fx-wait");
-        m.classList.add("rd-fx-run");
-      }
-    }, delay),
-  );
 }
 
 /**
@@ -290,8 +256,6 @@ function crossfade(s: Slider, from: number, index: number): void {
       settle(s, outgoing, from, false);
     }, FADE_MS),
   );
-
-  drawMarks(s, incoming, FADE_MS);
 }
 
 /** Start (or restart) the auto-advance countdown from zero. */
@@ -500,6 +464,7 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
     // activation comes free and no roles are added. What the markup does NOT
     // say is that the three slides are one region whose content swaps, which is
     // the part a screen reader needs to make sense of the buttons.
+    track.setAttribute("role", "region");
     track.setAttribute("aria-roledescription", "carousel");
     track.setAttribute("aria-label", "Gallery");
     show(s, s.at);

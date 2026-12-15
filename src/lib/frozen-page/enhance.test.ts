@@ -1,40 +1,16 @@
 import { describe, it, expect } from "vitest";
 import {
-  rewriteHashlinks,
   decodeCfEmail,
   rewriteCfEmails,
   enhanceFrozenHtml,
-  stripNoopFontOnload,
   FROZEN_ENHANCE_CSS,
+  markMainLandmark,
+  fixMenuButton,
   PORTFOLIO_LINK_NAME,
 } from "./enhance";
 import { substitute } from "./substitute";
 import template from "./frozen/home.html?raw";
 import { readFileSync } from "node:fs";
-
-describe("rewriteHashlinks", () => {
-  it("maps Blux digit hashlinks to their page-block ids", () => {
-    const html =
-      '<a class="navigation0ullia data-hashlink" href="/#1">A</a>' +
-      '<a class="navigation0ullia data-hashlink" href="/#5">B</a>';
-    const out = rewriteHashlinks(html);
-    expect(out).toContain('href="#page-block-1"');
-    expect(out).toContain('href="#page-block-5"');
-    expect(out).not.toContain('href="/#');
-  });
-
-  it("applies per-site overrides when a measured target differs from page-block-N", () => {
-    const html = '<a class="navigation0ullia data-hashlink" href="/#11">C</a>';
-    expect(rewriteHashlinks(html, { "11": "footer0" })).toContain('href="#footer0"');
-  });
-
-  it("leaves named anchors, plain roots, and external urls alone", () => {
-    const html =
-      '<a href="#site-icon-left">x</a><a href="/">y</a>' +
-      '<a href="https://example.com/#5">z</a><a href="/#about">w</a>';
-    expect(rewriteHashlinks(html)).toBe(html);
-  });
-});
 
 describe("decodeCfEmail", () => {
   it("decodes a real payload from the-pointe's footer", () => {
@@ -55,43 +31,11 @@ describe("rewriteCfEmails", () => {
   });
 });
 
-describe("stripNoopFontOnload", () => {
-  it("drops the blocked no-op onload from the font link and keeps the link", () => {
-    const html =
-      '<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat" media="all" as="style" onload="this.rel=\'stylesheet\'">';
-    const out = stripNoopFontOnload(html);
-    expect(out).not.toContain("onload");
-    expect(out).toContain('rel="stylesheet"');
-    expect(out).toContain('href="https://fonts.googleapis.com/css?family=Montserrat"');
-  });
-
-  it("keeps the onload on a preload link, where the handler applies the sheet", () => {
-    const html =
-      '<link rel="preload" as="style" href="https://fonts.googleapis.com/css?family=Montserrat" onload="this.rel=\'stylesheet\'">';
-    expect(stripNoopFontOnload(html)).toBe(html);
-  });
-
-  it("leaves other inline handlers alone", () => {
-    const html = '<button onclick="go()">x</button>';
-    expect(stripNoopFontOnload(html)).toBe(html);
-  });
-});
-
 describe("enhanceFrozenHtml + css", () => {
-  it("removes the font link's no-op onload on the way out", () => {
-    const out = enhanceFrozenHtml(
-      '<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=M" onload="this.rel=\'stylesheet\'">',
-    );
-    expect(out).not.toContain("onload");
-  });
-
-  it("applies both repairs", () => {
+  it("repairs the email links on the way out", () => {
     const html =
-      '<a class="data-hashlink" href="/#5">Nav</a>' +
       '<a href="/cdn-cgi/l/email-protection#7e2a111a1a503a11101b073e1d1c0c1b501d1113">mail</a>';
-    const out = enhanceFrozenHtml(html);
-    expect(out).toContain('href="#page-block-5"');
-    expect(out).toContain('href="mailto:Todd.Doney@cbre.com"');
+    expect(enhanceFrozenHtml(html)).toContain('href="mailto:Todd.Doney@cbre.com"');
   });
 
   it("ships the reveal + anchor css", () => {
@@ -213,5 +157,57 @@ describe("the eyebrow face", () => {
     );
     expect(named).toContain("ysxc");
     expect(FROZEN_ENHANCE_CSS).toMatch(/@font-face\{font-family:ysxc;[^}]*font-weight:600/);
+  });
+});
+
+describe("the main landmark", () => {
+  it("marks the bands' container on the committed template", () => {
+    expect(enhanceFrozenHtml(template)).toContain(
+      '<div id="page-content" role="main" tabindex="-1">',
+    );
+    expect(markMainLandmark("<div>x</div>")).toBe("<div>x</div>");
+  });
+});
+
+describe("Tailwind's preflight", () => {
+  it("is reverted inside the frozen page by a layer that outranks it", () => {
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "@layer theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
+    );
+  });
+});
+
+describe("the mobile menu button", () => {
+  it("sits where live's served markup puts it", () => {
+    expect(template).toContain('style="right: 90px; top: 50%; margin-top: -10px;"');
+    const out = enhanceFrozenHtml(template);
+    expect(out).toContain('id="navigation0-menu" class="navigation0-menu" style="right: 20px;"');
+    expect(fixMenuButton("<div>x</div>")).toBe("<div>x</div>");
+  });
+});
+
+describe("review round 1 layout and focus rules", () => {
+  it("fits INNOVATIVE to its column above 700px", () => {
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "@media not all and (max-width:700px){#page-block-4-item-0-item-0 .text2{font-size:min(70px,7vw)}}",
+    );
+  });
+
+  it("hides the slider arrows at 652px and below unless motion is reduced", () => {
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "@media (max-width:652px) and (prefers-reduced-motion:no-preference){#page-block-4-item-1-left,#page-block-4-item-1-right{display:none}}",
+    );
+  });
+
+  it("takes the hidden menu checkbox out of the tab order and shows focus", () => {
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "@media not all and (max-width:800px){#navigation0-menuicon{display:none}}",
+    );
+    expect(FROZEN_ENHANCE_CSS).toContain(
+      "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:",
+    );
+    expect(FROZEN_ENHANCE_CSS).toMatch(
+      /#page-block-4-item-1-right:focus-visible\{outline:2px solid/,
+    );
   });
 });

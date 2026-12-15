@@ -1,3 +1,4 @@
+import { NotFoundError, RepositoryNotFoundError } from "@prismicio/client";
 import type { FrozenDocSlot } from "./from-doc";
 
 // A frozen page lives in Prismic as a `frozen_page` document — the same
@@ -28,8 +29,11 @@ type FrozenReadClient = {
 };
 
 /**
- * Resolve a `frozen_page` doc by uid, or `null` on any miss — including a repo
- * that has no `frozen_page` type at all (querying it just misses). Never throws.
+ * Resolve a `frozen_page` doc by uid, or `null` on a genuine miss — including a
+ * repo that has no `frozen_page` type at all (querying it just misses). Any
+ * other failure (a timeout, a 429, a 5xx, the wrong repository) is rethrown,
+ * as `page-load.ts` does: swallowing it would let a prerender quietly ship the
+ * native fallback page instead of failing the build.
  */
 export async function getFrozenPageDoc(
   client: FrozenReadClient,
@@ -37,7 +41,8 @@ export async function getFrozenPageDoc(
 ): Promise<FrozenPageDoc | null> {
   try {
     return (await client.getByUID(FROZEN_PAGE_TYPE, uid)) as FrozenPageDoc;
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof NotFoundError && !(err instanceof RepositoryNotFoundError)) return null;
+    throw err;
   }
 }
