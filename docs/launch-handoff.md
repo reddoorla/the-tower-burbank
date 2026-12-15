@@ -22,7 +22,7 @@ The home page `/` is the live page's own markup and stylesheet, frozen, with its
 4. **Does the Tower film need captions?** The "A Property Within" video (130.8 s, with an AAC soundtrack) has none, on the live site or here. If it has speech, captions are a code change: the frozen page's `<video>` has no captions track and the `frozen_page` type has no captions field.
 5. **The gallery's third slide doesn't match its photo.** Its copy is about recreation ("Think outside your office walls to get in the game…"), but its photo is a valet opening a car door. Carried as live has it.
 6. **The illustration file holds an old suite table.** `Tower-alt.png` (the tower drawing beside "A One-of-a-Kind Opportunity") is 1952×3026, and its lower part holds a suite table whose figures differ from the page's "3,000 SF to 19,300 SF". The live page crops it off, and so does the rebuild (`rect=0,0,1952,2450`), but the full file sits in the media library. Is the table stale, and should a clean file replace it?
-7. **Alt text for review.** Every image now has alt text written from what it shows, in `scripts/seed/alt-text.json` (each marked `clientReview: true`). The Starbucks logo in `Dining-2.png` is the siren only; its alt names Starbucks by recognition.
+7. **Alt text for review.** Every image now has alt text written from what it shows, except the nine amenity icons beside their own labels, which are decorative and stay silent whatever alt they carry, in `scripts/seed/alt-text.json` (each marked `clientReview: true`). The Starbucks logo in `Dining-2.png` is the siren only; its alt names Starbucks by recognition.
 
 ## Findings on the live site (for the client's information)
 

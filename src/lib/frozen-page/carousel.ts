@@ -51,9 +51,9 @@
 //      arrow click went, and the countdown restarts from zero on every click so
 //      a reader is never interrupted mid-look.
 //
-// All three are motion, so all three are gated on `prefers-reduced-motion`:
-// under it the swap is the instant cut it always was, the mark is left finished
-// rather than redrawn, and the slider does not advance on its own at all.
+// Both are motion, so both are gated on `prefers-reduced-motion`: under it the
+// swap is the instant cut it always was, and the slider does not advance on its
+// own at all.
 //
 // WCAG 2.2.2 (Pause, Stop, Hide) applies to the auto-advance, since it moves on
 // its own for longer than five seconds. It pauses while the pointer is over the
@@ -73,11 +73,42 @@ const ARROWS = { prev: "-left", next: "-right" } as const;
 export const FADE_MS = 500;
 
 /**
+ * Hold the track at its tallest slide's height. Live stacks its slides, so the
+ * section keeps one height whichever slide shows; here the inactive slides are
+ * `display:none` (see the header), so without this the band below jumped by up
+ * to 131px every 4s as slides of different lengths swapped in (review round 2,
+ * lens 2: at 900px the slider went 408 → 372 → 277px, live held 408). Each
+ * inactive slide is measured laid out at the track's width but invisible and
+ * out of flow, then put back exactly as it was.
+ */
+export function holdTallest(track: HTMLElement, slides: HTMLElement[]): void {
+  track.style.minHeight = "";
+  let tallest = 0;
+  for (const el of slides) {
+    if (el.style.display !== "none") {
+      tallest = Math.max(tallest, el.getBoundingClientRect().height);
+      continue;
+    }
+    const saved = el.getAttribute("style");
+    el.style.display = "block";
+    el.style.position = "absolute";
+    el.style.visibility = "hidden";
+    el.style.left = "0";
+    el.style.top = "0";
+    el.style.width = "100%";
+    el.style.transform = "none";
+    tallest = Math.max(tallest, el.getBoundingClientRect().height);
+    if (saved === null) el.removeAttribute("style");
+    else el.setAttribute("style", saved);
+  }
+  if (tallest > 0) track.style.minHeight = `${tallest}px`;
+}
+
+/**
  * The fade's motion curve.
  *
  * The fade shipped on the CSS default `ease` at first, which was a default
- * rather than a decision — the page already had a curve and this was quietly
- * not using it. Front-loaded, so the incoming photograph is most of the way
+ * rather than a decision. Front-loaded, so the incoming photograph is most of the way
  * revealed early and the last of the outgoing one lingers as a thinning ghost.
  */
 const FADE_EASE = "cubic-bezier(.2,.55,.88,.95)";
@@ -124,7 +155,7 @@ interface Slider {
    * tell that something newer has superseded it.
    */
   gen: number;
-  /** Pending fade/draw timeouts, so a fast click cannot land a stale one. */
+  /** Pending fade timeouts, so a fast click cannot land a stale one. */
   timers: number[];
   /** The auto-advance interval, or null while paused or motion-suppressed. */
   auto: number | null;
@@ -468,6 +499,11 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
     track.setAttribute("aria-roledescription", "carousel");
     track.setAttribute("aria-label", "Gallery");
     show(s, s.at);
+    holdTallest(track, slides);
+    // A slide's height follows the width its text wraps at.
+    const onResize = () => holdTallest(track, slides);
+    window.addEventListener("resize", onResize);
+    cleanups.push(() => window.removeEventListener("resize", onResize));
     resume(s);
 
     cleanups.push(() => {

@@ -8,7 +8,7 @@
 
   // A frozen page = the live page's own settled markup (byte-faithful layout,
   // 316 inline styles) with editable leaves tokenized. We inject the extracted
-  // <style> + font links and substitute the tokens with current content, so the
+  // <style> and substitute the tokens with current content, so the
   // render matches the live site exactly while copy/images stay CMS-editable.
 
   interface FrozenSlot {

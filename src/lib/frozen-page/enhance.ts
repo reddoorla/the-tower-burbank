@@ -162,6 +162,8 @@ export const FROZEN_ENHANCE_CSS = [
   // rules) inherits: 25px instead of live's 20px, a 5px drift per divider
   // (the gate's band 9 at 900). Unlayered, so it beats `@layer base`.
   "html{scrollbar-gutter:auto;scroll-padding-top:0;line-height:normal}",
+  // The skip link's target clears the fixed 100px nav (review round 2).
+  "#page-content{scroll-margin-top:100px}",
   // Live's script moves the menu button to the top corner when the menu
   // opens (`top:40px; margin-top:0`); the checkbox's checked state does it
   // here, with or without JS. Otherwise the close X sat mid-screen.
@@ -178,9 +180,20 @@ export const FROZEN_ENHANCE_CSS = [
   // reduced motion, so for those visitors the arrows stay: without them
   // slides 2 and 3 would be out of reach.
   "@media (max-width:652px) and (prefers-reduced-motion:no-preference){#page-block-4-item-1-left,#page-block-4-item-1-right{display:none}}",
+  // Kept for reduced motion, the arrows must not sit on the slide's text: at
+  // 600px and below the slide stacks its photograph (two-thirds of the
+  // slider's width tall) over the text, and the arrows' inline `top:50%` put
+  // them on the eyebrow rule and the copy (review round 2, lens 2). They are
+  // centred on the photograph instead; a margin percentage is of the width.
+  "@media (max-width:600px) and (prefers-reduced-motion:reduce){#page-block-4-item-1-left,#page-block-4-item-1-right{top:0!important;margin-top:calc(33.333% - 16px)!important}}",
   // In the open mobile menu live's script swaps the links to their `-m`
   // classes (weight 400, 20px padding, no margin); give the frozen links the
   // same styles at the stylesheet's own mobile breakpoint.
+  // The closed mobile bar's logo link: live's runtime gives it the `-m`
+  // classes on load (padding 20px, no margin), which the frozen markup lacks,
+  // so the logo sat 10px left and 4px low of live's in a 73px bar for live's
+  // 64 (review round 2, lens 2).
+  ".navigation0h-m .navigation0ullia{padding:20px;margin:0;display:block}.navigation0h-m .navigation0ulli{display:block;white-space:normal;list-style-type:none}",
   "@media (max-width:800px){.navigation0h-d .navigation0ullia{font-weight:400;padding:20px;margin:0;border:0}.navigation0h-d .navigation0ulli{display:block;white-space:normal}}",
   // Tailwind's preflight (`@layer base`) restyles every element the template's
   // CSS leaves to the browser: border-box sizing, a solid zero border, list
@@ -190,7 +203,7 @@ export const FROZEN_ENHANCE_CSS = [
   // outranks preflight, and it reverts each
   // property to the browser's default inside the frozen page only; the
   // template's own CSS is unlayered and still wins over it.
-  "@layer theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
+  "@layer properties,theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
   // The four eyebrow titles (`.text11`) name live's Typekit family `ysxc`,
   // which is Montserrat SemiBold. Without this face they fell back to the
   // system sans-serif. Same self-hosted file as Montserrat (app.css).

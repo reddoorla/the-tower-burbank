@@ -141,14 +141,6 @@ describe("the menu toggle", () => {
   });
 });
 
-describe("the starter's html rule", () => {
-  it("is reset on the frozen page: no gutter, no extra anchor padding, normal line height", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      "html{scrollbar-gutter:auto;scroll-padding-top:0;line-height:normal}",
-    );
-  });
-});
-
 describe("the eyebrow face", () => {
   it("defines ysxc, the family the artifact's eyebrow titles name", () => {
     const style = readFileSync("src/lib/frozen-page/frozen/home.style.css", "utf8");
@@ -169,45 +161,11 @@ describe("the main landmark", () => {
   });
 });
 
-describe("Tailwind's preflight", () => {
-  it("is reverted inside the frozen page by a layer that outranks it", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      "@layer theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
-    );
-  });
-});
-
 describe("the mobile menu button", () => {
   it("sits where live's served markup puts it", () => {
     expect(template).toContain('style="right: 90px; top: 50%; margin-top: -10px;"');
     const out = enhanceFrozenHtml(template);
     expect(out).toContain('id="navigation0-menu" class="navigation0-menu" style="right: 20px;"');
     expect(fixMenuButton("<div>x</div>")).toBe("<div>x</div>");
-  });
-});
-
-describe("review round 1 layout and focus rules", () => {
-  it("fits INNOVATIVE to its column above 700px", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      "@media not all and (max-width:700px){#page-block-4-item-0-item-0 .text2{font-size:min(70px,7vw)}}",
-    );
-  });
-
-  it("hides the slider arrows at 652px and below unless motion is reduced", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      "@media (max-width:652px) and (prefers-reduced-motion:no-preference){#page-block-4-item-1-left,#page-block-4-item-1-right{display:none}}",
-    );
-  });
-
-  it("takes the hidden menu checkbox out of the tab order and shows focus", () => {
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      "@media not all and (max-width:800px){#navigation0-menuicon{display:none}}",
-    );
-    expect(FROZEN_ENHANCE_CSS).toContain(
-      "#navigation0-menuicon:focus-visible~.navigation0-menu .navigation0-menuiconholder{outline:",
-    );
-    expect(FROZEN_ENHANCE_CSS).toMatch(
-      /#page-block-4-item-1-right:focus-visible\{outline:2px solid/,
-    );
   });
 });

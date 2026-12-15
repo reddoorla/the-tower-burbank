@@ -16,7 +16,7 @@ const captured = (width: number) =>
   manifest.files.find((f) => f.url.includes(`/w:${width}/`) && f.url.includes("472fa090"))!.sha256;
 
 test(
-  "the page's icons are live's Tower icon, at 96 and 192",
+  "the page's icons are live's Tower icon, from the capture's w:96 and w:192 renditions (100×100 and 134×134)",
   { tag: "@smoke" },
   async ({ page, request }) => {
     await page.goto("/");

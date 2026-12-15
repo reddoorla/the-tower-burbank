@@ -90,13 +90,31 @@ describe("substitute — editor-typed URLs", () => {
     );
   });
 
-  it("keeps a Prismic image URL's query string intact", () => {
+  it("cannot break out through an entity the HTML parser decodes", () => {
+    const out = one(
+      '<div style="background-image: url(⟦i:k⟧);">',
+      "https://x/a.png&apos;&#41;;position:fixed;x:&apos;",
+    );
+    // Every & reaches the parser as &amp;, so no entity decodes into a quote
+    // or a parenthesis that would close the url().
+    expect(out.match(/&(?!amp;)/g)).toBeNull();
+    expect(out).toBe(
+      "<div style=\"background-image: url('https://x/a.png&amp;apos;&amp;#41;;position:fixed;x:&amp;apos;');\">",
+    );
+  });
+
+  it("keeps a Prismic image URL's query string intact once the attribute is parsed", () => {
     const url = "https://images.prismic.io/r/a.png?auto=format,compress&rect=0,0,10,10&w=10&h=10";
-    expect(one('<div style="background-image: url(⟦i:k⟧);">', url)).toContain(`url('${url}')`);
+    const out = one('<div style="background-image: url(⟦i:k⟧);">', url);
+    expect(out).toContain(`url('${url.replace(/&/g, "&amp;")}')`);
   });
 
   it("drops a URL that is not http(s) or root-relative", () => {
     expect(one('<video src="⟦i:k⟧">', "javascript:alert(1)")).toBe('<video src="">');
+  });
+
+  it("keeps a root-relative URL (the self-hosted film)", () => {
+    expect(one('<video src="⟦i:k⟧">', "/media/film.mp4")).toBe('<video src="/media/film.mp4">');
   });
 });
 
@@ -107,7 +125,17 @@ describe("substitute — decorative icon slots", () => {
       tpl,
       new Map<string, SlotValue>([["s2.i0", { url: "https://x/gym.png", alt: "Kettlebell icon" }]]),
     );
-    expect(DECORATIVE_SLOTS.has("s2.i0")).toBe(true);
+    expect([...DECORATIVE_SLOTS].sort()).toEqual([
+      "s2.i0",
+      "s2.i1",
+      "s2.i2",
+      "s2.i3",
+      "s2.i4",
+      "s4.i1",
+      "s4.i2",
+      "s4.i3",
+      "s4.i4",
+    ]);
     expect(out).not.toContain("aria-label");
     expect(out).not.toContain('role="img"');
   });

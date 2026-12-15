@@ -72,7 +72,10 @@ function safeUrl(url: string | undefined): string {
 
 /** A URL inside `style="…url('…')…"`: the quote, the parentheses and the
  *  attribute's own quote are percent-encoded, so the value cannot close the
- *  `url()`, the declaration or the attribute. */
+ *  `url()`, the declaration or the attribute; and the result is attribute-
+ *  escaped, so an entity (`&apos;`, `&#41;`) cannot decode back into one. Every
+ *  `url(⟦i:…⟧)` in the template is inside a `style` attribute, where the parser
+ *  turns `&amp;` back into the `&` an imgix query needs (review round 2). */
 function cssUrl(url: string | undefined): string {
   return safeUrl(url).replace(
     /['"()\\<>\s]/g,
@@ -88,7 +91,7 @@ function cssUrl(url: string | undefined): string {
 export function substitute(template: string, values: Map<string, SlotValue>): string {
   return annotateAlts(template, values)
     .replace(TEXT_RE, (_, key: string) => values.get(key)?.text ?? "")
-    .replace(IMG_URL_RE, (_, key: string) => `url('${cssUrl(values.get(key)?.url)}')`)
+    .replace(IMG_URL_RE, (_, key: string) => `url('${escapeAttr(cssUrl(values.get(key)?.url))}')`)
     .replace(IMG_BARE_RE, (_, key: string) => escapeAttr(safeUrl(values.get(key)?.url)));
 }
 
