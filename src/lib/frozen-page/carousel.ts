@@ -77,30 +77,34 @@ export const FADE_MS = 500;
  * section keeps one height whichever slide shows; here the inactive slides are
  * `display:none` (see the header), so without this the band below jumped by up
  * to 131px every 4s as slides of different lengths swapped in (review round 2,
- * lens 2: at 900px the slider went 408 → 372 → 277px, live held 408). Each
- * inactive slide is measured laid out at the track's width but invisible and
- * out of flow, then put back exactly as it was.
+ * lens 2: at 900px the slider went 408 → 372 → 277px, live held 408).
+ *
+ * Each slide is put in flow alone and the track itself is read, so the height
+ * is the one the track lays out at (reading the slide gave 1px over live:
+ * review round 3). It all happens between two paints, and every slide's style
+ * attribute is put back byte for byte. Mid-fade the outgoing slide is lifted
+ * out of flow, so the measurement waits for the fade to end rather than read a
+ * slide pinned to the track's current height (review round 3).
  */
 export function holdTallest(track: HTMLElement, slides: HTMLElement[]): void {
+  if (slides.some((el) => el.style.position === "absolute")) {
+    setTimeout(() => holdTallest(track, slides), 600);
+    return;
+  }
+  const saved = slides.map((el) => el.getAttribute("style"));
   track.style.minHeight = "";
   let tallest = 0;
   for (const el of slides) {
-    if (el.style.display !== "none") {
-      tallest = Math.max(tallest, el.getBoundingClientRect().height);
-      continue;
-    }
-    const saved = el.getAttribute("style");
-    el.style.display = "block";
-    el.style.position = "absolute";
-    el.style.visibility = "hidden";
-    el.style.left = "0";
-    el.style.top = "0";
-    el.style.width = "100%";
+    for (const other of slides) other.style.display = other === el ? "block" : "none";
     el.style.transform = "none";
-    tallest = Math.max(tallest, el.getBoundingClientRect().height);
-    if (saved === null) el.removeAttribute("style");
-    else el.setAttribute("style", saved);
+    tallest = Math.max(tallest, track.getBoundingClientRect().height);
+    el.style.transform = "";
   }
+  slides.forEach((el, i) => {
+    const style = saved[i];
+    if (style === null) el.removeAttribute("style");
+    else el.setAttribute("style", style);
+  });
   if (tallest > 0) track.style.minHeight = `${tallest}px`;
 }
 
@@ -504,6 +508,9 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
     const onResize = () => holdTallest(track, slides);
     window.addEventListener("resize", onResize);
     cleanups.push(() => window.removeEventListener("resize", onResize));
+    // And on the webfont: it swaps in late on a slow line, and the slides'
+    // text rewraps (review round 3).
+    void document.fonts?.ready.then(onResize);
     resume(s);
 
     cleanups.push(() => {

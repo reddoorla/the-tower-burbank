@@ -131,6 +131,35 @@ test(
 );
 
 test(
+  "the slider with scripts holds the height it has without them (live's)",
+  { tag: "@smoke" },
+  async ({ browser }) => {
+    const height = async (javaScriptEnabled: boolean) => {
+      const context = await browser.newContext({
+        viewport: { width: 900, height: 900 },
+        javaScriptEnabled,
+      });
+      const page = await context.newPage();
+      await page.goto("/");
+      // With scripts, read once the carousel has set the track's height.
+      if (javaScriptEnabled)
+        await page.waitForFunction(
+          () =>
+            document.querySelector<HTMLElement>("#page-block-4-item-1 .caslider")!.style
+              .minHeight !== "",
+        );
+      const h = await page.evaluate(
+        () => document.querySelector("#page-block-4-item-1")!.getBoundingClientRect().height,
+      );
+      await context.close();
+      return h;
+    };
+    // Without scripts every slide is stacked in flow, as on live.
+    expect(Math.abs((await height(true)) - (await height(false)))).toBeLessThan(0.5);
+  },
+);
+
+test(
   "the amenities slider keeps one height whichever slide shows",
   { tag: "@smoke" },
   async ({ page }) => {
@@ -186,6 +215,22 @@ test(
         return count;
       });
       expect(hits, `arrow over text at ${width}px`).toBe(0);
+      // And on the photograph itself (the eyebrow rule is an image, not text).
+      // The arrows' position animates (`transition150`), so read it settled.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const slide = [
+              ...document.querySelectorAll<HTMLElement>(
+                "#page-block-4-item-1 .caslider > .cagriditem",
+              ),
+            ].find((e) => e.style.display !== "none")!;
+            const photo = slide.querySelector(".camediaload")!.getBoundingClientRect();
+            const a = document.querySelector("#page-block-4-item-1-left")!.getBoundingClientRect();
+            return a.top >= photo.top && a.bottom <= photo.bottom;
+          }),
+        )
+        .toBe(true);
       await context.close();
     }
   },

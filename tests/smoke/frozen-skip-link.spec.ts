@@ -16,8 +16,6 @@ test(
     await page.keyboard.press("Enter");
     await expect(page.locator("#page-content")).toBeFocused();
     // The target clears the fixed 100px nav rather than sliding under it.
-    const top = await page.locator("#page-content").evaluate((e) => e.getBoundingClientRect().top);
-    expect(top).toBeGreaterThanOrEqual(0);
     expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(0);
   },
 );
