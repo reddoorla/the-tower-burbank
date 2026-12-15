@@ -1,0 +1,245 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The frozen home page's repairs to live's layout, checked as rendered
+// (src/lib/frozen-page/enhance.ts FROZEN_ENHANCE_CSS; matching/LEDGER.md has
+// each one's measurement against live). Each assertion is the visible outcome,
+// not the rule's text, so a rule that is present but outranked still fails.
+
+async function open(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto("/");
+}
+
+test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, async ({ page }) => {
+  await open(page, 1280);
+  const got = await page.evaluate(() => {
+    const html = getComputedStyle(document.documentElement);
+    const link = document.querySelector("#page-content a")!;
+    return {
+      gutter: html.scrollbarGutter,
+      lineHeight: html.lineHeight,
+      // Tailwind's preflight sets `a{text-decoration:inherit}`; live's links
+      // keep the browser's underline.
+      underline: getComputedStyle(link).textDecorationLine,
+    };
+  });
+  expect(got).toEqual({ gutter: "auto", lineHeight: "normal", underline: "underline" });
+});
+
+test(
+  "INNOVATIVE stays inside its column from 700 to 1000px",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, 1000);
+    for (let w = 700; w <= 1000; w += 25) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const over = await page.evaluate(() => {
+        const el = document.querySelector("#page-block-4-item-0-item-0 .text2")!;
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return (
+          r.getBoundingClientRect().right -
+          el.closest(".block-content")!.getBoundingClientRect().right
+        );
+      });
+      expect(over, `overflow at ${w}px`).toBeLessThanOrEqual(0);
+    }
+  },
+);
+
+const arrows = (page: Page) =>
+  page.evaluate(() =>
+    ["#page-block-4-item-1-left", "#page-block-4-item-1-right"].map(
+      (s) => getComputedStyle(document.querySelector(s)!).display,
+    ),
+  );
+
+test(
+  "the slider arrows hide at phone width unless motion is reduced",
+  { tag: "@smoke" },
+  async ({ browser }) => {
+    for (const [width, reducedMotion, shown] of [
+      [390, "no-preference", false],
+      [390, "reduce", true],
+      [1280, "no-preference", true],
+    ] as const) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion });
+      const page = await context.newPage();
+      await page.goto("/");
+      const d = await arrows(page);
+      expect(
+        d.every((v) => v !== "none"),
+        `${width}px ${reducedMotion}`,
+      ).toBe(shown);
+      await context.close();
+    }
+  },
+);
+
+test(
+  "the mobile menu opens where live's does, with live's link weight",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, 390);
+    await page.locator("#navigation0-menuicon").check({ force: true });
+    // The menu button moves with a transition, so read it once it settles.
+    await expect
+      .poll(() =>
+        page.evaluate(() => ({
+          top: getComputedStyle(document.querySelector(".navigation0-menu")!).top,
+          weight: getComputedStyle(document.querySelector(".navigation0h-d .navigation0ullia")!)
+            .fontWeight,
+        })),
+      )
+      .toEqual({ top: "40px", weight: "400" });
+  },
+);
+
+test(
+  "keyboard focus shows, and the hidden menu toggle is no Tab stop",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await open(page, 1280);
+    expect(
+      await page.locator("#navigation0-menuicon").evaluate((e) => getComputedStyle(e).display),
+    ).toBe("none");
+    await page.locator("#page-block-4-item-1-right").focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    // The template's `transition150` animates the outline in from its initial
+    // `medium` black, so read it once it settles.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const e = document.activeElement!;
+          const cs = getComputedStyle(e);
+          return {
+            id: e.id,
+            style: cs.outlineStyle,
+            width: cs.outlineWidth,
+            color: cs.outlineColor,
+          };
+        }),
+      )
+      .toEqual({
+        id: "page-block-4-item-1-right",
+        style: "solid",
+        width: "2px",
+        color: "rgb(30, 60, 82)",
+      });
+  },
+);
+
+test(
+  "the slider with scripts holds the height it has without them (live's)",
+  { tag: "@smoke" },
+  async ({ browser }) => {
+    const height = async (javaScriptEnabled: boolean) => {
+      const context = await browser.newContext({
+        viewport: { width: 900, height: 900 },
+        javaScriptEnabled,
+      });
+      const page = await context.newPage();
+      await page.goto("/");
+      // With scripts, read once the carousel has set the track's height.
+      if (javaScriptEnabled)
+        await page.waitForFunction(
+          () =>
+            document.querySelector<HTMLElement>("#page-block-4-item-1 .caslider")!.style
+              .minHeight !== "",
+        );
+      const h = await page.evaluate(
+        () => document.querySelector("#page-block-4-item-1")!.getBoundingClientRect().height,
+      );
+      await context.close();
+      return h;
+    };
+    // Without scripts every slide is stacked in flow, as on live.
+    expect(Math.abs((await height(true)) - (await height(false)))).toBeLessThan(0.5);
+  },
+);
+
+test(
+  "the amenities slider keeps one height whichever slide shows",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    for (const width of [390, 900]) {
+      await open(page, width);
+      const heights: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        heights.push(
+          await page.evaluate(
+            () => document.querySelector("#page-block-4-item-1")!.getBoundingClientRect().height,
+          ),
+        );
+        await page.locator("#page-block-4-item-1-right").dispatchEvent("click");
+        await page.waitForTimeout(700);
+      }
+      // Within a pixel (sub-pixel layout); before the fix it moved by up to 131px.
+      expect(
+        Math.max(...heights) - Math.min(...heights),
+        `heights at ${width}px`,
+      ).toBeLessThanOrEqual(1);
+    }
+  },
+);
+
+test(
+  "under reduced motion the phone-width arrows sit on the photograph, clear of the text",
+  { tag: "@smoke" },
+  async ({ browser }) => {
+    for (const width of [320, 390, 600]) {
+      const context = await browser.newContext({
+        viewport: { width, height: 900 },
+        reducedMotion: "reduce",
+      });
+      const page = await context.newPage();
+      await page.goto("/");
+      const hits = await page.evaluate(() => {
+        const s = document.querySelector("#page-block-4-item-1")!;
+        const arrows = ["left", "right"].map((x) =>
+          document.querySelector(`#page-block-4-item-1-${x}`)!.getBoundingClientRect(),
+        );
+        const walker = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
+        let n: Node | null;
+        let count = 0;
+        while ((n = walker.nextNode())) {
+          if (!n.textContent!.trim() || !(n.parentElement as HTMLElement).offsetParent) continue;
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          for (const q of range.getClientRects())
+            for (const a of arrows)
+              if (q.left < a.right && q.right > a.left && q.top < a.bottom && q.bottom > a.top)
+                count++;
+        }
+        return count;
+      });
+      expect(hits, `arrow over text at ${width}px`).toBe(0);
+      // And on the photograph itself (the eyebrow rule is an image, not text).
+      // The arrows' position animates (`transition150`), so read it settled.
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const slide = [
+              ...document.querySelectorAll<HTMLElement>(
+                "#page-block-4-item-1 .caslider > .cagriditem",
+              ),
+            ].find((e) => e.style.display !== "none")!;
+            const photo = slide.querySelector(".camediaload")!.getBoundingClientRect();
+            const a = document.querySelector("#page-block-4-item-1-left")!.getBoundingClientRect();
+            return a.top >= photo.top && a.bottom <= photo.bottom;
+          }),
+        )
+        .toBe(true);
+      await context.close();
+    }
+  },
+);
+
+test("the closed mobile bar's logo sits where live's does", { tag: "@smoke" }, async ({ page }) => {
+  await open(page, 390);
+  const left = await page.evaluate(
+    () => document.querySelector(".navigation0h-m .ib.img")!.getBoundingClientRect().left,
+  );
+  expect(Math.round(left)).toBe(20);
+});
