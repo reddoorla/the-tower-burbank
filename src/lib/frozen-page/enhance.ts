@@ -245,4 +245,16 @@ export const FROZEN_ENHANCE_CSS = [
   // for 14px text. The band set's slate (#52667e, 5.90:1), as the native build
   // had it. The active chip keeps live's #4b4b6e on white. LEDGER "[a11y]".
   '.map_icon:not([data-clicked="1"]){background-color:#52667e}',
+  // The hero's two photographs hold still while the page scrolls over them,
+  // as Blux's "fixed background" widget does (Nicole, MarkUp 12-17: "the
+  // right side panel stays static while the left panel scrolls. Then all of
+  // it scrolls up when it gets to the white/silver block"). Production had
+  // the widget off when the page was frozen; Nicole turned it on in staging
+  // (26c9ecb9-…-staging.blux.com), which sets both cells
+  // `position:fixed;top:0;width:50%` (100% once the grid stacks) and hides
+  // the right one below 600px, where the grid stacks. The bands after the
+  // hero scroll over them, and the white/silver block is the first opaque
+  // one. `width:inherit` takes the cell's own 50% or 100%.
+  "#page-block-0-item-0,#page-block-0-item-1{position:fixed!important;top:0;width:inherit}",
+  "@media (max-width:600px){#page-block-0 .cagriditem:has(>#page-block-0-item-1){display:none}}",
 ].join("");
