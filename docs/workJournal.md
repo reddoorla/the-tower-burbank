@@ -1008,3 +1008,11 @@ The five-round stop came at round 5. The operator chose one more round (decision
 **Editor proof.** A release changed the closing headline to "COME BE A PART OF IT. (EDITOR TEST)". The operator published it, and the mirror showed it within minutes, in the prerendered HTML and the hydration data. A revert release is staged.
 
 **Tests.** The layout repairs are tested as rendered (`tests/smoke/frozen-layout.spec.ts`, `frozen-skip-link.spec.ts`), not as rule text: a rule that is present but outranked still fails. Each new test was seen red against a mutant; the table is in #22's body.
+
+## 2026-12-17 — A backslash or control character in a uid answers 404, not 500 (P1-145, #31)
+
+`/foo%5C` and `/foo%0A` answered 500 on production while a plain miss answered 404 (probed 2026-12-16, 4:03pm PT). `@prismicio/client` escapes `"` but not `\` when it builds a query, so uid `foo\` threw a ParsingError, and the loader rethrows anything that is not a miss. `loadPage` now answers 404 before it queries when the uid holds a backslash or a `\p{Cc}` control character, the guard from reddoorla/reddoor-starter#262 (squash `17bd9a9`). No Prismic uid can hold either, so nothing real is turned away.
+
+The new test went red with the guard removed (one failure, the others passing). `pnpm verify` passed: 1615 unit tests and 41 `@smoke`. The a11y step first failed for want of the Playwright build this repo pins; after `pnpm exec playwright install chromium` it and the unit tests were rerun and passed.
+
+This repo has no `staging`, so the fix lands on `main` and deploys to production.

@@ -67,7 +67,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
 | [`indexability.ts`](../src/lib/indexability.ts) | `MIRROR_ROBOTS_TAG`, `isNetlifyMirrorHost` | 6 | Which HOST a request arrived on decides whether it may be indexed (#140) |
 | [`link-has-address.ts`](../src/lib/link-has-address.ts) | `linkHasAddress` | 4 |  |
-| [`page-load.ts`](../src/lib/page-load.ts) | `loadPage` | 5 |  |
+| [`page-load.ts`](../src/lib/page-load.ts) | `loadPage` | 6 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
 | [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 4 |  |
 | [`policy.ts`](../src/lib/privacy/policy.ts) | `PRIVACY_POLICY_DRAFT`, `PRIVACY_PATH`, `formatEffectiveDate` | 2 |  |
@@ -89,4 +89,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 | [`video-link.ts`](../src/lib/video-link.ts) | `videoUrlOf` | 2 |  |
 
-68 modules, 512 tests behind them.
+68 modules, 513 tests behind them.
