@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-  import { enhanceFrozenHtml, FROZEN_ENHANCE_CSS } from "$lib/frozen-page/enhance";
+  import { enhanceFrozenHtml, FROZEN_ENHANCE_CSS, statsAsText } from "$lib/frozen-page/enhance";
   import { hydrateCarousels } from "$lib/frozen-page/carousel";
   import { hydrateFrozenMap } from "$lib/frozen-page/frozen-map";
   import { substitute, styleTag, type SlotValue } from "$lib/frozen-page/substitute";
@@ -37,7 +37,7 @@
       slots.map((s) => [s.key, s.kind === "image" ? { url: s.url, alt: s.alt } : { text: s.text }]),
     ),
   );
-  const html = $derived(enhanceFrozenHtml(substitute(template, values)));
+  const html = $derived(enhanceFrozenHtml(substitute(statsAsText(template, values), values)));
 
   // Progressive enhancement on the frozen markup (the bare frozen route owns
   // the whole document, so page-scoped document queries are safe here):

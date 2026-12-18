@@ -7,6 +7,8 @@ import {
   markMainLandmark,
   fixMenuButton,
   PORTFOLIO_LINK_NAME,
+  statsAsText,
+  STATS_SLOTS,
 } from "./enhance";
 import { substitute } from "./substitute";
 import template from "./frozen/home.html?raw";
@@ -167,5 +169,44 @@ describe("the mobile menu button", () => {
     const out = enhanceFrozenHtml(template);
     expect(out).toContain('id="navigation0-menu" class="navigation0-menu" style="right: 20px;"');
     expect(fixMenuButton("<div>x</div>")).toBe("<div>x</div>");
+  });
+});
+
+describe("the stats panel as text (MarkUp 12-17)", () => {
+  const figures = [
+    "TOTAL",
+    "490,000 SF",
+    "AVAILABLE",
+    "3,000 SF to 19,300 SF",
+    "Contiguous to 38,500",
+  ];
+  const withFigures = new Map(STATS_SLOTS.map((key, i) => [key, { text: figures[i] }]));
+  const render = (values: Map<string, { text?: string }>) =>
+    new DOMParser().parseFromString(
+      enhanceFrozenHtml(substitute(statsAsText(template, values), values)),
+      "text/html",
+    );
+
+  it("reads the figures from the document's stats slots, as a list a screen reader can read", () => {
+    const doc = render(withFigures);
+    const terms = [...doc.querySelectorAll(".rd-stats dt")].map((e) => e.textContent);
+    const values = [...doc.querySelectorAll(".rd-stats dd")].map((e) => e.textContent);
+    expect(terms).toEqual(["TOTAL", "AVAILABLE"]);
+    expect(values).toEqual(["490,000 SF", "3,000 SF to 19,300 SF", "Contiguous to 38,500"]);
+  });
+
+  it("drops the image that carried the figures once the slots are there", () => {
+    const html = statsAsText(template, withFigures);
+    expect(html).not.toContain("⟦i:s4.i6⟧");
+    expect(html).toContain("⟦i:s4.i5⟧");
+  });
+
+  it("keeps the image until the document has the stats slots", () => {
+    expect(statsAsText(template, new Map())).toBe(template);
+    expect(render(new Map()).querySelector(".rd-stats")).toBeNull();
+  });
+
+  it("finds the image in the committed template", () => {
+    expect(statsAsText(template, withFigures)).not.toBe(template);
   });
 });
