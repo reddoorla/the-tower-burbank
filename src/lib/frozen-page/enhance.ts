@@ -289,7 +289,13 @@ export const FROZEN_ENHANCE_CSS = [
   // hero scroll over them, and the white/silver block is the first opaque
   // one. `width:inherit` takes the cell's own 50% or 100%.
   "#page-block-0-item-0,#page-block-0-item-1{position:fixed!important;top:0;width:inherit}",
-  "@media (max-width:600px){#page-block-0 .cagriditem:has(>#page-block-0-item-1){display:none}}",
+  // Blux's staging widget hides the photographs once the page scrolls past
+  // them; a band with no background of its own then shows white, and here it
+  // showed the photographs through (Nicole, MarkUp 12-17, review round 2). Every
+  // band after the hero and the footer get a white ground at zero specificity,
+  // so a band's own background still wins.
+  ':where(section[id^="page-block-"]:not(#page-block-0)),:where(.footer0){background-color:#fff}',
+  "@media (max-width:600px){#page-block-0-item-1{display:none}}",
   // The stats panel as text (statsAsText), measured off `Tower-Info.png`
   // (1645 × 561, drawn at its box's width): the rule is two 4px lines in
   // #0b5074, 76px wide, 44px in and 62px down; the text has a 35px cap height
