@@ -10,10 +10,12 @@ import {
   templateSlots,
   CROPS,
   FILM_SLOT,
+  statsSlots,
   // @ts-expect-error -- a plain .mjs script with no type declarations
 } from "./seed-frozen-home.mjs";
 // @ts-expect-error -- a plain .mjs script with no type declarations
 import { originalImages } from "./seed-home.mjs";
+import { STATS_SLOTS } from "../../src/lib/frozen-page/enhance";
 
 type Slot = {
   key: string;
@@ -142,5 +144,29 @@ describe("seed-frozen-home: the slots", () => {
     expect(() => buildSlots({ template: "⟦t:nope⟧", poc, assetsByFile, film, altText })).toThrow(
       /no slot nope/,
     );
+  });
+});
+
+describe("seed-frozen-home: the stats panel's text (MarkUp 12-17)", () => {
+  const stats: Slot[] = statsSlots();
+
+  it("fills every slot the panel reads, and only those", () => {
+    expect(stats.map((s) => s.key)).toEqual([...STATS_SLOTS]);
+    expect(stats.every((s) => s.kind === "text")).toBe(true);
+  });
+
+  it("names no slot the template already has", () => {
+    const tokens = new Set([...template.matchAll(/⟦[ti]:([^⟧]+)⟧/g)].map((m) => m[1]));
+    for (const s of stats) expect(tokens.has(s.key)).toBe(false);
+  });
+
+  it("carries the figures Tower-Info.png shows", () => {
+    expect(stats.map((s) => s.text.map((b) => b.text).join(""))).toEqual([
+      "TOTAL",
+      "490,000 SF",
+      "AVAILABLE",
+      "3,000 SF to 19,300 SF",
+      "Contiguous to 38,500",
+    ]);
   });
 });

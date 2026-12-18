@@ -123,6 +123,39 @@ export function fixMenuButton(html: string): string {
   );
 }
 
+/**
+ * The stats panel's text slots, in reading order: the two labels, their
+ * figures, and the line that continues the second figure.
+ */
+export const STATS_SLOTS = ["s4.t6", "s4.t7", "s4.t8", "s4.t9", "s4.t10"] as const;
+
+/** The stats image (`Tower-Info.png`) as the freeze placed it, under the drawing. */
+const STATS_IMAGE_RE =
+  /<div class="ib img imgfit camediaload"[^>]*url\(⟦i:s4\.i6⟧\)"><div class="mediaRatio"[^>]*><\/div><\/div>/;
+
+/**
+ * The stats panel as text from Prismic, in place of the image that carried it
+ * (Nicole, MarkUp 12-17: "they were made as images that I have to upload
+ * manually but if they can just be built into the CMS it would make me very
+ * very happy"). `Tower-Info.png` is the only text set as an image on the page;
+ * the map's logo panels are logos. The panel is drawn as the image draws it:
+ * the double rule, then a label column and a figure column (FROZEN_ENHANCE_CSS
+ * `.rd-stats`). It replaces the image only once the document has any of the
+ * stats slots, so until those are published the page keeps the image rather
+ * than showing an empty panel. Runs before substitution, while the tokens
+ * are there to fill.
+ */
+export function statsAsText(template: string, values: ReadonlyMap<string, unknown>): string {
+  if (!STATS_SLOTS.some((key) => values.has(key))) return template;
+  const [total, totalValue, available, availableValue, more] = STATS_SLOTS.map((k) => `⟦t:${k}⟧`);
+  return template.replace(
+    STATS_IMAGE_RE,
+    `<div class="rd-stats"><div class="rd-stats-in"><span class="rd-stats-rule" aria-hidden="true"></span>` +
+      `<dl><dt>${total}</dt><dd>${totalValue}</dd><dt>${available}</dt><dd>${availableValue}</dd>` +
+      `<dd class="rd-stats-more">${more}</dd></dl></div></div>`,
+  );
+}
+
 /** All render-time markup repairs, applied after token substitution, in order. */
 const REPAIRS: ReadonlyArray<(html: string) => string> = [
   rewriteCfEmails,
@@ -257,4 +290,20 @@ export const FROZEN_ENHANCE_CSS = [
   // one. `width:inherit` takes the cell's own 50% or 100%.
   "#page-block-0-item-0,#page-block-0-item-1{position:fixed!important;top:0;width:inherit}",
   "@media (max-width:600px){#page-block-0 .cagriditem:has(>#page-block-0-item-1){display:none}}",
+  // The stats panel as text (statsAsText), measured off `Tower-Info.png`
+  // (1645 × 561, drawn at its box's width): the rule is two 4px lines in
+  // #0b5074, 76px wide, 44px in and 62px down; the text has a 35px cap height
+  // (about 50px), labels at x 24 and figures at x 326, on a 75px
+  // pitch, with the first baseline at y 176. Each length is that pixel over
+  // 1645, in units of the box's width (cqw), so the panel scales as the image
+  // did. Montserrat is about 10% wider than the image's face, so the text is
+  // sized to the image's line widths (2.8cqw, 46px at full size), not its cap
+  // height. My reading: the text never drops below 14px, where the image's text
+  // went to 11px at 390; a figure that no longer fits wraps under itself.
+  ".rd-stats{container-type:inline-size;width:1645px;max-width:100%;margin:0 auto;text-align:left}",
+  ".rd-stats-in{position:relative;box-sizing:border-box;min-height:34.1cqw;padding:7.42cqw 0 2cqw 1.46cqw;color:#000;font-family:Montserrat,sans-serif;font-size:max(14px,2.8cqw);line-height:1.63}",
+  ".rd-stats-rule{position:absolute;left:2.67cqw;top:3.77cqw;box-sizing:border-box;width:4.62cqw;height:max(5px,1.22cqw);border-top:max(1px,.243cqw) solid #0b5074;border-bottom:max(1px,.243cqw) solid #0b5074}",
+  ".rd-stats dl{display:grid;grid-template-columns:minmax(max-content,15.9cqw) 1fr;column-gap:2.45cqw;margin:0}",
+  ".rd-stats dt{grid-column:1;font-weight:500;text-transform:uppercase}",
+  ".rd-stats dd{grid-column:2;margin:0;font-weight:300}",
 ].join("");

@@ -21,6 +21,8 @@
 //   crop of the tower illustration is kept. The two images live serves as HTTP
 //   500 (docs/launch-handoff.md) stay empty, as a visitor sees them today.
 // - The film slot is the re-encoded film seed-home.mjs uploaded.
+// - The stats panel's five text slots follow, with the figures Tower-Info.png
+//   shows (STATS_TEXT).
 //
 // It writes the document through the Migration API: a draft in the repository's
 // Migration release, published from the Prismic dashboard.
@@ -183,6 +185,34 @@ export function buildSlots({ template, poc, assetsByFile, film, altText }) {
 }
 
 /**
+ * The stats panel's text (src/lib/frozen-page/enhance.ts `statsAsText`), as
+ * `Tower-Info.png` shows it: live bakes these figures into the image, so they
+ * are not template tokens and the PoC document has none. Keys follow the
+ * band's last text slot, `s4.t5`.
+ */
+export const STATS_TEXT = [
+  ["s4.t6", "TOTAL"],
+  ["s4.t7", "490,000 SF"],
+  ["s4.t8", "AVAILABLE"],
+  ["s4.t9", "3,000 SF to 19,300 SF"],
+  ["s4.t10", "Contiguous to 38,500"],
+];
+
+/**
+ * The stats panel's text slots, in the Migration API's shape.
+ * @returns {any[]}
+ */
+export function statsSlots() {
+  return STATS_TEXT.map(([key, text]) => ({
+    key,
+    kind: "text",
+    text: [{ type: "paragraph", text, spans: [] }],
+    image: {},
+    media_url: null,
+  }));
+}
+
+/**
  * The uploaded original for each live media file, found by its sha256 note.
  * Files whose original was never captured (the two HTTP 500 images, the
  * favicon) have none.
@@ -227,7 +257,10 @@ async function main() {
   const film = assets.find((a) => a.filename === FILM);
   if (!film) throw new Error(`${FILM} is not uploaded: run scripts/seed/seed-home.mjs first`);
 
-  const slots = buildSlots({ template, poc, assetsByFile: byFile, film, altText });
+  const slots = [
+    ...buildSlots({ template, poc, assetsByFile: byFile, film, altText }),
+    ...statsSlots(),
+  ];
   const data = {
     title: "The Tower",
     meta_title: "The Tower",

@@ -1,6 +1,7 @@
 import { render, cleanup } from "@testing-library/svelte";
 import { describe, it, expect, afterEach } from "vitest";
 import FrozenPage from "./FrozenPage.svelte";
+import homeTemplate from "./frozen/home.html?raw";
 
 afterEach(() => cleanup());
 
@@ -24,6 +25,21 @@ describe("FrozenPage", () => {
     // The freeze's stylesheet lands in the head: without it the page renders
     // unstyled and nothing else here would notice.
     expect(document.head.innerHTML).toContain(".x{color:red}");
+  });
+
+  it("draws the stats panel from its slots on the committed template", () => {
+    const { container } = render(FrozenPage, {
+      props: {
+        template: homeTemplate,
+        styleCss: "",
+        slots: [
+          { key: "s4.t6", kind: "text", text: "TOTAL" },
+          { key: "s4.t7", kind: "text", text: "490,000 SF" },
+        ],
+      },
+    });
+    expect(container.querySelector(".rd-stats dt")?.textContent).toBe("TOTAL");
+    expect(container.querySelector(".rd-stats dd")?.textContent).toBe("490,000 SF");
   });
 
   it("renders missing slots as empty without leaving a raw token", () => {
