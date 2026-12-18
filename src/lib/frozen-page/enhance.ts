@@ -296,8 +296,8 @@ export const FROZEN_ENHANCE_CSS = [
   // so a band's own background still wins. Band 1 ("Stand above the rest") is
   // left see-through: the photographs show through it on staging, and band 2,
   // the silver block, is where they stop.
-  ':where(section[id^="page-block-"]:not(#page-block-0):not(#page-block-1)),:where(.footer0){background-color:#fff}',
-  "@media (max-width:600px){#page-block-0-item-1{display:none}}",
+  ':where(section[id^="page-block-"]:not(#page-block-1)),:where(.footer0){background-color:#fff}',
+  "@media (max-width:600px){#page-block-0-item-1{display:none}#page-block-1{background-color:#fff}}",
   // The stats panel as text (statsAsText), measured off `Tower-Info.png`
   // (1645 × 561, drawn at its box's width): the rule is two 4px lines in
   // #0b5074, 76px wide, 44px in and 62px down; the text has a 35px cap height
