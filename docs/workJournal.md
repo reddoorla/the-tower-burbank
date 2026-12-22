@@ -1028,3 +1028,11 @@ Nicole's pin T1: "the right side panel stays static while the left panel scrolls
 ## 2026-12-19 — The privacy page's Turnstile clause keeps its space ("your message and is used", not "messageand")
 
 Ported from reddoorla/reddoor-starter#263. Svelte 5 trims whitespace at a block's edge, so the line break between `{#if s.turnstile}` and "and" vanished, and with Turnstile on a visitor read "goes to Reddoor with your messageand is used to confirm the form came from a real browser". "message" now sits inside both branches, so the space is inside a text node; the lawyer's wording is otherwise unchanged. The starter's test came with it: it asserts the full phrase with Turnstile on and off, and it fails on the old page (1 of 15 or 16).
+
+## 2026-12-22 — The section links read #vision, #amenities, #burbank and #contact (#38)
+
+Nicole, in sign-off, asked for page blocks to be named so the URL reads like "/amenities". Her example was the Pinnacle; the operator widened it to every TBP mirror. This is the Pinnacle's repair (reddoorla/the-pinnacle#24) with the Tower's bands: 1, 3, 8 and 11. The bands keep their own ids, because the frozen stylesheet is keyed to them, so an old `#page-block-3` link still lands. Contact Us goes to band 11 here, not to the footer as on the Pinnacle and the Pointe.
+
+**Measured on the preview.** Every click, every direct load and every old link puts the band's top at 100px, the bar's bottom, at 1280, 900 and 390. The sibling sites sometimes land low on a direct load (reddoorla/the-pointe-burbank#14); the one load of each link here did not.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe section names), because one session did all the sites.
