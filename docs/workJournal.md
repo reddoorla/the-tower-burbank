@@ -1036,3 +1036,15 @@ Nicole, in sign-off, asked for page blocks to be named so the URL reads like "/a
 **Measured on the preview.** Every click, every direct load and every old link puts the band's top at 100px, the bar's bottom, at 1280, 900 and 390. The sibling sites sometimes land low on a direct load (reddoorla/the-pointe-burbank#14); the one load of each link here did not.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe section names), because one session did all the sites.
+
+## 2026-12-22 — A link opened straight to a section lands on it (#39)
+
+Fixes the direct-link landings that reddoorla/the-pinnacle#25 and reddoorla/the-pointe-burbank#14 report, which this site shares. The starter's `html{scroll-behavior:smooth}` also governs the browser's own first jump to a `#section` address. That glide aims once, at the start; the web fonts then arrive, the text above rewraps, and with the fonts held back 1.5s 3 of 12 production links rested low (Burbank at 248px instead of 100 at 390). The smooth rule now needs `html.rd-glide`, which `glide.ts` adds after the load event and the fonts, so a direct link jumps and a menu click still glides. Until the page has loaded, a menu click jumps too.
+
+**Beliefs corrected on contact.** The issues guessed at images without reserved space. With every photograph held back 1.5s and the web fonts blocked, 56 of 57 links on the four sites landed; with the fonts held back instead, 23 of 57 did. The second belief was my own: that an instant first jump was enough. It is in Chromium, which holds the section in place while the page above changes. WebKit and Firefox do not always, and the first review round asked for the measurement. With only the first half of the fix, `#burbank` still rested 131px low at 900 and 90px low at 390 in WebKit: the slider shows each slide alone while `holdTallest` measures it, and WebKit re-aimed during the shortest one. So `glide.ts` aims once more just before the glide goes on, and only for a visitor who has not moved the page: not after a wheel, touch, pointer or key, not on a reload or a step back, and not when the page was already away from the section when the script started.
+
+**Defects of the instruments, named.** The browser test for that second aim first passed about half the time, because the load event could beat the browser's jump; it now holds the load event open until the page's script is running. And two mutation scripts run at once in one checkout edited the same file, so one mutant read green and another repo's `glide.ts` was left mutated; both were rerun alone.
+
+**Left open.** The slider can stay about 900px too tall after a window resize (#40), which predates this and showed up only as a full-page screenshot difference.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22, Worthe anchor landing), because one session did all four sites.

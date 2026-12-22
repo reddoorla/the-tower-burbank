@@ -62,7 +62,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`from-doc.ts`](../src/lib/frozen-page/from-doc.ts) | `frozenSlotsFromDoc` | 3 |  |
 | [`frozen-map.ts`](../src/lib/frozen-page/frozen-map.ts) | `MAP_MOUNT_ID`, `MAP_HIGHLIGHT`, `MAP_LABEL`, `mapChips`, `mapPanels`, `selectTab`, `hydrateFrozenMap` | — | The frozen page's Burbank map, drawn with MapLibre |
 | [`frozen-page-doc.ts`](../src/lib/frozen-page/frozen-page-doc.ts) | `FROZEN_PAGE_TYPE`, `getFrozenPageDoc` | 3 |  |
-| [`glide.ts`](../src/lib/frozen-page/glide.ts) | `GLIDE_CLASS`, `glideOnceLoaded` | 4 | The glide on in-page links, held back until the page has stopped moving |
+| [`glide.ts`](../src/lib/frozen-page/glide.ts) | `GLIDE_CLASS`, `glideOnceLoaded` | 7 | A link opened straight to a section lands on it, and the glide on in-page links waits until it has |
 | [`load.ts`](../src/lib/frozen-page/load.ts) | `buildFrozenData`, `resolveFrozen` | 6 |  |
 | [`substitute.ts`](../src/lib/frozen-page/substitute.ts) | `ANY_TOKEN_RE`, `DECORATIVE_SLOTS`, `annotateAlts`, `substitute`, `styleTag` | 14 | Frozen-page render: substitute the freeze template's slot tokens with current content values. The freeze (reddoor-maintenance freeze command) tokenizes every editable leaf — text runs as `⟦t:KEY⟧`, image urls as `⟦i:KEY⟧` (inside a CSS `url(...)` for backgrounds, or bare in a `src`/`href`). This is the inverse. The token grammar is single-sourced there; kept in lockstep by the gate tests |
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
@@ -90,4 +90,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 | [`video-link.ts`](../src/lib/video-link.ts) | `videoUrlOf` | 2 |  |
 
-69 modules, 524 tests behind them.
+69 modules, 527 tests behind them.
