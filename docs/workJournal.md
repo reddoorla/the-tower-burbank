@@ -1058,3 +1058,13 @@ The sitemap asked Prismic only for `page` documents, but the live pages are `fro
 On the production build answered as `https://thetowerburbank.com`, with Google intercepted, the loader was requested once per load at 1280, 900 and 390 with no CSP refusal, and never on localhost. The control, with the loader host stripped from the CSP, failed as it should (run on reddoorla/the-pointe-burbank).
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-22), because one session did all six sites.
+
+## 2026-12-24 — `@reddoorla/maintenance` 0.122.0 to 0.126.0, checked and reviewed (#36)
+
+The first run of the weekly worker for held bumps (reddoorla/reddoor-workspace `briefs/2026-12-24-review-workers/07b-held-maintenance-bumps-continuation.md`, on the operator's Q12 answer). Nothing a visitor meets changes: every entry point this site imports (`client`, `images`, `forms/prismic`, `configs/svelte`, `configs/eslint`, `configs/playwright-a11y`, `configs/lighthouse`) has the same bytes in both published packages. The one thing that does change is a gate: since 0.123.0 the a11y audit fails text that has the colour of its own ground. It passes here, but it scans the fixtures and `/dev/bands`, not the home page.
+
+**Measured.** The preview against production at 1280, 900 and 390: `/privacy` and the 404 page are pixel-identical, and home differs by 0.0004%, 0.0001% and 0.0056% outside the map. Status, text, asset names and the CSP header match.
+
+**A belief corrected on contact.** The first comparison read 51% different on home at 1280 and 900, with identical asset names. It was the page, not the bump: two loads of production differed from each other by 47% to 51%, because the amenities slider sometimes stays about 900px too tall after a full-page screenshot (#40). The check now loads all three again until two have settled the same way, and records every try. An altered preview, run through the same retries, never read under 8.8%.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-24, held bumps continued), because one session did five repos.
