@@ -22,6 +22,21 @@ vi.mock("$lib/prismicio", async () => {
 
 const { GET } = await import("./+server");
 
+/** The endpoint's answer, an `error()` it throws included. */
+const handle = async (query: string): Promise<{ status: number }> => {
+  try {
+    return await GET({
+      fetch: globalThis.fetch,
+      url: new URL(`https://example.com/api/preview?${query}`),
+      request: new Request(`https://example.com/api/preview?${query}`),
+      cookies: { set: vi.fn() },
+    } as never);
+  } catch (err) {
+    if (err && typeof err === "object" && "status" in err) return err as { status: number };
+    throw err;
+  }
+};
+
 describe("GET /api/preview", () => {
   it("sends an editor to the previewed document's own route, not the home page", async () => {
     const cookies = { set: vi.fn() };
@@ -45,4 +60,15 @@ describe("GET /api/preview", () => {
       } as never),
     ).rejects.toThrow("expired token");
   });
+
+  // Prismic refuses the filter such an id makes, and the request answered 500.
+  it.each(["foo%5C", "foo%00", "foo%0A"])(
+    "answers 404 for a document id no Prismic document has (%s), without asking Prismic (#32)",
+    async (documentId) => {
+      resolvePreviewURL.mockClear();
+      const response = await handle(`token=abc&documentId=${documentId}`);
+      expect(response.status).toBe(404);
+      expect(resolvePreviewURL).not.toHaveBeenCalled();
+    },
+  );
 });
