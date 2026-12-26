@@ -47,4 +47,20 @@ describe("frozenSlotsFromDoc", () => {
     expect(blank.text).toBe("&nbsp;");
     expect(spaces.text).toBe("&nbsp;");
   });
+
+  it("carries the image's own pixel size, which sizes its request", () => {
+    const [sized, bare] = frozenSlotsFromDoc([
+      {
+        key: "s4.i1",
+        kind: "image",
+        image: {
+          url: "https://images.prismic.io/x.jpg",
+          dimensions: { width: 6000, height: 4000 },
+        },
+      },
+      { key: "s4.i2", kind: "image", image: { url: "https://images.prismic.io/y.jpg" } },
+    ]);
+    expect(sized).toMatchObject({ width: 6000, height: 4000 });
+    expect(bare).not.toHaveProperty("width");
+  });
 });

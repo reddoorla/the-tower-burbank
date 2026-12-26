@@ -52,4 +52,12 @@ describe("frozenArtifacts", () => {
     }
     expect(fontKeys).toEqual([]);
   });
+
+  it("every committed artifact carries its measured image boxes, which size each request", () => {
+    // Without them every background goes out at its full original width (#30).
+    for (const [uid, artifact] of Object.entries(frozenArtifacts)) {
+      expect(artifact.imageBoxes?.viewport, uid).toBeGreaterThan(0);
+      expect(artifact.imageBoxes?.tiers?.length, uid).toBeGreaterThan(0);
+    }
+  });
 });

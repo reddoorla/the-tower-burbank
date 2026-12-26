@@ -4,8 +4,7 @@ import type { FrozenDocSlot } from "./from-doc";
 // A frozen page lives in Prismic as a `frozen_page` document — the same
 // duck-typed resolution `page-doc.ts` uses for `catalog_page`: the type is never
 // in this template's generated types (the migration adds it to the target repo),
-// so it is queried through a minimal read client, and a repo that lacks the type
-// simply misses.
+// so it is queried through a minimal read client.
 export const FROZEN_PAGE_TYPE = "frozen_page";
 
 /** The `frozen_page` document shape the render path consumes. Slots + SEO meta
@@ -29,8 +28,10 @@ type FrozenReadClient = {
 };
 
 /**
- * Resolve a `frozen_page` doc by uid, or `null` on a genuine miss — including a
- * repo that has no `frozen_page` type at all (querying it just misses). Any
+ * Resolve a `frozen_page` doc by uid, or `null` on a genuine miss. A repository
+ * with no `frozen_page` document at all does NOT miss: the Content API knows a
+ * type's fields only once a document of it exists, so the uid lookup answers a
+ * 400 parsing error, which is rethrown (measured 2026-12-15). Any
  * other failure (a timeout, a 429, a 5xx, the wrong repository) is rethrown,
  * as `page-load.ts` does: swallowing it would let a prerender quietly ship the
  * native fallback page instead of failing the build.

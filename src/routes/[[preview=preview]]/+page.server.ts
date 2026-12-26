@@ -16,7 +16,10 @@ export async function load({ fetch, cookies }) {
   // (src/lib/frozen-page/frozen/home.html), with every text and image filled
   // from the `frozen_page` document with uid "home" (the operator, 12-14:
   // decisions/2026-12-14-2209-p1-145-switch-to-frozen-page.md in the home base).
-  // Without that document it falls back to the `page` document "home".
+  // While the repository has other `frozen_page` documents but not that one, it
+  // falls back to the `page` document "home". With no `frozen_page` document at
+  // all, Prismic answers the lookup with a 400 and this fails loudly instead
+  // (frozen-page-doc.ts).
   const frozen = await resolveFrozen(client, "home");
   if (frozen) return frozen;
   return loadPage(client, "home");

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { hydrateCarousels, FADE_MS, AUTO_MS, READY_CAP_MS } from "./carousel";
+import { hydrateCarousels, holdTallest, FADE_MS, AUTO_MS, READY_CAP_MS } from "./carousel";
 import template from "./frozen/home.html?raw";
 
 // The freeze's own shape, reproduced exactly: an active slide carrying
@@ -58,6 +58,7 @@ afterEach(() => {
   stop = undefined;
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const hydrate = () => {
@@ -352,6 +353,51 @@ describe("preloading the offscreen photographs", () => {
     expect(requested).toEqual([]);
   });
 
+  it("warms the picture the slide paints, not the inline one a narrow-screen rule replaces", async () => {
+    // image-size.ts: under a phone viewport a stylesheet rule swaps each
+    // background for a smaller file. Warming the inline URL would fetch a
+    // desktop-sized picture the slide never shows.
+    const phone = (i: number) => `https://images.prismic.io/slide-${i}.jpg?w=960`;
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const cs = real(el, pseudo);
+      const m = /slide-(\d)\.jpg/.exec((el as HTMLElement).style?.backgroundImage ?? "");
+      if (!m) return cs;
+      return new Proxy(cs, {
+        get: (t, k) => (k === "backgroundImage" ? `url("${phone(+m[1]!)}")` : Reflect.get(t, k)),
+      });
+    });
+    hydrate();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(requested).toEqual([phone(0), phone(1), phone(2)]);
+  });
+
+  it("re-warms a slide whose picture changed since hydration, and waits for that one", async () => {
+    // A tablet rotating across an image-size tier swaps every background's
+    // URL; the gate must wait on the file the slide will paint now.
+    let tier = "";
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const cs = real(el, pseudo);
+      if (!tier || !/slide-/.test((el as HTMLElement).style?.backgroundImage ?? "")) return cs;
+      const swapped = cs.backgroundImage.replace(/\.jpg/, `.jpg?w=${tier}`);
+      return new Proxy(cs, {
+        get: (t, k) => (k === "backgroundImage" ? swapped : Reflect.get(t, k)),
+      });
+    });
+    hydrate();
+    await vi.advanceTimersByTimeAsync(10);
+    await arrive(); // every hydration-time file is in
+    tier = "1800";
+    click("page-block-8-right");
+    await vi.advanceTimersByTimeAsync(200);
+    expect(requested).toContain(`${bg(1)}?w=1800`);
+    // The old file is in cache, but it is not what the slide paints.
+    expect(shownIndex()).toBe(0);
+    await arrive();
+    expect(shownIndex()).toBe(1);
+  });
+
   it("skips a slider with no background images at all", async () => {
     document.body.innerHTML = markup();
     hydrate();
@@ -547,5 +593,83 @@ describe("the artifact the hydration depends on", () => {
       (/transform:\s*(translateX\([^)]*\))/.exec(m[1])?.[1] ?? "").replace(/\s/g, ""),
     );
     expect(transforms).toEqual(["translateX(0%)", "translateX(-100%)", "translateX(-200%)"]);
+  });
+});
+
+describe("holdTallest", () => {
+  // jsdom lays nothing out, so a slide's height is a table here, and the
+  // track's is the height of what is in flow in it, as a browser lays it out.
+  const heights = [300, 520, 400];
+  const track = () => document.querySelector<HTMLElement>(".caslider")!;
+  const stubLayout = () => {
+    vi.spyOn(track(), "getBoundingClientRect").mockImplementation(() => {
+      const flow = els().reduce(
+        (sum, el, i) =>
+          el.style.display === "none" || el.style.position === "absolute" ? sum : sum + heights[i]!,
+        0,
+      );
+      return { height: Math.max(flow, parseFloat(track().style.minHeight) || 0) } as DOMRect;
+    });
+  };
+  const styles = () => els().map((el) => el.getAttribute("style"));
+
+  it("holds the track at its tallest slide and puts every style back", () => {
+    stubLayout();
+    const before = styles();
+    holdTallest(track(), els());
+    expect(track().style.minHeight).toBe("520px");
+    expect(styles()).toEqual(before);
+  });
+
+  it("re-measures at once in the middle of a fade, so a resize never leaves the old height (#40, #41)", async () => {
+    stubLayout();
+    hydrate();
+    expect(track().style.minHeight).toBe("520px");
+    click("page-block-8-right");
+    await vi.advanceTimersByTimeAsync(FADE_MS / 2);
+    expect(els()[0]!.style.position, "mid-fade").toBe("absolute");
+    const before = styles();
+    heights.splice(0, 3, 200, 250, 220);
+    window.dispatchEvent(new Event("resize"));
+    heights.splice(0, 3, 300, 520, 400);
+    expect(track().style.minHeight).toBe("250px");
+    expect(styles(), "the fade carries on where it was").toEqual(before);
+  });
+
+  it("measures again on the next frame, when a reduced-motion visitor's layout has caught up (#40)", async () => {
+    stubLayout();
+    const cleanup = hydrate();
+    // app.css gives everything a 0.01ms transition under reduced motion, so
+    // inside the resize event the slides still have the old window's sizes.
+    heights.splice(0, 3, 767, 767, 767);
+    window.dispatchEvent(new Event("resize"));
+    heights.splice(0, 3, 200, 250, 220);
+    await vi.advanceTimersByTimeAsync(40);
+    expect(track().style.minHeight).toBe("250px");
+
+    heights.splice(0, 3, 300, 520, 400);
+    window.dispatchEvent(new Event("resize"));
+    expect(track().style.minHeight).toBe("520px");
+    cleanup();
+    heights.splice(0, 3, 200, 250, 220);
+    await vi.advanceTimersByTimeAsync(40);
+    expect(track().style.minHeight, "nothing measured after the page is left").toBe("520px");
+    heights.splice(0, 3, 300, 520, 400);
+  });
+
+  it("never hides the slide that is fading out while it measures, which would end its fade", async () => {
+    stubLayout();
+    hydrate();
+    click("page-block-8-right");
+    await vi.advanceTimersByTimeAsync(FADE_MS / 2);
+    const shown: string[] = [];
+    const real = track().getBoundingClientRect();
+    vi.mocked(track().getBoundingClientRect).mockImplementation(() => {
+      shown.push(els()[0]!.style.display);
+      return real;
+    });
+    window.dispatchEvent(new Event("resize"));
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown).not.toContain("none");
   });
 });

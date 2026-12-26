@@ -18,21 +18,76 @@ export function decodeCfEmail(hex: string): string {
 }
 
 /**
+ * Cloudflare's placeholder text, trimmed, and nothing else: the only text the
+ * payload may replace. The space in it may be written as `&#160;`, `&nbsp;`, a
+ * no-break space or a plain space, as the freeze and the fixture write it. An
+ * empty, blank or `&nbsp;`-only span is an editor's emptied slot, not the
+ * placeholder, so the payload never brings back the old address through it.
+ */
+const CF_PLACEHOLDERS: ReadonlySet<string> = new Set([
+  "[email&#160;protected]",
+  "[email&nbsp;protected]",
+  "[email\u00a0protected]",
+  "[email protected]",
+]);
+
+function isCfPlaceholder(text: string): boolean {
+  return CF_PLACEHOLDERS.has(text.trim());
+}
+
+/**
+ * The first address in a slot's text, for a link's href, without what an editor
+ * types around it: a `mailto:`, brackets, quotes, or the full stop of a sentence.
+ */
+const FIRST_ADDRESS = /[\p{L}\p{N}_][^\s@<>"&;,:()[\]]*@(?:[\p{L}\p{N}-]+\.)+[\p{L}\p{N}-]+/u;
+
+/**
  * The original site sat behind Cloudflare, whose email obfuscation rewrote
  * mailto links to `/cdn-cgi/l/email-protection#<hex>` hrefs and `[email
  * protected]` placeholder spans carrying `data-cfemail="<hex>"`. The decoding
- * script is gone with the CDN, so restore both from the baked payloads:
- * hrefs become real `mailto:`, placeholder text becomes the address.
+ * script is gone with the CDN, so the slot is the source of truth:
+ * - a span still holding Cloudflare's placeholder gets the decoded payload in
+ *   both text and href (the only place the payload is used);
+ * - a paired link whose span holds other text keeps that text, and its href
+ *   becomes `mailto:` the first address in the text; with no address in it
+ *   (an editor's words, or an emptied slot) the `<a>` loses its href and the
+ *   text is plain, not a link to the stale payload.
  */
 export function rewriteCfEmails(html: string): string {
   return html
+    .replace(
+      /(<a\b[^>]*\bhref=")\/cdn-cgi\/l\/email-protection#([0-9a-fA-F]+)("[^>]*>)(<span\b[^>]*\bdata-cfemail="[0-9a-fA-F]+"[^>]*>)([^<]*)(<\/span><\/a>)/g,
+      (
+        _,
+        aOpen: string,
+        hrefHex: string,
+        aRest: string,
+        spanOpen: string,
+        text: string,
+        close: string,
+      ) => {
+        const trimmed = text.trim();
+        if (isCfPlaceholder(trimmed)) {
+          const payload = spanOpen.match(/data-cfemail="([0-9a-fA-F]+)"/)![1]!;
+          return `${aOpen}mailto:${decodeCfEmail(hrefHex)}${aRest}${spanOpen}${decodeCfEmail(payload)}${close}`;
+        }
+        const address = text.match(FIRST_ADDRESS)?.[0];
+        if (!address) {
+          // Drop the href attribute: aOpen ends `href="`, aRest starts with the
+          // closing quote.
+          return `${aOpen.replace(/\s*href="$/, "")}${aRest.slice(1)}${spanOpen}${text}${close}`;
+        }
+        return `${aOpen}mailto:${address}${aRest}${spanOpen}${text}${close}`;
+      },
+    )
     .replace(
       /href="\/cdn-cgi\/l\/email-protection#([0-9a-fA-F]+)"/g,
       (_, hex: string) => `href="mailto:${decodeCfEmail(hex)}"`,
     )
     .replace(
-      /(<[^>]*data-cfemail="([0-9a-fA-F]+)"[^>]*>)[^<]*(<)/g,
-      (_, open: string, hex: string, close: string) => `${open}${decodeCfEmail(hex)}${close}`,
+      /(<[^>]*data-cfemail="([0-9a-fA-F]+)"[^>]*>)([^<]*)(<)/g,
+      (whole, open: string, hex: string, text: string, close: string) =>
+        isCfPlaceholder(text) ? `${open}${decodeCfEmail(hex)}${close}` : whole,
     );
 }
 
@@ -271,8 +326,10 @@ export const FROZEN_ENHANCE_CSS = [
   // lands before app.css in the head (layers rank by first mention), so it
   // outranks preflight, and it reverts each
   // property to the browser's default inside the frozen page only; the
-  // template's own CSS is unlayered and still wins over it.
-  "@layer properties,theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root *,.frozen-root ::before,.frozen-root ::after{all:revert}}",
+  // template's own CSS is unlayered and still wins over it. The shapes inside
+  // an <svg> are left out: their attributes (`d`, `fill`) count as author style,
+  // so the revert erased the slider's arrows (#27).
+  "@layer properties,theme,base,components,utilities,frozen-ua;@layer frozen-ua{.frozen-root,.frozen-root :not(svg *),.frozen-root ::before,.frozen-root ::after{all:revert}}",
   // The four eyebrow titles (`.text11`) name live's Typekit family `ysxc`,
   // which is Montserrat SemiBold. Without this face they fell back to the
   // system sans-serif. Same self-hosted file as Montserrat (app.css).

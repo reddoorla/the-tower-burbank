@@ -1,5 +1,8 @@
 import { frozenSlotsFromDoc, type FrozenRenderSlot } from "./from-doc";
 import { getFrozenPageDoc, type FrozenPageDoc } from "./frozen-page-doc";
+import { statsAsText } from "./enhance";
+import type { ImageBoxFile } from "./image-size";
+import { IMG_BARE_RE, TEXT_RE } from "./substitute";
 import { frozenArtifacts, type FrozenArtifact } from "./artifacts";
 
 // Production frozen-page resolution for the shared `[[preview]]` routes. A repo is
@@ -12,6 +15,7 @@ export interface FrozenPageData {
   frozen: true;
   template: string;
   styleCss: string;
+  imageBoxes?: ImageBoxFile | undefined;
   slots: FrozenRenderSlot[];
   // SEO/head keys mirror `pageMeta()` (snake_case) — the root +layout.svelte
   // <Seo> reads `page.data.meta_title|meta_description|meta_image|meta_image_alt`,
@@ -23,15 +27,34 @@ export interface FrozenPageData {
   meta_image_alt?: string | undefined;
 }
 
+/** Every slot key the template names, as a text or an image token. */
+function templateKeys(template: string): string[] {
+  return [...template.matchAll(TEXT_RE), ...template.matchAll(IMG_BARE_RE)].map((m) => m[1]!);
+}
+
 /** Compose a committed artifact + a Prismic `frozen_page` doc into the render
  * shape `<FrozenPage>` wants. Slots are decoded via the shared mapper; SEO meta
- * comes from the doc (same keys as `pageMeta`). */
+ * comes from the doc (same keys as `pageMeta`). A token with no slot in the
+ * document throws: `substitute` would resolve it to nothing, so an editor who
+ * deleted a row would lose the text or image with the build still green (#26).
+ * A slot that is present and empty is fine. The template checked is the one
+ * rendered, with the stats panel's text rows in place of its image. */
 export function buildFrozenData(art: FrozenArtifact, doc: FrozenPageDoc): FrozenPageData {
+  const slots = frozenSlotsFromDoc(doc.data.slots);
+  const have = new Map(slots.map((s) => [s.key, s]));
+  const missing = [
+    ...new Set(templateKeys(statsAsText(art.template, have)).filter((k) => !have.has(k))),
+  ];
+  if (missing.length > 0)
+    throw new Error(
+      `frozen_page ${doc.uid}: the template names slots the document does not have (a row of its slots group deleted?): ${missing.join(", ")}`,
+    );
   return {
     frozen: true,
     template: art.template,
     styleCss: art.styleCss,
-    slots: frozenSlotsFromDoc(doc.data.slots),
+    imageBoxes: art.imageBoxes,
+    slots,
     title: doc.data.title ?? "",
     meta_title: doc.data.meta_title || undefined,
     meta_description: doc.data.meta_description || undefined,

@@ -31,6 +31,117 @@ describe("rewriteCfEmails", () => {
     expect(out).not.toContain("email&#160;protected");
     expect(out).not.toContain("cdn-cgi");
   });
+
+  const HEX = "7e2a111a1a503a11101b073e1d1c0c1b501d1113";
+  const paired = (text: string) =>
+    `<a class="footer0ullia" href="/cdn-cgi/l/email-protection#${HEX}">` +
+    `<span class="__cf_email__" data-cfemail="${HEX}">${text}</span></a>`;
+
+  it("fills every spelling of Cloudflare's placeholder from the payload", () => {
+    for (const text of ["[email\u00a0protected]", "[email protected]"]) {
+      const out = rewriteCfEmails(paired(text));
+      expect(out, text).toContain(">Todd.Doney@cbre.com<");
+      expect(out, text).toContain('href="mailto:Todd.Doney@cbre.com"');
+    }
+  });
+
+  it("keeps a quote in the slot text from opening an attribute on the link", () => {
+    for (const text of ['a"onclick="alert(1)"x@b.com', 'x@b.c"onclick="alert(1)']) {
+      const out = rewriteCfEmails(paired(text));
+      const a = new DOMParser().parseFromString(out, "text/html").querySelector("a")!;
+      expect(a.getAttributeNames().sort(), text).toEqual(["class", "href"]);
+    }
+  });
+
+  it("takes the slot's address over the baked payload, in text and href", () => {
+    const out = rewriteCfEmails(paired("new.leasing@example.com"));
+    expect(out).toContain('href="mailto:new.leasing@example.com"');
+    expect(out).toContain(">new.leasing@example.com<");
+    expect(out).not.toContain("Todd.Doney");
+  });
+
+  // The payload is only for Cloudflare's placeholder, so editor text with no
+  // address drops the stale link.
+  it("keeps editor text that is not an address, and drops the stale link", () => {
+    const out = rewriteCfEmails(paired("Email Todd"));
+    expect(out).toContain(">Email Todd<");
+    expect(out).not.toContain("href=");
+    expect(out).not.toContain("Todd.Doney");
+  });
+
+  it("drops the stale payload when the slot is an &nbsp; or empty", () => {
+    for (const text of ["&nbsp;", ""]) {
+      const out = rewriteCfEmails(paired(text));
+      expect(out, JSON.stringify(text)).not.toContain("Todd.Doney");
+      expect(out, JSON.stringify(text)).not.toContain("href=");
+    }
+  });
+
+  it("points the href at the first address in editor text holding several", () => {
+    const out = rewriteCfEmails(paired("a@b.com, c@d.com"));
+    expect(out).toContain('href="mailto:a@b.com"');
+    expect(out).not.toContain("Todd.Doney");
+  });
+
+  it("leaves the punctuation an editor types around an address out of the href", () => {
+    for (const text of [
+      "mailto:a@b.com",
+      "(a@b.com)",
+      "[a@b.com]",
+      "a@b.com.",
+      "Write to a@b.com!",
+      "“a@b.com”",
+      "'a@b.com'",
+      "a@b.com—call",
+    ]) {
+      const out = rewriteCfEmails(paired(text));
+      expect(out, text).toContain('href="mailto:a@b.com"');
+      expect(out, text).toContain(`>${text}<`);
+    }
+    expect(rewriteCfEmails(paired("first.o'last+x@mail.b-c.co.uk"))).toContain(
+      `href="mailto:first.o'last+x@mail.b-c.co.uk"`,
+    );
+  });
+
+  it("fills a lone span's placeholder, one with no link around it", () => {
+    const out = rewriteCfEmails(
+      `<p><span class="__cf_email__" data-cfemail="${HEX}">[email&#160;protected]</span></p>`,
+    );
+    expect(out).toContain(">Todd.Doney@cbre.com<");
+    expect(out).not.toContain("protected]");
+  });
+
+  it("reads the &nbsp; spelling of Cloudflare's placeholder as the placeholder", () => {
+    const out = rewriteCfEmails(paired("[email&nbsp;protected]"));
+    expect(out).toContain(">Todd.Doney@cbre.com<");
+    expect(out).toContain('href="mailto:Todd.Doney@cbre.com"');
+  });
+
+  it("leaves a lone span's text alone when it is an address", () => {
+    const out = rewriteCfEmails(
+      `<span class="__cf_email__" data-cfemail="${HEX}">someone@example.com</span>`,
+    );
+    expect(out).toContain(">someone@example.com<");
+    expect(out).not.toContain("Todd.Doney");
+  });
+
+  it("lets both of the footer's own email slots change from Prismic (#24)", () => {
+    const out = enhanceFrozenHtml(
+      substitute(
+        template,
+        new Map([
+          ["h.t8", { text: "new.one@example.com" }],
+          ["h.t13", { text: "new.two@example.com" }],
+        ]),
+      ),
+    );
+    const doc = new DOMParser().parseFromString(out, "text/html");
+    const mail = [...doc.querySelectorAll('footer a[href^="mailto:"]')];
+    expect(mail.map((a) => [a.getAttribute("href"), a.textContent])).toEqual([
+      ["mailto:new.one@example.com", "new.one@example.com"],
+      ["mailto:new.two@example.com", "new.two@example.com"],
+    ]);
+  });
 });
 
 describe("enhanceFrozenHtml + css", () => {
@@ -125,11 +236,10 @@ describe("the Tower's render-time patches, on the committed template", () => {
     expect(links.map((a) => a.getAttribute("href"))).toContain("/privacy");
   });
 
-  it("turns the email links into working mailto links", () => {
+  it("leaves no link to Cloudflare's email page, even with the slots empty", () => {
     const hrefs = [...page().querySelectorAll<HTMLAnchorElement>("footer a")].map((a) =>
       a.getAttribute("href"),
     );
-    expect(hrefs.filter((h) => h?.startsWith("mailto:"))).toHaveLength(2);
     expect(hrefs.some((h) => h?.includes("/cdn-cgi/"))).toBe(false);
   });
 });

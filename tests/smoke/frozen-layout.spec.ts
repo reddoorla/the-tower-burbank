@@ -26,6 +26,20 @@ test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, as
   expect(got).toEqual({ gutter: "auto", lineHeight: "normal", underline: "underline" });
 });
 
+test("every inline SVG keeps its own shapes", { tag: "@smoke" }, async ({ page }) => {
+  // An SVG's presentation attributes are author style, so a revert that reaches
+  // inside an <svg> computes every path's `d` to none and it draws nothing.
+  await open(page, 1280);
+  const got = await page.evaluate(() => {
+    const paths = [...document.querySelectorAll<SVGPathElement>(".frozen-root svg path[d]")];
+    return {
+      paths: paths.length > 0,
+      lost: paths.filter((el) => getComputedStyle(el).getPropertyValue("d") === "none").length,
+    };
+  });
+  expect(got).toEqual({ paths: true, lost: 0 });
+});
+
 test(
   "INNOVATIVE stays inside its column from 700 to 1000px",
   { tag: "@smoke" },
