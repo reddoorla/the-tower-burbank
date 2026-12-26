@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { JSDOM } from "jsdom";
 import { describe, expect, it } from "vitest";
@@ -6,6 +8,7 @@ import {
   buildSlots,
   emailSlots,
   imageField,
+  planWrite,
   pocSlots,
   templateSlots,
   CROPS,
@@ -168,5 +171,120 @@ describe("seed-frozen-home: the stats panel's text (MarkUp 12-17)", () => {
       "3,000 SF to 19,300 SF",
       "Contiguous to 38,500",
     ]);
+  });
+});
+
+describe("seed-frozen-home: an offset crop", () => {
+  // The Tower's own crop starts at 0,0, so this one stands in for a crop that
+  // does not: the Migration API stores the crop from `edit`, not the url (#29).
+  const FILE = "11111111-2222-3333-4444-555555555555.jpg";
+  const asset = new Map([
+    [
+      FILE,
+      {
+        id: "a",
+        url: `https://images.prismic.io/r/a_${FILE}?auto=format,compress`,
+        width: 1920,
+        height: 1300,
+      },
+    ],
+  ]);
+  const alt = { [FILE]: { title: "x", alt: "x", decorative: false, clientReview: false } };
+
+  it("carries the crop's offset in edit as well as in the url's rect", () => {
+    (CROPS as Record<string, number[]>)[FILE] = [12, 101, 1908, 1180];
+    try {
+      const field = imageField(FILE, asset, alt);
+      expect(field.edit).toEqual({ x: 12, y: 101, zoom: 1, background: "transparent" });
+      expect(field.url).toContain("rect=12,101,1908,1180");
+      expect(field.dimensions).toEqual({ width: 1908, height: 1180 });
+    } finally {
+      delete (CROPS as Record<string, number[]>)[FILE];
+    }
+  });
+});
+
+describe("seed-frozen-home: which write", () => {
+  it("updates the published home, ignoring the flags", () => {
+    expect(planWrite({ published: { id: "p1" }, create: true })).toEqual({
+      action: "update",
+      id: "p1",
+    });
+  });
+
+  it("refuses an --update id that names a different document from the published home", () => {
+    expect(() => planWrite({ published: { id: "p1" }, create: false, updateId: "d2" })).toThrow(
+      /d2.*p1|p1.*d2/,
+    );
+  });
+
+  it("updates the draft named by --update when no home is published", () => {
+    expect(planWrite({ published: null, create: false, updateId: "d2" })).toEqual({
+      action: "update",
+      id: "d2",
+    });
+  });
+
+  it("creates the home when --create is given and nothing is published", () => {
+    expect(planWrite({ published: null, create: true })).toEqual({ action: "create" });
+  });
+
+  it("refuses to guess when nothing is published and neither flag is given", () => {
+    expect(() => planWrite({ published: null, create: false })).toThrow(
+      /no published frozen_page\/home[\s\S]*--update <id>[\s\S]*--create/,
+    );
+  });
+});
+
+// The whole script, run with a `fetch` that reaches nothing: an empty media
+// library, and a Prismic with the answer to the `home` lookup given.
+describe("seed-frozen-home: a run with no published home", () => {
+  const NOT_FOUND = `json({ results: [], total_pages: 0, total_results_size: 0, page: 1 })`;
+  // What the Content API answers while a repository has no frozen_page document.
+  const NO_TYPE = `json({ type: "parsing-error", message: "unexpected field 'my.frozen_page.uid'", line: 1, column: 1, id: 1, location: "x" }, 400)`;
+  const run = (search: string, ...args: string[]) => {
+    const stub = `
+      const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+      globalThis.fetch = async (input) => {
+        const url = String(input?.url ?? input);
+        console.log("FETCH " + url);
+        if (url.startsWith("https://asset-api.prismic.io/")) return json({ items: [] });
+        if (url.includes("/documents/search")) return ${search};
+        if (url.includes("/api/v2")) return json({ refs: [{ id: "master", ref: "r", isMasterRef: true }] });
+        return new Response("", { status: 500 });
+      };`;
+    const dir = mkdtempSync(join(tmpdir(), "seed-"));
+    try {
+      writeFileSync(join(dir, "stub.mjs"), stub);
+      const r = spawnSync(
+        process.execPath,
+        ["--import", join(dir, "stub.mjs"), join(__dirname, "seed-frozen-home.mjs"), ...args],
+        { encoding: "utf8", env: { ...process.env, PRISMIC_TOKEN_THE_TOWER_BURBANK: "test" } },
+      );
+      return { ...r, listed: r.stdout.includes("FETCH https://asset-api.prismic.io/") };
+    } finally {
+      rmSync(dir, { recursive: true });
+    }
+  };
+
+  it.each([
+    ["no such document", NOT_FOUND],
+    ["no document of the type at all", NO_TYPE],
+  ])("refuses before it lists a single file, with %s (#25)", (_label, search) => {
+    const r = run(search);
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/no published frozen_page\/home/);
+    expect(r.listed).toBe(false);
+  });
+
+  it("goes on to the files once told to --create, or which draft to --update", () => {
+    expect(run(NOT_FOUND, "--create").listed).toBe(true);
+    expect(run(NO_TYPE, "--update", "draft-id").listed).toBe(true);
+  });
+
+  it("refuses --update with no id", () => {
+    const r = run(NOT_FOUND, "--update");
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/--update needs a value/);
   });
 });
