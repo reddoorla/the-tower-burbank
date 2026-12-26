@@ -21,6 +21,29 @@ const data = (text: string) =>
   }) as never;
 
 describe("the frozen home page's route", () => {
+  it("asks for a photograph at the width it paints, from the measured boxes its data carries (#30)", () => {
+    const photo = {
+      ...(data("x") as object),
+      template: `<div class="frozen-root"><div style="background-image:url(⟦i:s1.i0⟧)"></div></div>`,
+      slots: [
+        {
+          key: "s1.i0",
+          kind: "image",
+          url: "https://images.prismic.io/r/a.jpg?auto=format,compress",
+          width: 4000,
+          height: 3000,
+        },
+      ],
+      imageBoxes: {
+        viewport: 1440,
+        boxes: {},
+        tiers: [{ max: null, viewports: [1440], boxes: { "s1.i0": [[400, 300, "cover"]] } }],
+      },
+    } as never;
+    const { container } = render(Page, { props: { data: photo } });
+    expect(container.querySelector("[data-rd-img]")!.getAttribute("style")).toContain("w=800");
+  });
+
   it("hydrates the page again when its content changes, so a preview's slider still works (#27)", async () => {
     // `/` and `/preview` share this route, and a preview refresh reloads its
     // data: the markup is replaced, and onMount's wiring went with the old one.

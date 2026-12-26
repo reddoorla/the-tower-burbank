@@ -1,3 +1,4 @@
+import { NotFoundError } from "@prismicio/client";
 import { describe, expect, it, vi } from "vitest";
 
 const resolvePreviewURL = vi.hoisted(() =>
@@ -71,4 +72,11 @@ describe("GET /api/preview", () => {
       expect(resolvePreviewURL).not.toHaveBeenCalled();
     },
   );
+
+  it("answers 404 for an ordinary id Prismic does not know, as an unknown page does", async () => {
+    resolvePreviewURL.mockRejectedValueOnce(
+      new NotFoundError("No documents were returned", "", undefined),
+    );
+    expect((await handle("token=abc&documentId=zzzz")).status).toBe(404);
+  });
 });

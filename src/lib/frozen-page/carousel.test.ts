@@ -641,9 +641,10 @@ describe("holdTallest", () => {
     const cleanup = hydrate();
     // app.css gives everything a 0.01ms transition under reduced motion, so
     // inside the resize event the slides still have the old window's sizes.
+    // The first animation frame after it is still that frame.
     heights.splice(0, 3, 767, 767, 767);
+    requestAnimationFrame(() => requestAnimationFrame(() => heights.splice(0, 3, 200, 250, 220)));
     window.dispatchEvent(new Event("resize"));
-    heights.splice(0, 3, 200, 250, 220);
     await vi.advanceTimersByTimeAsync(40);
     expect(track().style.minHeight).toBe("250px");
 
@@ -655,6 +656,36 @@ describe("holdTallest", () => {
     await vi.advanceTimersByTimeAsync(40);
     expect(track().style.minHeight, "nothing measured after the page is left").toBe("520px");
     heights.splice(0, 3, 300, 520, 400);
+  });
+
+  it("measures when the webfonts arrive, in the middle of a fade too (#41), and not once the page is left", async () => {
+    stubLayout();
+    let arrive = () => {};
+    const ready = new Promise<void>((resolve) => (arrive = resolve));
+    Object.defineProperty(document, "fonts", { configurable: true, value: { ready } });
+    try {
+      const cleanup = hydrate();
+      click("page-block-8-right");
+      await vi.advanceTimersByTimeAsync(FADE_MS / 2);
+      expect(els()[0]!.style.position, "mid-fade").toBe("absolute");
+      heights.splice(0, 3, 200, 250, 220);
+      arrive();
+      await Promise.resolve();
+      expect(track().style.minHeight).toBe("250px");
+      cleanup();
+
+      let late = () => {};
+      const slow = new Promise<void>((resolve) => (late = resolve));
+      Object.defineProperty(document, "fonts", { configurable: true, value: { ready: slow } });
+      hydrate()();
+      const measured = vi.mocked(track().getBoundingClientRect).mock.calls.length;
+      late();
+      await vi.advanceTimersByTimeAsync(40);
+      expect(vi.mocked(track().getBoundingClientRect).mock.calls.length).toBe(measured);
+    } finally {
+      Reflect.deleteProperty(document, "fonts");
+      heights.splice(0, 3, 300, 520, 400);
+    }
   });
 
   it("never hides the slide that is fading out while it measures, which would end its fade", async () => {

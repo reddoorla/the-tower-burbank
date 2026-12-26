@@ -1,3 +1,4 @@
+import { NotFoundError } from "@prismicio/client";
 import { redirectToPreviewURL } from "@prismicio/svelte/kit";
 import { error } from "@sveltejs/kit";
 import { createClient, linkResolver } from "$lib/prismicio";
@@ -14,7 +15,11 @@ export const GET: RequestHandler = async ({ fetch, request, cookies }) => {
 
   return await redirectToPreviewURL({
     client: {
-      resolvePreviewURL: (args) => client.resolvePreviewURL({ ...args, linkResolver }),
+      resolvePreviewURL: (args) =>
+        client.resolvePreviewURL({ ...args, linkResolver }).catch((e: unknown) => {
+          if (e instanceof NotFoundError) error(404, "Page not found");
+          throw e;
+        }),
     },
     request,
     cookies,

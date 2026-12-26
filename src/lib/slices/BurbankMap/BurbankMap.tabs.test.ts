@@ -6,7 +6,10 @@ import mocks from "./mocks.json";
 // The tab-to-layer wiring, from the click to MapLibre (#5). jsdom has no
 // WebGL, so MapLibre is a double that keeps what the slice tells it: the
 // layers added, and each one's visibility.
-const drawn = vi.hoisted(() => ({ visibility: new Map<string, string>() }));
+const drawn = vi.hoisted(() => ({
+  visibility: new Map<string, string>(),
+  strokes: new Set<unknown>(),
+}));
 vi.mock("maplibre-gl", () => {
   class FakeMap {
     on() {}
@@ -15,7 +18,8 @@ vi.mock("maplibre-gl", () => {
     }
     addControl() {}
     addSource() {}
-    addLayer(layer: { id: string }) {
+    addLayer(layer: { id: string; paint: Record<string, unknown> }) {
+      drawn.strokes.add(layer.paint["circle-stroke-color"]);
       drawn.visibility.set(layer.id, "visible");
     }
     getLayer(id: string) {
@@ -45,6 +49,7 @@ const visible = () =>
 
 beforeEach(() => {
   drawn.visibility.clear();
+  drawn.strokes.clear();
   // The map loads when it nears the viewport; here it is always near.
   vi.stubGlobal(
     "IntersectionObserver",
@@ -81,6 +86,8 @@ describe("the map's tabs", () => {
     // Written out, not read from the slice's own wiring.
     await waitFor(() => expect(visible()).toEqual(["the-burbank-portfolio"]));
     expect(drawn.visibility.size).toBe(8);
+    // The ring is the theme's colour on the map itself (#7).
+    expect([...drawn.strokes]).toEqual(["#123456"]);
     for (const [tab, layers] of [
       [/Studio And Offices/, ["office-tenants", "studios"]],
       [/Retail And Dining/, ["entertainment", "food-and-drink", "retail"]],

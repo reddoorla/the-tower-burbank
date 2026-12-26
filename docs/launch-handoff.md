@@ -10,7 +10,8 @@ The home page `/` is the live page's own markup and stylesheet, frozen, with its
 
 - **Text is plain.** Bold, italics, links and lists typed into a slot are not shown, and a second paragraph joins the first. A slot left empty keeps its line (it renders as a blank line, as on live).
 - **Images:** the alt text is the image field's own; Prismic falls back to the media library's alt when it is empty. The amenity icons and the stats icons and badge (`s2.i0`–`s2.i4`, `s4.i1`–`s4.i4`) sit beside their own labels and are always treated as decorative, whatever their alt says.
-- **Not editable in Prismic:** the two email addresses (slots `h.t8` and `h.t13` show them, but the page writes both the address and its link from the template), the numbers the two phone links dial (`h.t7` and `h.t12` change only the number shown; see question 1), and every link target. Each is a code edit in `src/lib/frozen-page/frozen/home.html`.
+- **The two email addresses** (slots `h.t8` and `h.t13`) are edited in Prismic, and the link follows the text. Text with no address in it shows without a link.
+- **Not editable in Prismic:** the numbers the two phone links dial (`h.t7` and `h.t12` change only the number shown; see question 1), and every link target. Each is a code edit in `src/lib/frozen-page/frozen/home.html`.
 - **The native `page` document `home`** (the band-set rebuild) stays published, unused, as the fallback `/` renders if the frozen document is ever unpublished (operator, 12-14). Editing it changes nothing a visitor sees.
 - A Prismic publish rebuilds the site through the Netlify build hook; the change is live a few minutes later.
 

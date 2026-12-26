@@ -536,7 +536,10 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
     // the next frame: a slider measured only here stayed 767px tall for 393
     // after 390 to 1280 (#40). So it is measured again a frame later.
     let frame = 0;
+    let left = false;
     const onResize = () => {
+      // The webfonts can arrive after the page is left.
+      if (left) return;
       holdTallest(track, slides);
       cancelAnimationFrame(frame);
       // The first callback runs in the resize's own frame, the second in the next.
@@ -546,6 +549,7 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
     };
     window.addEventListener("resize", onResize);
     cleanups.push(() => {
+      left = true;
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(frame);
     });

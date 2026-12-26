@@ -194,7 +194,7 @@ describe("slotWidths", () => {
     expect(slotWidths("k", file([[[0, 0, "cover"]], [], []]), { width: 9, height: 9 })).toBeNull();
   });
 
-  it("asks for more above 1440 wherever the picture paints wider there, and leaves the markup's own width alone (#11)", () => {
+  it("asks for more above 1440 wherever the picture paints wider there, and leaves the markup's own width alone (#30)", () => {
     const band = file([[[1440, 400, "cover"]], [[900, 400, "cover"]], [[480, 400, "cover"]]]);
     const wide = (w: number, h: number): ImageBoxFile => ({
       ...band,

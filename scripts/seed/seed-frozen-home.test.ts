@@ -9,6 +9,7 @@ import {
   emailSlots,
   imageField,
   planWrite,
+  queueHome,
   pocSlots,
   templateSlots,
   CROPS,
@@ -236,12 +237,49 @@ describe("seed-frozen-home: which write", () => {
   });
 });
 
+describe("seed-frozen-home: the write itself", () => {
+  const data = { title: "new" };
+  const queue = (plan: object, home: object | null) => {
+    const calls: [string, Record<string, unknown>][] = [];
+    queueHome(
+      {
+        updateDocument: (doc: Record<string, unknown>) => calls.push(["update", doc]),
+        createDocument: (doc: Record<string, unknown>) => calls.push(["create", doc]),
+      } as never,
+      plan as never,
+      home as never,
+      data as never,
+    );
+    return calls;
+  };
+
+  it("updates the document the plan names, and never adds a second home beside it (#25)", () => {
+    const home = {
+      id: "p1",
+      type: "frozen_page",
+      uid: "home",
+      lang: "en-us",
+      data: { title: "old" },
+    };
+    expect(queue({ action: "update", id: "p1" }, home)).toEqual([["update", { ...home, data }]]);
+    expect(queue({ action: "update", id: "d2" }, null)).toEqual([
+      ["update", { id: "d2", type: "frozen_page", uid: "home", lang: "en-us", data }],
+    ]);
+  });
+
+  it("creates only when the plan says so", () => {
+    expect(queue({ action: "create" }, null)).toEqual([
+      ["create", { type: "frozen_page", uid: "home", lang: "en-us", data }],
+    ]);
+  });
+});
+
 // The whole script, run with a `fetch` that reaches nothing: an empty media
 // library, and a Prismic with the answer to the `home` lookup given.
 describe("seed-frozen-home: a run with no published home", () => {
   const NOT_FOUND = `json({ results: [], total_pages: 0, total_results_size: 0, page: 1 })`;
   // What the Content API answers while a repository has no frozen_page document.
-  const NO_TYPE = `json({ type: "parsing-error", message: "unexpected field 'my.frozen_page.uid'", line: 1, column: 1, id: 1, location: "x" }, 400)`;
+  const NO_TYPE = `(url.includes("document.id") ? ${NOT_FOUND} : json({ type: "parsing-error", message: "unexpected field 'my.frozen_page.uid'", line: 1, column: 1, id: 1, location: "x" }, 400))`;
   const run = (search: string, ...args: string[]) => {
     const stub = `
       const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -280,6 +318,17 @@ describe("seed-frozen-home: a run with no published home", () => {
   it("goes on to the files once told to --create, or which draft to --update", () => {
     expect(run(NOT_FOUND, "--create").listed).toBe(true);
     expect(run(NO_TYPE, "--update", "draft-id").listed).toBe(true);
+  });
+
+  it("refuses an --update id that is already published, since it is not the draft it was taken for", () => {
+    // The native fallback, `page/home`, shares the uid and is published.
+    const page = `(url.includes("document.id")
+      ? json({ results: [{ id: "native", type: "page", uid: "home", data: {} }], total_pages: 1, total_results_size: 1, page: 1 })
+      : ${NOT_FOUND})`;
+    const r = run(page, "--update", "native");
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/native.*page\/home/);
+    expect(r.listed).toBe(false);
   });
 
   it("refuses --update with no id", () => {

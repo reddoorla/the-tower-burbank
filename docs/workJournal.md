@@ -1081,6 +1081,10 @@ The repo's whole open list (#5 to #9, #11, #12, #17, #24 to #30, #32, #40, #41),
 
 **Two choices worth knowing.** `h.i6` and `h.i7`, the logos live serves as HTTP 500, are empty and so unmeasured: if they are filled, run `scripts/measure-image-boxes.mjs`, or they go out full size. And BurbankMap holds the map's height from the first paint (#12), which moved a lazy logo below it out of loading range on `/dev/bands`; it loads on scroll as it should.
 
+**The section link that rested low (#41).** Rerun as the issue describes it, with scroll anchoring off and the fonts released mid-fade: at 900 `#burbank` rests at 136px on `main` and 100px here. At 1280 and 390 both rested at 100px, so the issue's 130px at 390 did not reproduce.
+
+**Review round 1 found no majors, and its minors are in.** The useful ones were tests that did not hold the last step of a fix: the route could stop passing the measured boxes, and the slider could re-measure one frame too early, with every unit test green. An address with an `&` in it also linked to a different mailbox.
+
 **Defects of the instruments, named.** A stale `vite preview` on port 4173 served an old build for a while, and its readings were thrown away. A full-page Playwright shot briefly shrinks the window, so it can catch the map mid-resize with oval pins; the settled map is identical.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-26).

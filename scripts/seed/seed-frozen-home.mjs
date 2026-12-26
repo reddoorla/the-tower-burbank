@@ -267,6 +267,21 @@ function valueOf(args, flag) {
   return v;
 }
 
+/**
+ * Queue the planned write. A published home is updated in place; a draft, which
+ * the Content API cannot show, is updated by the id the plan was given.
+ * @param {{ updateDocument: Function, createDocument: Function }} migration
+ * @param {{ action: "create" } | { action: "update", id: string }} plan
+ * @param {object | null} home the published home
+ * @param {object} data
+ */
+export function queueHome(migration, plan, home, data) {
+  const fresh = { type: "frozen_page", uid: "home", lang: "en-us", data };
+  if (plan.action === "update") {
+    migration.updateDocument(home ? { ...home, data } : { id: plan.id, ...fresh }, "Home (frozen)");
+  } else migration.createDocument(fresh, "Home (frozen)");
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
@@ -296,6 +311,18 @@ async function main() {
     return Promise.reject(e);
   });
   const plan = planWrite({ published: home, create, updateId });
+  if (plan.action === "update" && !home) {
+    // No home is published, so a published document with this id is another one.
+    const other = await client.getByID(plan.id).catch((e) => {
+      if (e instanceof prismic.NotFoundError) return null;
+      return Promise.reject(e);
+    });
+    if (other) {
+      throw new Error(
+        `--update ${plan.id} is the published ${other.type}/${other.uid}, not a draft`,
+      );
+    }
+  }
 
   const assets = await listAssets(token);
   const byFile = assetsByFile(manifest, assets);
@@ -333,11 +360,7 @@ async function main() {
   }
   const writeClient = prismic.createWriteClient(REPOSITORY, { writeToken: token });
   const migration = prismic.createMigration();
-  const fresh = { type: "frozen_page", uid: "home", lang: "en-us", data };
-  if (plan.action === "update") {
-    const doc = home ? { ...home, data } : { id: plan.id, ...fresh };
-    migration.updateDocument(/** @type {any} */ (doc), "Home (frozen)");
-  } else migration.createDocument(fresh, "Home (frozen)");
+  queueHome(migration, plan, home, data);
   await writeClient.migrate(migration, {
     reporter: (e) =>
       e.type.endsWith(":done") || e.type === "end" ? console.log(e.type) : undefined,

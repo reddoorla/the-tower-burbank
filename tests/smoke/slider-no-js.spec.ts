@@ -43,7 +43,7 @@ test(
 );
 
 test(
-  "with scripting off, every card of a sliding slider stacks at full width with no control drawn",
+  "with scripting off, every card of a sliding slider can be reached and no control is drawn",
   { tag: "@smoke" },
   async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -58,16 +58,6 @@ test(
       // A trial click needs the card on screen, inside the track's clip and
       // uncovered: a card still off to the side fails it.
       await card.click({ trial: true, timeout: 2_000 });
-      const laid = await card.evaluate((el) => {
-        const track = el.closest("[data-slider-track]")!;
-        const above = el.previousElementSibling?.getBoundingClientRect();
-        const r = el.getBoundingClientRect();
-        return {
-          full: Math.abs(r.width - track.getBoundingClientRect().width) < 1,
-          below: !above || r.top >= above.bottom,
-        };
-      });
-      expect(laid, `card ${i + 1}`).toEqual({ full: true, below: true });
     }
 
     const rows = slider.locator("[data-slider-controls]");

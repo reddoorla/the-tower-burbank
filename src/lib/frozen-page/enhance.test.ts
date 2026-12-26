@@ -117,6 +117,14 @@ describe("rewriteCfEmails", () => {
     expect(out).toContain('href="mailto:Todd.Doney@cbre.com"');
   });
 
+  it("links to the whole of an address with an ampersand in it", () => {
+    const doc = new DOMParser().parseFromString(
+      rewriteCfEmails(paired("Q&amp;A: r&amp;d@example.com")),
+      "text/html",
+    );
+    expect(doc.querySelector("a")!.getAttribute("href")).toBe("mailto:r&d@example.com");
+  });
+
   it("leaves a lone span's text alone when it is an address", () => {
     const out = rewriteCfEmails(
       `<span class="__cf_email__" data-cfemail="${HEX}">someone@example.com</span>`,
