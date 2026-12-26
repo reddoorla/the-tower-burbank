@@ -1,4 +1,8 @@
-import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+import type {
+  CircleLayerSpecification,
+  ExpressionSpecification,
+  StyleSpecification,
+} from "maplibre-gl";
 
 // The Burbank Portfolio map, shared by the five TBP Burbank sites.
 //
@@ -106,4 +110,22 @@ export function mapPaint(
     out[key] = value;
   }
   return out;
+}
+
+/** One layer's placemarks as MapLibre draws them, every colour from `paint`. */
+export function placemarkLayer(
+  layer: string,
+  highlight: string,
+  paint: ReturnType<typeof mapPaint>,
+): CircleLayerSpecification {
+  return {
+    id: layer,
+    type: "circle",
+    source: layer,
+    paint: {
+      ...highlightPaint(highlight, paint.pin, paint.own),
+      "circle-stroke-width": 2,
+      "circle-stroke-color": paint.ring,
+    },
+  };
 }

@@ -13,6 +13,7 @@ import {
   highlightPaint,
   layersFor,
   mapPaint,
+  placemarkLayer,
   type MapTabId,
 } from "./map-config";
 
@@ -64,7 +65,7 @@ describe("BurbankMap slice", () => {
     const media = within(items[2]);
     expect(media.getByRole("heading", { level: 3 }).textContent?.trim()).toBe("Media Studios");
     expect(getByText(/2255 & 2233 Ontario Ave/)).toBeTruthy();
-    const link = media.getByRole("link", { name: /Visit Website.*Media Studios/ });
+    const link = media.getByRole("link", { name: "Visit Website Media Studios" });
     expect(link.getAttribute("href")).toBe("https://www.mediastudiosburbank.com/");
     expect(link.getAttribute("target")).toBe("_blank");
   });
@@ -184,6 +185,22 @@ describe("the map's paint colours", () => {
 
   it("refuses a missing token rather than painting a fallback colour", () => {
     expect(() => mapPaint(() => "")).toThrow(/--color-/);
+  });
+});
+
+describe("the layers the map draws", () => {
+  // Each colour is one no literal in the source would match, so a colour the
+  // layer does not take from the theme shows up here (#7).
+  const paint = { pin: "a pin", own: "an own", ring: "a ring", background: "a background" };
+
+  it("draws a layer's placemarks from its own source, every colour from the theme", () => {
+    const layer = placemarkLayer("hotels", "The Tower", paint);
+    expect(layer).toMatchObject({ id: "hotels", type: "circle", source: "hotels" });
+    const colours = Object.entries(layer.paint ?? {}).filter(([k]) => k.endsWith("-color"));
+    expect(Object.fromEntries(colours)).toEqual({
+      ...{ "circle-color": highlightPaint("The Tower", "a pin", "an own")["circle-color"] },
+      "circle-stroke-color": "a ring",
+    });
   });
 });
 

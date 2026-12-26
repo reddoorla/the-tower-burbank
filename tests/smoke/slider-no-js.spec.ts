@@ -41,3 +41,38 @@ test(
     await context.close();
   },
 );
+
+test(
+  "with scripting off, every card of a sliding slider stacks at full width with no control drawn",
+  { tag: "@smoke" },
+  async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/dev/a11y-fixtures");
+
+    const slider = page.getByRole("region", { name: "Example slides" });
+    const cards = slider.locator('[aria-roledescription="slide"]');
+    await expect(cards).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const card = cards.nth(i);
+      // A trial click needs the card on screen, inside the track's clip and
+      // uncovered: a card still off to the side fails it.
+      await card.click({ trial: true, timeout: 2_000 });
+      const laid = await card.evaluate((el) => {
+        const track = el.closest("[data-slider-track]")!;
+        const above = el.previousElementSibling?.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return {
+          full: Math.abs(r.width - track.getBoundingClientRect().width) < 1,
+          below: !above || r.top >= above.bottom,
+        };
+      });
+      expect(laid, `card ${i + 1}`).toEqual({ full: true, below: true });
+    }
+
+    const rows = slider.locator("[data-slider-controls]");
+    expect(await rows.count(), "the slider renders controls to hide").toBeGreaterThan(0);
+    for (const row of await rows.all()) await expect(row).toBeHidden();
+    await context.close();
+  },
+);

@@ -736,6 +736,21 @@ describe("the paint model finds what it claims (known-good and known-bad inputs)
     expect(auditRender(section).length).toBeGreaterThan(0);
   });
 
+  it("an opacity that changes with the screen is judged at its faintest (known-bad input)", () => {
+    const text = (opacity: string) =>
+      auditRender(element("bg-ink", `<p class="text-white ${opacity}">x</p>`));
+    expect(text("opacity-80")).toEqual([]);
+    expect(text("md:opacity-40 opacity-80").length).toBeGreaterThan(0);
+    expect(text("opacity-40 md:opacity-80").length).toBeGreaterThan(0);
+  });
+
+  it("a text colour that is no theme token fails the audit, however well it reads (known-bad input)", () => {
+    // #1e3b51 on white is 11:1, so only the token rule can object.
+    expect(auditRender(element("bg-white", `<p class="text-[#1e3b51]">x</p>`))).toEqual([
+      expect.stringContaining("text-[#1e3b51]: not a theme token"),
+    ]);
+  });
+
   it("an in-flow image beside the text is not a layer under it (known-good input)", () => {
     const band = element(
       "band-diagonal-ink",

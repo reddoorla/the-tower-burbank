@@ -16,9 +16,9 @@
     MAP_TABS,
     PORTFOLIO_BOUNDS,
     fallbackStyle,
-    highlightPaint,
     layersFor,
     mapPaint,
+    placemarkLayer,
     type MapTabId,
   } from "./map-config";
 
@@ -53,6 +53,14 @@
   let map: MapLibreMap | undefined;
   // The one open placemark popup, so a tab change or Escape can close it.
   let popup: Popup | undefined;
+
+  // Shared by the running map and by the space held for it before the page
+  // runs, so the two cannot drift apart in height.
+  const MAP_BOX = "h-[600px] w-full";
+  const TAB =
+    "flex w-full items-center justify-between border-r border-white px-2 py-2 text-left text-[14px] font-light tracking-normal uppercase min-[500px]:w-1/2 min-[990px]:w-1/4";
+  const PLACES = "py-4 text-primary";
+  const PLACES_LINE = "min-h-6 text-[15px] font-medium tracking-[1.5px] uppercase";
 
   const label = $derived(
     slice.primary.map_label || "Map of The Burbank Portfolio and nearby amenities",
@@ -184,16 +192,7 @@
             if (!map) return;
             for (const layer of ALL_LAYERS) {
               created.addSource(layer, { type: "geojson", data: `${LAYER_BASE}/${layer}.geojson` });
-              created.addLayer({
-                id: layer,
-                type: "circle",
-                source: layer,
-                paint: {
-                  ...highlightPaint(slice.primary.highlight ?? "", paint.pin, paint.own),
-                  "circle-stroke-width": 2,
-                  "circle-stroke-color": paint.ring,
-                },
-              });
+              created.addLayer(placemarkLayer(layer, slice.primary.highlight ?? "", paint));
               created.on("click", layer, (e) => {
                 const feature = e.features?.[0];
                 if (!feature || feature.geometry.type !== "Point") return;
@@ -247,7 +246,7 @@
       This browser cannot draw the map, which needs WebGL 2. The properties are listed below.
     </p>
   {:else if mounted}
-    <div bind:this={container} data-map class="relative h-[600px] w-full bg-white"></div>
+    <div bind:this={container} data-map class="{MAP_BOX} relative bg-white"></div>
 
     <div role="group" aria-label="Show on the map" class="flex flex-wrap">
       {#each MAP_TABS as tab (tab.id)}
@@ -256,7 +255,7 @@
           type="button"
           aria-pressed={on}
           onclick={() => (active = tab.id)}
-          class="flex w-full items-center justify-between border-r border-white px-2 py-2 text-left text-[14px] font-light tracking-normal uppercase min-[500px]:w-1/2 min-[990px]:w-1/4 {on
+          class="{TAB} focus-visible:outline-current focus-visible:-outline-offset-4 {on
             ? 'bg-white text-dark'
             : 'bg-slate text-white'}"
         >
@@ -266,8 +265,8 @@
       {/each}
     </div>
 
-    <details class="group py-4 text-primary">
-      <summary class="min-h-6 cursor-pointer text-[15px] font-medium tracking-[1.5px] uppercase">
+    <details class="group {PLACES}">
+      <summary class="cursor-pointer {PLACES_LINE}">
         Places on this map ({placeNames.length})
       </summary>
       <ul
@@ -279,6 +278,19 @@
         {/each}
       </ul>
     </details>
+  {:else}
+    <!-- The height the map, its tabs and its place list take once the page
+         runs, held from the first paint so the bands below do not jump. With
+         scripting off app.html's <noscript> style removes it. -->
+    <div data-reserve-map aria-hidden="true" class="invisible">
+      <div class={MAP_BOX}></div>
+      <div class="flex flex-wrap">
+        {#each MAP_TABS as tab (tab.id)}
+          <div class={TAB}><span>{tab.label}</span><span>+</span></div>
+        {/each}
+      </div>
+      <div class={PLACES}><div class={PLACES_LINE}>&nbsp;</div></div>
+    </div>
   {/if}
 
   {#if properties.length}
@@ -303,7 +315,7 @@
               field={property.link}
               class="inline-block min-h-6 text-[18px] leading-[28px] font-normal text-secondary underline"
             >
-              Visit Website{#if property.name}<span class="sr-only">: {property.name}</span>{/if}
+              Visit Website {#if property.name}<span class="sr-only">{property.name}</span>{/if}
             </PrismicLink>
           {/if}
         </li>

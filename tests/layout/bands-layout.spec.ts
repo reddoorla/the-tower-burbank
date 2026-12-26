@@ -255,7 +255,7 @@ for (const width of [768, 800, 834, 900, 936, 1000, 1024]) {
 // cuts it: a panel that is shorter than its copy hides the first and last lines
 // with no error. The check is generic over the band set, so it catches a clip in
 // any band, not only the gallery's.
-for (const width of [768, 1024, 1440]) {
+for (const width of [320, 390, 768, 1024, 1440]) {
   test(`no band text is clipped by an overflow-hidden ancestor at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.reload();

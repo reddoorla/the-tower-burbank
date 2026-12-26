@@ -26,10 +26,15 @@
     background?: Snippet;
     children: Snippet;
   } = $props();
+
+  // An id holds no whitespace, and an editor's anchor may: "Our Team" becomes
+  // "Our-Team", and a blank one is no id. Capitals stay, so an anchor that
+  // already works keeps its links.
+  const anchorId = $derived(id?.trim().replace(/\s+/g, "-") || undefined);
 </script>
 
 <section
-  id={id || undefined}
+  id={anchorId}
   data-slice-type={sliceType}
   data-slice-variation={variation}
   class="w-full {sectionClass}"

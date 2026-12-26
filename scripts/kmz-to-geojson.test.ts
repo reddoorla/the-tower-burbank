@@ -144,6 +144,8 @@ describe("kmz-to-geojson", () => {
     ["an empty longitude", ",34.1"],
     ["a longitude past 180", "-181,34.1"],
     ["a latitude past 90", "-118.3,91"],
+    ["a fourth part", "-118.3,34.1,0,7"],
+    ["a longitude alone", "-118.3"],
   ])("refuses a placemark with %s", (_label, coords) => {
     const kml = `<kml><Document><name>X</name><Placemark><name>Bad</name><Point><coordinates>${coords}</coordinates></Point></Placemark></Document></kml>`;
     expect(() => kmlToGeoJson(kml)).toThrow(/bad coordinates/);
