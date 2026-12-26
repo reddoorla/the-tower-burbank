@@ -15,8 +15,6 @@ export type BuildServices = Record<ThirdPartyService, boolean> & {
   netlify: boolean;
 };
 
-export type PrivacyServices = BuildServices & { turnstile: boolean };
-
 export const SERVICE_HOSTS: Record<ThirdPartyService, string[]> = {
   vimeo: ["player.vimeo.com"],
   youtube: ["www.youtube.com", "youtube.com", "www.youtube-nocookie.com"],
@@ -140,11 +138,4 @@ export function deriveBuildServices(input: {
     adobeFonts: font("adobeFonts"),
     openFreeMap: font("openFreeMap"),
   };
-}
-
-export function withRuntime(
-  build: BuildServices,
-  runtime: { turnstileSiteKey?: string },
-): PrivacyServices {
-  return { ...build, turnstile: build.forms && !!runtime.turnstileSiteKey?.trim() };
 }

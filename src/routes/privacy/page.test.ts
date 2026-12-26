@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import PrivacyPage from "./+page.svelte";
-import type { PrivacyServices } from "$lib/privacy/services";
+import type { BuildServices } from "$lib/privacy/services";
 
 afterEach(() => cleanup());
 
-const NONE: PrivacyServices = {
+const NONE: BuildServices = {
   forms: false,
   ga4: false,
   netlify: false,
@@ -15,10 +15,9 @@ const NONE: PrivacyServices = {
   adobeFonts: false,
   newsletter: false,
   openFreeMap: false,
-  turnstile: false,
 };
 
-const page = (services: Partial<PrivacyServices> = {}, values: Record<string, string> = {}) =>
+const page = (services: Partial<BuildServices> = {}, values: Record<string, string> = {}) =>
   render(PrivacyPage, {
     props: {
       data: {
@@ -95,7 +94,6 @@ describe("the privacy page", () => {
   it("renders exactly the services that are switched on", () => {
     const ids = [
       "forms",
-      "turnstile",
       "newsletter",
       "ga4",
       "googleFonts",
@@ -134,15 +132,7 @@ describe("the privacy page", () => {
   it("answers whether others track visitors across sites, whatever is switched on", () => {
     expect(text(page().getByTestId("privacy-tracking"))).toMatch(/No other party/);
     cleanup();
-    for (const id of [
-      "forms",
-      "ga4",
-      "vimeo",
-      "youtube",
-      "googleFonts",
-      "adobeFonts",
-      "turnstile",
-    ]) {
+    for (const id of ["forms", "ga4", "vimeo", "youtube", "googleFonts", "adobeFonts"]) {
       expect(text(page({ [id]: true }).getByTestId("privacy-tracking")), id).toMatch(
         /may collect information about your online activities over time/,
       );
@@ -173,19 +163,7 @@ describe("the privacy page", () => {
 });
 
 describe("the form paragraph's IP sentence", () => {
-  it("names the real-browser check only when Turnstile is on", () => {
-    expect(text(page({ forms: true }).container)).not.toMatch(/confirm the form came from a real/);
-    cleanup();
-    expect(text(page({ forms: true, turnstile: true }).container)).toMatch(
-      /confirm the form came from a real browser/,
-    );
-  });
-
-  it("keeps a space between the message and the Turnstile clause, and none before the full stop without it", () => {
-    expect(text(page({ forms: true, turnstile: true }).container)).toContain(
-      "goes to Reddoor with your message and is used to confirm the form came from a real browser. It is not saved",
-    );
-    cleanup();
+  it("runs into its full stop with no gap", () => {
     expect(text(page({ forms: true }).container)).toContain(
       "goes to Reddoor with your message. It is not saved",
     );
