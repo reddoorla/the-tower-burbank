@@ -17,30 +17,39 @@ test("each map tab's focus ring is inside it, at 3:1 or better on its own ground
       await page.keyboard.press("Tab");
     }
     await expect(tabs.nth(i)).toBeFocused();
-    const ring = await tabs.nth(i).evaluate((el) => {
-      const cs = getComputedStyle(el);
-      const ctx = Object.assign(document.createElement("canvas"), {
-        width: 1,
-        height: 1,
-      }).getContext("2d", { willReadFrequently: true })!;
-      const lum = (colour: string) => {
-        ctx.fillStyle = colour;
-        ctx.fillRect(0, 0, 1, 1);
-        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => {
-          const c = v / 255;
-          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-        });
-        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-      };
-      const [hi, lo] = [lum(cs.outlineColor), lum(cs.backgroundColor)].sort((a, b) => b - a);
-      return {
-        style: cs.outlineStyle,
-        inside: parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth) <= 0,
-        contrast: (hi! + 0.05) / (lo! + 0.05),
-      };
-    });
-    expect(ring.style, `tab ${i + 1}`).not.toBe("none");
-    expect(ring.inside, `tab ${i + 1}`).toBe(true);
-    expect(ring.contrast, `tab ${i + 1}`).toBeGreaterThanOrEqual(3);
+    // Read until it settles: under reduced motion app.css gives every property a
+    // 0.01ms transition, so the first read can still see the unfocused style.
+    const ring = () =>
+      tabs.nth(i).evaluate((el) => {
+        const cs = getComputedStyle(el);
+        const ctx = Object.assign(document.createElement("canvas"), {
+          width: 1,
+          height: 1,
+        }).getContext("2d", { willReadFrequently: true })!;
+        const lum = (colour: string) => {
+          ctx.fillStyle = colour;
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => {
+            const c = v / 255;
+            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+        };
+        const [hi, lo] = [lum(cs.outlineColor), lum(cs.backgroundColor)].sort((a, b) => b - a);
+        return {
+          style: cs.outlineStyle,
+          inside: parseFloat(cs.outlineOffset) + parseFloat(cs.outlineWidth) <= 0,
+          contrast: (hi! + 0.05) / (lo! + 0.05),
+        };
+      });
+    await expect
+      .poll(
+        async () => {
+          const r = await ring();
+          return { drawn: r.style !== "none", inside: r.inside, legible: r.contrast >= 3 };
+        },
+        { message: `tab ${i + 1}`, timeout: 2_000 },
+      )
+      .toEqual({ drawn: true, inside: true, legible: true });
   }
 });
