@@ -1068,3 +1068,23 @@ The first run of the weekly worker for held bumps (reddoorla/reddoor-workspace `
 **A belief corrected on contact.** The first comparison read 51% different on home at 1280 and 900, with identical asset names. It was the page, not the bump: two loads of production differed from each other by 47% to 51%, because the amenities slider sometimes stays about 900px too tall after a full-page screenshot (#40). The check now loads all three again until two have settled the same way, and records every try. An altered preview, run through the same retries, never read under 8.8%.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-24, held bumps continued), because one session did five repos.
+
+## 2026-12-26 — Eighteen open issues fixed in one PR (P1-145)
+
+The repo's whole open list (#5 to #9, #11, #12, #17, #24 to #30, #32, #40, #41), as one PR because a merge here is a production deploy. Most of the frozen-page half is the Pinnacle's and the Portfolio's later repairs of code they copied from this repo, brought home.
+
+**A belief corrected on contact.** #40, the slider left about 900px too tall after a resize, looked like the 600ms that `holdTallest` waited for a fade. Removing the wait passed its tests and 12 of 12 loads, and was wrong: in a larger sample every load whose capture shrank the window to 1×1 still ended tall, 7 of 56. The cause is app.css's reduced-motion reset. It gives everything a 0.01ms transition, so inside a resize event the layout still reports the old window's sizes. For a visitor with reduced motion it was not rare at all: any resize left the old height, 767px for 393 after 390 to 1280, 803px for 598 the other way. A second measurement one frame later fixes it: 0 of 56. The Playwright config forces reduced motion, which is why only screenshots ever showed it. The sister sites carry the same code.
+
+**Measured.** Image bytes on the home page, production against this branch: 1443KB to 1135KB at 1280 and up, 1443KB to 1117KB at 900, 1305KB to 789KB at 390 on a 3x phone. The nav logo is fetched at two widths, because two slots paint it at two sizes. Home differs from `main` in 0.005% to 0.031% of its pixels at 1920, 1280, 900 and 390.
+
+**Removed.** The form-ingest and Turnstile variables, widget, CSP hosts and privacy text, which no route used since `/contact` went (#17). `src/env.ts` declares nothing now, and the build is content with that.
+
+**Two choices worth knowing.** `h.i6` and `h.i7`, the logos live serves as HTTP 500, are empty and so unmeasured: if they are filled, run `scripts/measure-image-boxes.mjs`, or they go out full size. And BurbankMap holds the map's height from the first paint (#12), which moved a lazy logo below it out of loading range on `/dev/bands`; it loads on scroll as it should.
+
+**The section link that rested low (#41).** Rerun as the issue describes it, with scroll anchoring off and the fonts released mid-fade: at 900 `#burbank` rests at 136px on `main` and 100px here. At 1280 and 390 both rested at 100px, so the issue's 130px at 390 did not reproduce.
+
+**Review round 1 found no majors, and its minors are in.** The useful ones were tests that did not hold the last step of a fix: the route could stop passing the measured boxes, and the slider could re-measure one frame too early, with every unit test green. An address with an `&` in it also linked to a different mailbox.
+
+**Defects of the instruments, named.** A stale `vite preview` on port 4173 served an old build for a while, and its readings were thrown away. A full-page Playwright shot briefly shrinks the window, so it can catch the map mid-resize with oval pins; the settled map is identical.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-26).

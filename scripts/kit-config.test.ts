@@ -198,12 +198,13 @@ function envReads(source: string): { type: "public" | "private"; name: string }[
 describe("environment variables (kit 3 exposes only what src/env.ts declares)", () => {
   const files = walk(join(repoRoot, "src"));
 
-  // The real-repo control is the public read the widget makes. The private
-  // reads (the form ingest) went with the contact route, so no private read is
-  // left in src/ to anchor one; the synthetic control below covers the parser.
-  it("finds the reads it is meant to check (the instrument's control)", () => {
-    const names = files.flatMap((f) => envReads(readFileSync(f, "utf8")).map((r) => r.name));
-    expect(names).toContain("PUBLIC_TURNSTILE_SITE_KEY");
+  // No file in src/ reads a variable since the form went, so there is no real
+  // read to anchor on: this checks that the walk reaches the code, and the
+  // synthetic control below that a read in it would be seen.
+  it("walks the server and component code it is meant to check (the instrument's control)", () => {
+    const seen = files.map((f) => f.slice(repoRoot.length).replace(/^\//, ""));
+    expect(seen).toContain("src/routes/health/+server.ts");
+    expect(seen).toContain("src/routes/privacy/+page.server.ts");
   });
 
   it("sees every way a file can read one (the instrument's own control)", () => {

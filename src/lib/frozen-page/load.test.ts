@@ -46,6 +46,105 @@ describe("buildFrozenData", () => {
     expect(d.slots.find((s) => s.key === "s0.i0")?.url).toBe("https://images.prismic.io/x.jpg");
     expect(d.slots.find((s) => s.key === "s0.t0")?.text).toBe("Hi");
   });
+
+  it("carries the artifact's image boxes through to the render", () => {
+    const imageBoxes = { viewport: 1440, boxes: { "s0.i0": { w: 1440, h: 810, source: 4048 } } };
+    expect(buildFrozenData({ ...art, imageBoxes }, doc).imageBoxes).toBe(imageBoxes);
+  });
+});
+
+describe("buildFrozenData: every token has a slot", () => {
+  const two: FrozenArtifact = {
+    template: "⟦t:s0.t0⟧ ⟦t:s0.t9⟧ <i style='background-image:url(⟦i:s0.i7⟧)'></i>",
+    styleCss: "",
+  };
+
+  it("throws, naming the missing key, when the document lacks a token's slot", () => {
+    const partial: FrozenPageDoc = {
+      uid: "home",
+      data: {
+        slots: [
+          {
+            key: "s0.t0",
+            kind: "text",
+            text: [{ type: "paragraph", text: "Hi", spans: [] }] as never,
+          },
+        ],
+      },
+    };
+    let message = "";
+    try {
+      buildFrozenData(two, partial);
+    } catch (e) {
+      message = e instanceof Error ? e.message : String(e);
+    }
+    expect(message).toContain("s0.t9");
+    expect(message).not.toContain("s0.t0");
+  });
+
+  it("builds when both slots are present, one of them empty", () => {
+    const full: FrozenPageDoc = {
+      uid: "home",
+      data: {
+        slots: [
+          {
+            key: "s0.t0",
+            kind: "text",
+            text: [{ type: "paragraph", text: "Hi", spans: [] }] as never,
+          },
+          { key: "s0.t9", kind: "text", text: [] as never },
+          { key: "s0.i7", kind: "image", image: { url: "https://images.prismic.io/i.jpg" } },
+        ],
+      },
+    };
+    expect(() => buildFrozenData(two, full)).not.toThrow();
+  });
+
+  it("throws, naming the image, when only the image row is missing", () => {
+    const noImage: FrozenPageDoc = {
+      uid: "home",
+      data: {
+        slots: [
+          {
+            key: "s0.t0",
+            kind: "text",
+            text: [{ type: "paragraph", text: "Hi", spans: [] }] as never,
+          },
+          { key: "s0.t9", kind: "text", text: [] as never },
+        ],
+      },
+    };
+    expect(() => buildFrozenData(two, noImage)).toThrow("s0.i7");
+  });
+
+  // The stats panel (statsAsText): five text rows stand in for one image, so
+  // what the page needs follows the document, not the raw template.
+  const statsArt: FrozenArtifact = {
+    template: `<div class="ib img imgfit camediaload" style="background-image:url(⟦i:s4.i6⟧)"><div class="mediaRatio"></div></div>`,
+    styleCss: "",
+  };
+  const statsDoc = (keys: readonly string[], image = false): FrozenPageDoc => ({
+    uid: "home",
+    data: {
+      slots: [
+        ...keys.map((key) => ({ key, kind: "text", text: [] as never })),
+        ...(image
+          ? [{ key: "s4.i6", kind: "image", image: { url: "https://images.prismic.io/s.png" } }]
+          : []),
+      ],
+    },
+  });
+
+  it("throws, naming the row, when one of the stats panel's five rows is deleted", () => {
+    const four = ["s4.t6", "s4.t7", "s4.t8", "s4.t10"];
+    expect(() => buildFrozenData(statsArt, statsDoc(four, true))).toThrow("s4.t9");
+  });
+
+  it("needs no row for the stats image once the text rows replace it, and needs it until then", () => {
+    const five = ["s4.t6", "s4.t7", "s4.t8", "s4.t9", "s4.t10"];
+    expect(() => buildFrozenData(statsArt, statsDoc(five))).not.toThrow();
+    expect(() => buildFrozenData(statsArt, statsDoc([]))).toThrow("s4.i6");
+  });
 });
 
 describe("resolveFrozen — the Blux-only fall-through guarantee", () => {

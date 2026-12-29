@@ -217,6 +217,17 @@ describe("VideoHero photo_pair variation", () => {
     expect(imgs[0].getAttribute("fetchpriority")).toBe("high");
     expect(imgs[1].getAttribute("fetchpriority")).toBeNull();
   });
+
+  it("gives a lone photo the high fetch priority, whichever side it is on (#11)", () => {
+    for (const empty of ["image_left", "image_right"]) {
+      const slice = withPrimary(mockFor("photo_pair"), { [empty]: {} as never });
+      const { container } = render(VideoHero, { props: { slice } });
+      const imgs = container.querySelectorAll("img");
+      expect(imgs, `without ${empty}`).toHaveLength(1);
+      expect(imgs[0].getAttribute("fetchpriority"), `without ${empty}`).toBe("high");
+      cleanup();
+    }
+  });
 });
 
 describe("VideoHero anchor", () => {

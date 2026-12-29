@@ -4,8 +4,6 @@ import {
   deriveBuildServices,
   maskComments,
   startsAnalytics,
-  withRuntime,
-  type BuildServices,
   type SourceFile,
 } from "./services";
 
@@ -264,18 +262,5 @@ describe("openFreeMap", () => {
 
   it("does not list it when the CSP blocks the host, since no visitor's browser reaches it", () => {
     expect(derive([MAP_CONFIG], CSP).openFreeMap).toBe(false);
-  });
-});
-
-describe("withRuntime", () => {
-  const base = derive([]) as BuildServices;
-
-  it("lists Turnstile only when the site has a form and a sitekey", () => {
-    const withForms = { ...base, forms: true };
-    expect(withRuntime(withForms, { turnstileSiteKey: "0x4AAA" }).turnstile).toBe(true);
-    expect(withRuntime(withForms, { turnstileSiteKey: "  " }).turnstile).toBe(false);
-    expect(withRuntime({ ...base, forms: false }, { turnstileSiteKey: "0x4AAA" }).turnstile).toBe(
-      false,
-    );
   });
 });

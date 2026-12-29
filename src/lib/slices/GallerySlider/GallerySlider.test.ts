@@ -58,6 +58,19 @@ describe("GallerySlider slice", () => {
     expect(getByRole("region").textContent).toContain("Slide 1 of 2");
   });
 
+  it("keeps a slide that has copy and no photo", () => {
+    const copyOnly = {
+      image: { url: null, alt: null, copyright: null, dimensions: null, id: null } as never,
+      body: baseSlice.primary.slides[1].body,
+    };
+    const { getAllByRole } = render(GallerySlider, {
+      props: withPrimary({ slides: [baseSlice.primary.slides[0], copyOnly] }),
+    });
+    const slides = getAllByRole("group", { hidden: true });
+    expect(slides).toHaveLength(2);
+    expect(slides[1].textContent).toContain("Energize your morning with delectable offerings");
+  });
+
   it("gives the slide photos their alt text from the field", () => {
     const { getByAltText } = render(GallerySlider, { props: withPrimary({}) });
     expect(getByAltText("A barista pouring coffee at the Tower's coffee bar")).toBeTruthy();

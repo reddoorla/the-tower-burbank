@@ -1,4 +1,5 @@
-// Per-site frozen build artifacts, committed under `./frozen/<uid>.{html,style.css}`.
+// Per-site frozen build artifacts, committed under
+// `./frozen/<uid>.{html,style.css,image-boxes.json}`.
 // The freeze's `<uid>.fonts.json` (Google Fonts links) is not carried: this
 // site self-hosts Montserrat (src/app.css), so no font request leaves it.
 // The starter TEMPLATE ships this directory EMPTY (only `.gitkeep`),
@@ -6,11 +7,16 @@
 // frozen route branch never fires — that empty map is the scoping gate.
 // A frozen site's own repo commits its `<uid>.*` here (produced by the freeze).
 
+import type { ImageBoxFile } from "./image-size";
+
 export interface FrozenArtifact {
   /** Tokenized freeze template (`<uid>.html`). */
   template: string;
   /** Extracted `<style>` + reveal-force (`<uid>.style.css`). */
   styleCss: string;
+  /** The measured box of every image slot (`<uid>.image-boxes.json`), which
+   *  sizes each image request (image-size.ts). */
+  imageBoxes?: ImageBoxFile;
 }
 
 const htmls = import.meta.glob("./frozen/*.html", {
@@ -25,6 +31,11 @@ const styles = import.meta.glob("./frozen/*.style.css", {
   eager: true,
 }) as Record<string, string>;
 
+const boxes = import.meta.glob("./frozen/*.image-boxes.json", {
+  import: "default",
+  eager: true,
+}) as Record<string, ImageBoxFile>;
+
 const stem = (path: string, suffix: string): string =>
   path.slice(path.lastIndexOf("/") + 1, -suffix.length);
 
@@ -32,9 +43,11 @@ function collect(): Record<string, FrozenArtifact> {
   const out: Record<string, FrozenArtifact> = {};
   for (const [path, template] of Object.entries(htmls)) {
     const uid = stem(path, ".html");
+    const imageBoxes = boxes[`./frozen/${uid}.image-boxes.json`];
     out[uid] = {
       template,
       styleCss: styles[`./frozen/${uid}.style.css`] ?? "",
+      ...(imageBoxes ? { imageBoxes } : {}),
     };
   }
   return out;

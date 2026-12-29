@@ -9,8 +9,6 @@ const ALLOWED_CONSOLE_PATTERNS: RegExp[] = [
   // Vimeo iframe embeds + their CDN telemetry endpoints occasionally 403 from
   // cloud IPs due to bot detection.
   /vimeo/i,
-  // Turnstile (Cloudflare) telemetry occasionally surfaces in console.
-  /turnstile|challenges\.cloudflare/i,
 ];
 
 function attachConsoleWatcher(page: Page, extraAllowed: RegExp[] = []) {

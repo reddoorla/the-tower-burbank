@@ -2,32 +2,16 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Hoisted so the vi.mock factories (also hoisted) can close over the same
 // mutable objects. `isPlaceholderRepo` is exposed as a getter so the endpoint's
-// live ES binding re-reads it each call; the env objects are mutated in place
-// (never reassigned) so the module keeps the reference the factory captured.
+// live ES binding re-reads it each call.
 const mocks = vi.hoisted(() => ({
   isPlaceholderRepo: false,
   getRepository: vi.fn<() => Promise<unknown>>(),
-  privateEnv: {} as Record<string, string | undefined>,
-  publicEnv: {} as Record<string, string | undefined>,
 }));
 
 vi.mock("$lib/prismicio", () => ({
   createClient: () => ({ getRepository: mocks.getRepository }),
   get isPlaceholderRepo() {
     return mocks.isPlaceholderRepo;
-  },
-}));
-vi.mock("$app/env/private", () => ({
-  get FORMS_INGEST_URL() {
-    return mocks.privateEnv.FORMS_INGEST_URL;
-  },
-  get FORMS_INGEST_TOKEN() {
-    return mocks.privateEnv.FORMS_INGEST_TOKEN;
-  },
-}));
-vi.mock("$app/env/public", () => ({
-  get PUBLIC_TURNSTILE_SITE_KEY() {
-    return mocks.publicEnv.PUBLIC_TURNSTILE_SITE_KEY;
   },
 }));
 
@@ -54,9 +38,6 @@ async function callHealth(): Promise<{ status: number; body: HealthBody }> {
 beforeEach(() => {
   mocks.isPlaceholderRepo = false;
   mocks.getRepository.mockReset();
-  delete mocks.privateEnv.FORMS_INGEST_URL;
-  delete mocks.privateEnv.FORMS_INGEST_TOKEN;
-  delete mocks.publicEnv.PUBLIC_TURNSTILE_SITE_KEY;
   fetchSpy.mockReset();
 });
 
@@ -84,19 +65,14 @@ describe("/health GET", () => {
     expect(mocks.getRepository).not.toHaveBeenCalled();
   });
 
-  it("declares that the site ships no form, whatever form env is set", async () => {
+  it("declares that the site ships no form", async () => {
     mocks.getRepository.mockResolvedValue({});
-    mocks.privateEnv.FORMS_INGEST_URL = "https://ingest.example/submit";
-    mocks.privateEnv.FORMS_INGEST_TOKEN = "secret";
-    mocks.publicEnv.PUBLIC_TURNSTILE_SITE_KEY = "0x_site_key";
     const { body } = await callHealth();
     expect(body.forms).toEqual({ none: true });
   });
 
   it("never POSTs to the ingest (public, unauthenticated endpoint)", async () => {
     mocks.getRepository.mockResolvedValue({});
-    mocks.privateEnv.FORMS_INGEST_URL = "https://ingest.example/submit";
-    mocks.privateEnv.FORMS_INGEST_TOKEN = "secret";
     await callHealth();
     expect(fetchSpy).not.toHaveBeenCalled();
   });

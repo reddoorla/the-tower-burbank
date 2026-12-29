@@ -119,6 +119,7 @@
             widths={cappedWidths(p.image_right)}
             sizes={bothPhotos ? "(min-width: 768px) 50vw, 100vw" : "100vw"}
             loading="eager"
+            fetchpriority={leftPhoto ? undefined : "high"}
             class="absolute inset-0 h-full w-full object-cover"
           />
         </div>

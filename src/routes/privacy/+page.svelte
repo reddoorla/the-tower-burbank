@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatEffectiveDate } from "$lib/privacy/policy";
-  import type { PrivacyServices } from "$lib/privacy/services";
+  import type { BuildServices } from "$lib/privacy/services";
 
   interface Props {
     data: {
@@ -9,7 +9,7 @@
         contactEmail?: string;
         effectiveDate?: string;
         draft: boolean;
-        services: PrivacyServices;
+        services: BuildServices;
       };
     };
   }
@@ -21,7 +21,7 @@
   const owner = $derived(p.legalName?.trim() || "[client legal name]");
   const email = $derived(p.contactEmail?.trim() || "");
   const tracksAcrossSites = $derived(
-    s.forms || s.ga4 || s.vimeo || s.youtube || s.googleFonts || s.adobeFonts || s.turnstile,
+    s.forms || s.ga4 || s.vimeo || s.youtube || s.googleFonts || s.adobeFonts,
   );
   const effective = $derived(formatEffectiveDate(p.effectiveDate?.trim()) ?? "[effective date]");
 </script>
@@ -60,10 +60,9 @@
       <p>
         When you send us a form, we collect what you enter, such as your name, email address, phone
         number and message, and the address of the page you sent it from, including any campaign
-        tags in that link. The IP address the form was sent from goes to Reddoor with your {#if s.turnstile}message
-          and is used to confirm the form came from a real browser{:else}message{/if}. It is not
-        saved with your message, except in a backup copy kept if our system cannot file the message
-        normally.
+        tags in that link. The IP address the form was sent from goes to Reddoor with your message.
+        It is not saved with your message, except in a backup copy kept if our system cannot file
+        the message normally.
       </p>
     {/if}
     <p>
@@ -121,13 +120,6 @@
           Reddoor handles forms for other websites too, its spam check compares your email address
           and message with messages sent through those websites in the last 30 days, to catch the
           same message sent to many sites.
-        </li>
-      {/if}
-      {#if s.turnstile}
-        <li data-testid="service-turnstile">
-          Cloudflare Turnstile checks that a form is sent by a person rather than a bot. To do that
-          it reads signals from your browser, such as how the page was loaded and interacted with,
-          and receives your IP address.
         </li>
       {/if}
       {#if s.newsletter}

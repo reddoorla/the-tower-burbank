@@ -2,7 +2,7 @@
 // Seeds the Tower's frozen home page into Prismic: the `frozen_page` document
 // with uid `home`, whose slots fill src/lib/frozen-page/frozen/home.html.
 //
-//   node scripts/seed/seed-frozen-home.mjs [--dry-run]
+//   node scripts/seed/seed-frozen-home.mjs [--create | --update <id>] [--dry-run]
 //
 // Needs PRISMIC_TOKEN_THE_TOWER_BURBANK (or PRISMIC_WRITE_TOKEN). Re-runnable,
 // and it uploads nothing:
@@ -25,7 +25,9 @@
 //   shows (STATS_TEXT).
 //
 // It writes the document through the Migration API: a draft in the repository's
-// Migration release, published from the Prismic dashboard.
+// Migration release, published from the Prismic dashboard. It updates the
+// published `home`. While none is published it cannot see an earlier run's
+// draft, so it asks to be told: --create, or --update <the draft's id>.
 import { readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -140,7 +142,8 @@ export function imageField(file, assetsByFile, altText) {
     id: a.id,
     url: crop ? `${base}?auto=format,compress&rect=${x},${y},${w},${h}&w=${w}&h=${h}` : a.url,
     dimensions: { width: w, height: h },
-    edit: { x: 0, y: 0, zoom: 1, background: "transparent" },
+    // The Migration API stores the crop from here, not from the url's rect.
+    edit: { x, y, zoom: 1, background: "transparent" },
     alt: altInPlace(file, altText),
     copyright: null,
   };
@@ -234,8 +237,56 @@ export function assetsByFile(manifest, assets) {
   return out;
 }
 
+/**
+ * Which write `home` gets. The published document wins; with none, `--update <id>`
+ * names a draft from an earlier run, and `--create` makes a new one.
+ * @param {{ published: { id: string } | null, create: boolean, updateId?: string }} input
+ * @returns {{ action: "update", id: string } | { action: "create" }}
+ */
+export function planWrite({ published, create, updateId }) {
+  if (published) {
+    if (updateId && updateId !== published.id)
+      throw new Error(
+        `--update ${updateId} names a different document than the published home (${published.id})`,
+      );
+    return { action: "update", id: published.id };
+  }
+  if (updateId) return { action: "update", id: updateId };
+  if (create) return { action: "create" };
+  throw new Error(
+    "no published frozen_page/home exists. A draft from an earlier run may sit in the Migration release: pass --update <id> (the id from that draft's dashboard URL) to update it, or --create if there is none.",
+  );
+}
+
+/** @param {string[]} args @param {string} flag */
+function valueOf(args, flag) {
+  const i = args.indexOf(flag);
+  if (i < 0) return undefined;
+  const v = args[i + 1];
+  if (!v || v.startsWith("--")) throw new Error(`${flag} needs a value`);
+  return v;
+}
+
+/**
+ * Queue the planned write. A published home is updated in place; a draft, which
+ * the Content API cannot show, is updated by the id the plan was given.
+ * @param {{ updateDocument: Function, createDocument: Function }} migration
+ * @param {{ action: "create" } | { action: "update", id: string }} plan
+ * @param {object | null} home the published home
+ * @param {object} data
+ */
+export function queueHome(migration, plan, home, data) {
+  const fresh = { type: "frozen_page", uid: "home", lang: "en-us", data };
+  if (plan.action === "update") {
+    migration.updateDocument(home ? { ...home, data } : { id: plan.id, ...fresh }, "Home (frozen)");
+  } else migration.createDocument(fresh, "Home (frozen)");
+}
+
 async function main() {
-  const dryRun = process.argv.includes("--dry-run");
+  const args = process.argv.slice(2);
+  const dryRun = args.includes("--dry-run");
+  const create = args.includes("--create");
+  const updateId = valueOf(args, "--update");
   const token = process.env.PRISMIC_TOKEN_THE_TOWER_BURBANK || process.env.PRISMIC_WRITE_TOKEN;
   if (!token) throw new Error("PRISMIC_TOKEN_THE_TOWER_BURBANK is not set");
 
@@ -245,6 +296,33 @@ async function main() {
     await readFile(join(root, "matching/spec/capture/manifest.json"), "utf8"),
   );
   const altText = JSON.parse(await readFile(join(here, "alt-text.json"), "utf8"));
+
+  // The write is planned before anything else is asked for, so a run that
+  // names no write stops there.
+  const prismic = await import("@prismicio/client");
+  const client = prismic.createClient(REPOSITORY);
+  // Only "nothing published" means there is no home to update; anything else
+  // stops the run rather than creating a second `home`. A repository with no
+  // `frozen_page` document at all says it with a parsing error naming the
+  // field: the Content API knows a type's fields only once one exists.
+  const home = await client.getByUID("frozen_page", "home").catch((e) => {
+    if (e instanceof prismic.NotFoundError) return null;
+    if (e instanceof prismic.ParsingError && /my\.frozen_page\.uid/.test(e.message)) return null;
+    return Promise.reject(e);
+  });
+  const plan = planWrite({ published: home, create, updateId });
+  if (plan.action === "update" && !home) {
+    // No home is published, so a published document with this id is another one.
+    const other = await client.getByID(plan.id).catch((e) => {
+      if (e instanceof prismic.NotFoundError) return null;
+      return Promise.reject(e);
+    });
+    if (other) {
+      throw new Error(
+        `--update ${plan.id} is the published ${other.type}/${other.uid}, not a draft`,
+      );
+    }
+  }
 
   const assets = await listAssets(token);
   const byFile = assetsByFile(manifest, assets);
@@ -270,35 +348,25 @@ async function main() {
     slots,
   };
 
-  const prismic = await import("@prismicio/client");
-  const client = prismic.createClient(REPOSITORY);
-  // Only "not found" means there is no home to update; anything else stops the
-  // run rather than creating a second `home`.
-  const home = await client
-    .getByUID("frozen_page", "home")
-    .catch((e) => (e instanceof prismic.NotFoundError ? null : Promise.reject(e)));
   const images = slots.filter((s) => s.kind === "image" && s.image.id).length;
   console.log(
     `frozen_page/home: ${slots.length} slots (${images} images bound, ${slots.filter((s) => s.kind === "text").length} text)`,
   );
   if (dryRun) {
-    console.log(`dry run: would ${home ? `update ${home.id}` : "create"} frozen_page/home`);
+    console.log(
+      `dry run: would ${plan.action === "update" ? `update ${plan.id}` : "create"} frozen_page/home`,
+    );
     return;
   }
   const writeClient = prismic.createWriteClient(REPOSITORY, { writeToken: token });
   const migration = prismic.createMigration();
-  if (home) migration.updateDocument({ ...home, data }, "Home (frozen)");
-  else
-    migration.createDocument(
-      { type: "frozen_page", uid: "home", lang: "en-us", data },
-      "Home (frozen)",
-    );
+  queueHome(migration, plan, home, data);
   await writeClient.migrate(migration, {
     reporter: (e) =>
       e.type.endsWith(":done") || e.type === "end" ? console.log(e.type) : undefined,
   });
   console.log(
-    `frozen_page/home ${home ? "updated" : "created"} in the Migration release: publish it in the dashboard`,
+    `frozen_page/home ${plan.action === "update" ? "updated" : "created"} in the Migration release: publish it in the dashboard`,
   );
 }
 

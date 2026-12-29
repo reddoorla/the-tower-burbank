@@ -21,6 +21,7 @@
   import CtaBanner from "$lib/slices/CtaBanner/index.svelte";
   // Aliased: `Accordion` above is the primitive ($lib/components/Accordion.svelte).
   import AccordionSlice from "$lib/slices/Accordion/index.svelte";
+  import VideoHero from "$lib/slices/VideoHero/index.svelte";
   import type { ComponentProps } from "svelte";
   import { trapFocus } from "$lib/actions/trapFocus";
   import type { RichTextField } from "@prismicio/client";
@@ -38,6 +39,11 @@
     alt: "Placeholder hero image",
     dimensions: { width: 1920, height: 1080 },
   } as unknown as ImageField;
+  const lonePhoto = {
+    slice_type: "video_hero",
+    variation: "photo_pair",
+    primary: { image_left: {} as ImageField, image_right: heroImage },
+  };
   const runImport = { img: { src: pixel, w: 1920, h: 1080 }, sources: {} };
 
   const items = [
@@ -349,6 +355,11 @@
          attributes (tabindex="-1", aria-hidden) are asserted in
          ScreenWidthMedia.test.ts instead. -->
     <ScreenWidthMedia src={pixel} altText="Placeholder background" percentHeight={30} />
+  </section>
+
+  <section id="lone-photo" aria-labelledby="lone-photo-heading" class="space-y-4">
+    <h2 id="lone-photo-heading" class="text-xl font-semibold">Video hero, one photo of a pair</h2>
+    <VideoHero slice={lonePhoto} />
   </section>
 
   <section aria-labelledby="slider-heading" class="space-y-4">

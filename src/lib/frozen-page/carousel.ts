@@ -82,23 +82,29 @@ export const FADE_MS = 500;
  * Each slide is put in flow alone and the track itself is read, so the height
  * is the one the track lays out at (reading the slide gave 1px over live:
  * review round 3). It all happens between two paints, and every slide's style
- * attribute is put back byte for byte. Mid-fade the outgoing slide is lifted
- * out of flow, so the measurement waits for the fade to end rather than read a
- * slide pinned to the track's current height (review round 3).
+ * attribute is put back byte for byte.
+ *
+ * It measures in the middle of a fade too, and never waits for one to end: the
+ * wait left the last window's height standing for 600ms after a resize, and let
+ * the glide aim before the slider had grown (#41). So a
+ * slide that is showing steps out of flow rather than out of display, which
+ * would end the fade it is in.
  */
 export function holdTallest(track: HTMLElement, slides: HTMLElement[]): void {
-  if (slides.some((el) => el.style.position === "absolute")) {
-    setTimeout(() => holdTallest(track, slides), 600);
-    return;
-  }
   const saved = slides.map((el) => el.getAttribute("style"));
+  const showing = slides.map((el) => el.style.display !== "none");
   track.style.minHeight = "";
   let tallest = 0;
   for (const el of slides) {
-    for (const other of slides) other.style.display = other === el ? "block" : "none";
-    el.style.transform = "none";
+    slides.forEach((other, i) => {
+      if (other === el) {
+        other.style.display = "block";
+        other.style.position = "";
+        other.style.inset = "";
+      } else if (showing[i]) other.style.position = "absolute";
+      else other.style.display = "none";
+    });
     tallest = Math.max(tallest, track.getBoundingClientRect().height);
-    el.style.transform = "";
   }
   slides.forEach((el, i) => {
     const style = saved[i];
@@ -219,6 +225,13 @@ function show(s: Slider, index: number, animate = false): void {
   // holds a moment longer. `s.at` only moves when the fade actually starts,
   // which means a click arriving during the wait re-targets from the slide the
   // reader can SEE rather than from one that never appeared.
+  //
+  // The slide may paint another file than the one warmed at hydration: a
+  // viewport that crossed an image-size tier since (a tablet rotating) swaps
+  // every background's URL. Warm that one, or the gate waits on a picture the
+  // slide never shows and the flash comes back.
+  const now = slidePicture(s.slides[index]!);
+  if (now && now !== s.warm[index]?.url) s.warm[index] = warmFor(now);
   const w = s.warm[index];
   if (!w || w.done) {
     crossfade(s, from, index);
@@ -313,6 +326,8 @@ const wrap = (s: Slider, step: number): number => (s.at + step + s.slides.length
  * settles when the picture could be painted without a gap.
  */
 interface Warm {
+  /** The picture's URL. */
+  url: string;
   /** True once the image is decoded (or has failed and never will be). */
   done: boolean;
   /** True once `start` has been called, so the request is made exactly once. */
@@ -333,15 +348,26 @@ interface Warm {
  * carousel.
  */
 function warmSlide(slide: HTMLElement): Warm | null {
+  const url = slidePicture(slide);
+  return url ? warmFor(url) : null;
+}
+
+/** The URL a slide's photograph paints: the computed value, not the inline
+ *  one, because under a narrow viewport the page's image-size rules replace
+ *  the inline URL with a smaller file, and warming the inline one would fetch
+ *  a picture the slide never paints. */
+function slidePicture(slide: HTMLElement): string | undefined {
   const el = [...slide.querySelectorAll<HTMLElement>("*")].find((e) =>
     /url\(/.test(e.style.backgroundImage),
   );
-  const url = el ? /url\("?([^"')]+)"?\)/.exec(el.style.backgroundImage)?.[1] : undefined;
-  if (!url) return null;
+  return el ? /url\("?([^"')]+)"?\)/.exec(getComputedStyle(el).backgroundImage)?.[1] : undefined;
+}
 
+function warmFor(url: string): Warm {
   let resolve!: () => void;
   const wait = new Promise<void>((r) => (resolve = r));
   const w: Warm = {
+    url,
     done: false,
     pending: false,
     wait,
@@ -505,9 +531,28 @@ export function hydrateCarousels(root: ParentNode = document): () => void {
     show(s, s.at);
     holdTallest(track, slides);
     // A slide's height follows the width its text wraps at.
-    const onResize = () => holdTallest(track, slides);
+    // Under reduced motion app.css gives everything a 0.01ms transition, and one
+    // that starts with the resize still reports the old window's sizes until
+    // the next frame: a slider measured only here stayed 767px tall for 393
+    // after 390 to 1280 (#40). So it is measured again a frame later.
+    let frame = 0;
+    let left = false;
+    const onResize = () => {
+      // The webfonts can arrive after the page is left.
+      if (left) return;
+      holdTallest(track, slides);
+      cancelAnimationFrame(frame);
+      // The first callback runs in the resize's own frame, the second in the next.
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => holdTallest(track, slides));
+      });
+    };
     window.addEventListener("resize", onResize);
-    cleanups.push(() => window.removeEventListener("resize", onResize));
+    cleanups.push(() => {
+      left = true;
+      window.removeEventListener("resize", onResize);
+      cancelAnimationFrame(frame);
+    });
     // And on the webfont: it swaps in late on a slow line, and the slides'
     // text rewraps (review round 3).
     void document.fonts?.ready.then(onResize);

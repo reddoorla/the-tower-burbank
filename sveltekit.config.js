@@ -127,7 +127,7 @@ const config = {
     $assets: "src/lib/assets",
     "$assets/*": "src/lib/assets/*",
   },
-  // Baseline CSP for Prismic + Vimeo + Turnstile + Google Fonts. EXTEND PER
+  // Baseline CSP for Prismic + Vimeo + Google Fonts. EXTEND PER
   // PROJECT — every new host (a Typekit kit, YouTube, a donation platform,
   // analytics, Maps) must be added to the relevant directive or the browser
   // blocks it silently. SvelteKit adds nonces for the inline scripts it emits;
@@ -187,8 +187,6 @@ const config = {
         // workaround.
         "unsafe-hashes",
         SVELTE_EVENT_REPLAY_HASH,
-        // Cloudflare Turnstile contact-form widget (enable via PUBLIC_TURNSTILE_SITE_KEY).
-        "https://challenges.cloudflare.com",
         // GA4's loader (src/hooks.client.ts).
         "https://www.googletagmanager.com",
       ],
@@ -211,13 +209,7 @@ const config = {
       // <repo>.cdn.prismic.io — first-party content, same origin family as
       // images.prismic.io already allowed under img-src.
       "media-src": ["self", "https://*.vimeocdn.com", "https://*.prismic.io"],
-      "frame-src": [
-        "self",
-        `https://${prismicRepository}.prismic.io`,
-        "https://player.vimeo.com",
-        // Cloudflare Turnstile renders its challenge in an iframe from this host.
-        "https://challenges.cloudflare.com",
-      ],
+      "frame-src": ["self", `https://${prismicRepository}.prismic.io`, "https://player.vimeo.com"],
       "connect-src": [
         "self",
         "https://*.prismic.io",
