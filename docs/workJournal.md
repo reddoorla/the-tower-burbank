@@ -1088,3 +1088,15 @@ The repo's whole open list (#5 to #9, #11, #12, #17, #24 to #30, #32, #40, #41),
 **Defects of the instruments, named.** A stale `vite preview` on port 4173 served an old build for a while, and its readings were thrown away. A full-page Playwright shot briefly shrinks the window, so it can catch the map mid-resize with oval pins; the settled map is identical.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-26).
+
+## 2027-01-01 — Live's pixel values leave the merge gate (`fix/gate-without-live-pixels`)
+
+reddoorla/the-pinnacle#7 found that the merge gate on the Worthe sites held numbers copied from the old site: where the menu opens, a link's weight, a ring's exact colour. This repo's own rules keep design values out of the gate, because a deliberate change then turns a merge red. This is the fix reddoorla/the-pointe-burbank#22 made, with this site's sections.
+
+**What the gate asks now.** The phone menu opens, each link is on screen and at least 24px each way, and it closes again. Focus changes how the slider's button looks. The slider steps through every slide and back to the first at one height. Its arrows show on a phone with reduced motion, and stay clear of the text. The numbers themselves are still tested, untagged: the menu's offset and weight, the ring's navy, the logo's 20px, the arrows hidden on a phone and sitting on the photograph, and the starter's base styles.
+
+**Broken on purpose, one at a time:** a menu that never opens, 8px menu links, no focus ring, and a slider that lets its height go. Each turns the gate red. A 3px red ring, and a lower, bolder menu, leave it green.
+
+**Tried and dropped.** The sister sites stop a 1x monitor above 1440px from fetching a file meant for a 2x one. Ported here it changed nothing, 1,135KB at 1920 before and after: no original on this page is wider than 1952px, so the wide rule is never written.
+
+**A belief corrected.** An earlier note today said The Tower's gate had no such tests. That was read from reddoorla/the-tower, the archived first build.
