@@ -1097,6 +1097,8 @@ reddoorla/the-pinnacle#7 found that the merge gate on the Worthe sites held numb
 
 **Broken on purpose, one at a time:** a menu that never opens, 8px menu links, no focus ring, and a slider that lets its height go. Each turns the gate red. A 3px red ring, and a lower, bolder menu, leave it green.
 
-**Tried and dropped.** The sister sites stop a 1x monitor above 1440px from fetching a file meant for a 2x one. Ported here it changed nothing, 1,135KB at 1920 before and after: no original on this page is wider than 1952px, so the wide rule is never written.
+**Tried and dropped.** The sister sites stop a 1x monitor above 1440px from fetching a file meant for a 2x one. Ported here it changed nothing, 1,135KB at 1920 before and after: every picture's ordinary file is already as wide as its original, or as its box ever needs, so the wide rule is never written.
 
 **A belief corrected.** An earlier note today said The Tower's gate had no such tests. That was read from reddoorla/the-tower, the archived first build.
+
+**The focus check was too easy, and is tighter now (2027-01-01).** The review of reddoorla/the-tower-burbank#47 found that it accepted any change of outline or shadow, so a white ring alone passed, and that vanishes on a light ground. It now waits for the transition to end and asks for a ring colour that stands out from white by 3:1. The menu test also asks that the close button stays in the top quarter of the screen, and the arrows test that they stay inside the slider. Each was broken on purpose and seen red: a white halo only, a white outline, the close button at half height, the arrows moved 900px up.
