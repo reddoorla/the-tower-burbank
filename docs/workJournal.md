@@ -1102,3 +1102,5 @@ reddoorla/the-pinnacle#7 found that the merge gate on the Worthe sites held numb
 **A belief corrected.** An earlier note today said The Tower's gate had no such tests. That was read from reddoorla/the-tower, the archived first build.
 
 **The focus check was too easy, and is tighter now (2027-01-01).** The review of reddoorla/the-tower-burbank#47 found that it accepted any change of outline or shadow, so a white ring alone passed, and that vanishes on a light ground. It now waits for the transition to end and asks for a ring colour that stands out from white by 3:1. The menu test also asks that the close button stays in the top quarter of the screen, and the arrows test that they stay inside the slider. Each was broken on purpose and seen red: a white halo only, a white outline, the close button at half height, the arrows moved 900px up.
+
+**vitest 4 to 5 (2027-01-01).** The same 120 files and 1,736 tests run and pass on 4.1.12 and 5.1.2, with no config or test change (reddoorla/reddoor-maintenance#1949).
