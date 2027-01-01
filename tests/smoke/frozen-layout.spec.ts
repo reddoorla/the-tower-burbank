@@ -1,16 +1,19 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // The frozen home page's repairs to live's layout, checked as rendered
 // (src/lib/frozen-page/enhance.ts FROZEN_ENHANCE_CSS; matching/LEDGER.md has
 // each one's measurement against live). Each assertion is the visible outcome,
 // not the rule's text, so a rule that is present but outranked still fails.
+//
+// The tests that hold live's own numbers (an offset, a weight, a colour) are
+// untagged: they were written to match live, and a design change may move them.
 
 async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
 }
 
-test("the starter's base styles stay off the frozen page", { tag: "@smoke" }, async ({ page }) => {
+test("the starter's base styles stay off the frozen page", async ({ page }) => {
   await open(page, 1280);
   const got = await page.evaluate(() => {
     const html = getComputedStyle(document.documentElement);
@@ -69,13 +72,12 @@ const arrows = (page: Page) =>
   );
 
 test(
-  "the slider arrows hide at phone width unless motion is reduced",
+  "the slider arrows show on a phone with reduced motion, and on a desktop",
   { tag: "@smoke" },
   async ({ browser }) => {
-    for (const [width, reducedMotion, shown] of [
-      [390, "no-preference", false],
-      [390, "reduce", true],
-      [1280, "no-preference", true],
+    for (const [width, reducedMotion] of [
+      [390, "reduce"],
+      [1280, "no-preference"],
     ] as const) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion });
       const page = await context.newPage();
@@ -84,30 +86,92 @@ test(
       expect(
         d.every((v) => v !== "none"),
         `${width}px ${reducedMotion}`,
-      ).toBe(shown);
+      ).toBe(true);
       await context.close();
     }
   },
 );
 
+test("the slider arrows hide on a phone with motion on, as live's do", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 900 },
+    reducedMotion: "no-preference",
+  });
+  const page = await context.newPage();
+  await page.goto("/");
+  expect(await arrows(page)).toEqual(["none", "none"]);
+  await context.close();
+});
+
 test(
-  "the mobile menu opens where live's does, with live's link weight",
+  "the mobile menu opens, its links are easy to tap, and it closes again",
   { tag: "@smoke" },
   async ({ page }) => {
     await open(page, 390);
-    await page.locator("#navigation0-menuicon").check({ force: true });
-    // The menu button moves with a transition, so read it once it settles.
+    const links = page.locator(".navigation0h-d .navigation0ullia");
+    const button = page.locator('label[for="navigation0-menuicon"]');
+    await expect(links.first()).not.toBeInViewport();
+    await button.click();
+    // The close button stays with the header, not adrift over the page.
     await expect
-      .poll(() =>
-        page.evaluate(() => ({
-          top: getComputedStyle(document.querySelector(".navigation0-menu")!).top,
-          weight: getComputedStyle(document.querySelector(".navigation0h-d .navigation0ullia")!)
-            .fontWeight,
-        })),
-      )
-      .toEqual({ top: "40px", weight: "400" });
+      .poll(() => button.evaluate((el) => el.getBoundingClientRect().bottom / window.innerHeight))
+      .toBeLessThan(0.25);
+    await expect(links).not.toHaveCount(0);
+    for (const link of await links.all()) {
+      await expect(link).toBeInViewport();
+      // 24px each way is WCAG 2.5.8's floor for a target, whatever the design.
+      await expect
+        .poll(() =>
+          link.evaluate((a) => {
+            const { width, height } = a.getBoundingClientRect();
+            return Math.min(width, height);
+          }),
+        )
+        .toBeGreaterThanOrEqual(24);
+    }
+    await button.click();
+    await expect(links.first()).not.toBeInViewport();
   },
 );
+
+test("the mobile menu opens where live's does, with live's link weight", async ({ page }) => {
+  await open(page, 390);
+  await page.locator("#navigation0-menuicon").check({ force: true });
+  // The menu button moves with a transition, so read it once it settles.
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        top: getComputedStyle(document.querySelector(".navigation0-menu")!).top,
+        weight: getComputedStyle(document.querySelector(".navigation0h-d .navigation0ullia")!)
+          .fontWeight,
+      })),
+    )
+    .toEqual({ top: "40px", weight: "400" });
+});
+
+// What a visitor could see of a button's focus ring: the outline and shadow
+// colours that stand out from white by 3:1 (WCAG 1.4.11), once any transition
+// has ended. A white ring alone would vanish on a light ground.
+const ring = (button: Locator) =>
+  button.evaluate(async (el) => {
+    const cs = getComputedStyle(el);
+    void cs.outlineColor;
+    await Promise.all(el.getAnimations().map((a) => a.finished.catch(() => {})));
+    const outlined = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0;
+    const colours = [
+      ...(outlined ? [cs.outlineColor] : []),
+      ...(cs.boxShadow.match(/rgba?\([^)]+\)/g) ?? []),
+    ];
+    return colours
+      .filter((colour) => {
+        const [r = 0, g = 0, b = 0, alpha = 1] = colour.match(/[\d.]+/g)!.map(Number);
+        const [lr, lg, lb] = [r, g, b].map((v) =>
+          v <= 10 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+        ) as [number, number, number];
+        return alpha > 0.5 && 1.05 / (0.2126 * lr + 0.7152 * lg + 0.0722 * lb + 0.05) >= 3;
+      })
+      .join(" ");
+  });
 
 test(
   "keyboard focus shows, and the hidden menu toggle is no Tab stop",
@@ -117,32 +181,47 @@ test(
     expect(
       await page.locator("#navigation0-menuicon").evaluate((e) => getComputedStyle(e).display),
     ).toBe("none");
-    await page.locator("#page-block-4-item-1-right").focus();
+    const arrow = page.locator("#page-block-4-item-1-right");
+    const atRest = await ring(arrow);
+    await arrow.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    // The template's `transition150` animates the outline in from its initial
-    // `medium` black, so read it once it settles.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const e = document.activeElement!;
-          const cs = getComputedStyle(e);
-          return {
-            id: e.id,
-            style: cs.outlineStyle,
-            width: cs.outlineWidth,
-            color: cs.outlineColor,
-          };
-        }),
-      )
-      .toEqual({
-        id: "page-block-4-item-1-right",
-        style: "solid",
-        width: "2px",
-        color: "rgb(30, 60, 82)",
-      });
+    await expect(arrow).toBeFocused();
+    const focused = await ring(arrow);
+    expect(focused).not.toBe("");
+    // Compared with the button at rest, so a shadow it always wears does not count.
+    expect(focused).not.toBe(atRest);
   },
 );
+
+test("the focus outline is 2px solid, in The Tower's navy", async ({ page }) => {
+  await open(page, 1280);
+  await page.locator("#page-block-4-item-1-right").focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  // The template's `transition150` animates the outline in from its initial
+  // `medium` black, so read it once it settles.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const e = document.activeElement!;
+        const cs = getComputedStyle(e);
+        return {
+          id: e.id,
+          style: cs.outlineStyle,
+          width: cs.outlineWidth,
+          color: cs.outlineColor,
+        };
+      }),
+    )
+    .toEqual({
+      id: "page-block-4-item-1-right",
+      style: "solid",
+      width: "2px",
+      // The Tower's navy, #1e3c52.
+      color: "rgb(30, 60, 82)",
+    });
+});
 
 test(
   "the slider with scripts holds the height it has without them (live's)",
@@ -174,32 +253,39 @@ test(
 );
 
 test(
-  "the amenities slider keeps one height whichever slide shows",
+  "the amenities slider steps through its slides and back to the first, at one height",
   { tag: "@smoke" },
   async ({ page }) => {
-    for (const width of [390, 900]) {
+    const track = page.locator("#page-block-4-item-1 .caslider");
+    const shown = () =>
+      track.evaluate((el) =>
+        [...el.children]
+          .map((slide, i) => (getComputedStyle(slide).display === "none" ? -1 : i))
+          .filter((i) => i >= 0),
+      );
+    for (const width of [390, 900, 1280]) {
       await open(page, width);
-      const heights: number[] = [];
-      for (let i = 0; i < 3; i++) {
-        heights.push(
-          await page.evaluate(
-            () => document.querySelector("#page-block-4-item-1")!.getBoundingClientRect().height,
-          ),
-        );
+      await expect(track).toHaveAttribute("aria-roledescription", "carousel");
+      const n = await track.evaluate((el) => el.children.length);
+      expect(n).toBeGreaterThan(1);
+      const height = () =>
+        page
+          .locator("#page-block-4-item-1")
+          .evaluate((el) => Math.round(el.getBoundingClientRect().height));
+      const first = await height();
+      for (let i = 0; i < n; i++) {
+        await expect.poll(shown, `slide ${i} at ${width}px`).toEqual([i]);
+        // Else the page below the slider jumps on each click.
+        expect(Math.abs((await height()) - first), `height at slide ${i}`).toBeLessThanOrEqual(1);
         await page.locator("#page-block-4-item-1-right").dispatchEvent("click");
-        await page.waitForTimeout(700);
       }
-      // Within a pixel (sub-pixel layout); before the fix it moved by up to 131px.
-      expect(
-        Math.max(...heights) - Math.min(...heights),
-        `heights at ${width}px`,
-      ).toBeLessThanOrEqual(1);
+      await expect.poll(shown, `back to the first at ${width}px`).toEqual([0]);
     }
   },
 );
 
 test(
-  "under reduced motion the phone-width arrows sit on the photograph, clear of the text",
+  "under reduced motion the phone-width arrows stay in the slider, clear of the text",
   { tag: "@smoke" },
   async ({ browser }) => {
     for (const width of [320, 390, 600]) {
@@ -229,19 +315,17 @@ test(
         return count;
       });
       expect(hits, `arrow over text at ${width}px`).toBe(0);
-      // And on the photograph itself (the eyebrow rule is an image, not text).
-      // The arrows' position animates (`transition150`), so read it settled.
+      // Their position animates, so read it settled.
       await expect
         .poll(() =>
           page.evaluate(() => {
-            const slide = [
-              ...document.querySelectorAll<HTMLElement>(
-                "#page-block-4-item-1 .caslider > .cagriditem",
-              ),
-            ].find((e) => e.style.display !== "none")!;
-            const photo = slide.querySelector(".camediaload")!.getBoundingClientRect();
-            const a = document.querySelector("#page-block-4-item-1-left")!.getBoundingClientRect();
-            return a.top >= photo.top && a.bottom <= photo.bottom;
+            const slider = document.querySelector("#page-block-4-item-1")!.getBoundingClientRect();
+            return ["left", "right"].every((x) => {
+              const a = document
+                .querySelector(`#page-block-4-item-1-${x}`)!
+                .getBoundingClientRect();
+              return a.top >= slider.top && a.bottom <= slider.bottom;
+            });
           }),
         )
         .toBe(true);
@@ -250,7 +334,29 @@ test(
   },
 );
 
-test("the closed mobile bar's logo sits where live's does", { tag: "@smoke" }, async ({ page }) => {
+test("under reduced motion the phone-width arrows sit on the photograph", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [320, 390, 600]) {
+    await open(page, width);
+    // The arrows' position animates (`transition150`), so read it settled.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const slide = [
+            ...document.querySelectorAll<HTMLElement>(
+              "#page-block-4-item-1 .caslider > .cagriditem",
+            ),
+          ].find((e) => e.style.display !== "none")!;
+          const photo = slide.querySelector(".camediaload")!.getBoundingClientRect();
+          const a = document.querySelector("#page-block-4-item-1-left")!.getBoundingClientRect();
+          return a.top >= photo.top && a.bottom <= photo.bottom;
+        }),
+      )
+      .toBe(true);
+  }
+});
+
+test("the closed mobile bar's logo sits where live's does", async ({ page }) => {
   await open(page, 390);
   const left = await page.evaluate(
     () => document.querySelector(".navigation0h-m .ib.img")!.getBoundingClientRect().left,
